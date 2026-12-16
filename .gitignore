@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Herramientas locales de agentes
+.agents/
+
 # Entorno local (nunca subir claves)
 .env
 .env.*
