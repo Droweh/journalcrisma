@@ -1,7 +1,7 @@
 # PLAN.md — Journal online privado
 
 Proyecto de Alberto · Diciembre 2026
-Estado: Fase 2 completada (Paso 6 hecho). Siguiente: Paso 7.
+Estado: Fase 3 en curso (Paso 7 hecho). Siguiente: Paso 8.
 
 ## Cómo usar este documento
 
@@ -139,16 +139,17 @@ Estado: ☑ hecho (16 dic 2026)
 
 ## Fase 3: Seguridad y autenticación
 
-### Paso 7: Método de login
+### ~~Paso 7: Método de login~~ — ✅ hecho (16 dic 2026)
 
 - Opciones: contraseña, código de un solo uso, enlace mágico, Google.
 - El enlace mágico queda desaconsejado: en iOS abre Safari y no la app instalada, y la sesión queda en el lugar equivocado.
 - Recomendado: contraseña o código de un solo uso escrito dentro de la app. Valorar autenticación en dos pasos.
 - Decisión resuelta: contraseña larga. Este paso solo la registra formalmente.
+- Resultado: correo + contraseña larga escrita dentro de la app (mínimo 12 caracteres, ideal frase de paso guardada en un gestor de contraseñas). Sin enlace mágico, sin Google y sin código de un solo uso en el MVP. Autenticación en dos pasos valorada y aplazada: Supabase soporta TOTP y puede añadirse después sin cambiar el esquema. Restablecimiento por correo cuando el SMTP propio esté configurado (Paso 31).
 
 Entregable: método elegido y registrado.
 
-Estado: ☐ pendiente
+Estado: ☑ hecho (16 dic 2026)
 
 ### Paso 8: Diseño de la base de datos
 
@@ -450,6 +451,7 @@ Estado: ☐ pendiente
 
 ## Registro de cambios del plan
 
+- **16 dic 2026:** Paso 7 completado: login por correo + contraseña larga dentro de la app; sin enlace mágico, Google ni código de un solo uso en el MVP; 2FA aplazada.
 - **16 dic 2026:** Paso 6 completado: proyecto Supabase conectado a la página de prueba con claves públicas en variables del build; plan gratuito y correo anotados en ARCHITECTURE.md.
 - **16 dic 2026:** Paso 5 completado: repo público `Droweh/journalcrisma`, GitHub Actions y página de prueba publicada en https://droweh.github.io/journalcrisma/ con base `/journalcrisma/`.
 - **16 dic 2026:** Paso 4 completado: frontend React + Vite + TypeScript registrado.

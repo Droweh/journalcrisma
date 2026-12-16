@@ -42,6 +42,7 @@
 - Fase 0 completada (documentación).
 - Fase 1 completada (Pasos 1–3): alcance MVP, journal de una sola cuenta y dirección visual «cálido de cuaderno».
 - Fase 2 completada (Pasos 4–6): React + Vite + TypeScript, repo/Actions/Pages y proyecto Supabase `ejljkeqdevczmpabedlp` conectado a la página de prueba.
-- Siguiente paso: Paso 7 — registrar formalmente el método de login (contraseña larga) y después Paso 8 (diseño de base de datos).
+- Fase 3 en curso: Paso 7 completado (login por correo + contraseña larga; sin enlace mágico, Google ni OTP en el MVP; 2FA aplazada).
+- Siguiente paso: Paso 8 — diseño de la base de datos (tabla de entradas, etiquetas y adjuntos; `entry_date` + `created_at`; RLS en el Paso 9).
 - Pendiente manual de panel Supabase antes del lanzamiento: configurar SMTP propio (registro público desactivado y Site URL/redirect ya configurados; ver `ARCHITECTURE.md`, Paso 6).
 - Código: esqueleto Vite con cliente Supabase y página de prueba; sin funcionalidad todavía.

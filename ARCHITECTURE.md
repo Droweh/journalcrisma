@@ -2,7 +2,7 @@
 
 Mapa general del proyecto. Se actualiza cada vez que se agrega o cambia un módulo.
 
-Estado: Fase 2 completada (Paso 6 hecho). Proyecto Supabase conectado a la página de prueba; sin funcionalidad todavía.
+Estado: Fase 3 en curso (Paso 7 hecho). Proyecto Supabase conectado a la página de prueba; login por contraseña registrado; sin funcionalidad todavía.
 
 ## Servicios externos (Paso 6)
 
@@ -65,7 +65,7 @@ El contenido de las entradas nunca se escribe en logs.
 | 16 dic 2026 | GitHub Pages + Supabase | Pages solo sirve estático; Supabase da auth, Postgres, storage y RLS sin backend propio. |
 | 16 dic 2026 | React + Vite + TypeScript | Ecosistema de componentes, editores y PWA; build estático simple de publicar. |
 | 16 dic 2026 | HashRouter | Pages no reescribe rutas al recargar; el hash evita el 404. |
-| 16 dic 2026 | Login por contraseña | Funciona dentro de la app instalada, sin depender del correo ni saltar a Safari. El reset por correo sigue disponible. |
+| 16 dic 2026 | Login por contraseña larga (Paso 7) | Funciona dentro de la app instalada, sin depender del correo ni saltar a Safari. Sin enlace mágico, Google ni OTP en el MVP; 2FA aplazada. El reset por correo sigue disponible cuando el SMTP esté configurado. |
 | 16 dic 2026 | Sin cifrado extremo a extremo por ahora | RLS impide el acceso de otros usuarios; se prioriza búsqueda en servidor, reset y export simple. Riesgo aceptado: Supabase técnicamente puede leer el contenido. Migración futura: cifrar el contenido en el navegador, mover la búsqueda al cliente y reescribir las filas una vez; el esquema no cambia. |
 | 16 dic 2026 | Fechas `entry_date` + `created_at` | `entry_date` es el día local elegido (una entrada de las 23:30 no cae al día siguiente); `created_at` es auditoría. |
 | 16 dic 2026 | Búsqueda con `ilike` en el MVP | Volumen de un journal personal; full-text en español solo si se vuelve lento. |
@@ -74,6 +74,15 @@ El contenido de las entradas nunca se escribe en logs.
 | 16 dic 2026 | Dirección visual «cálido de cuaderno» | Papel crema, tinta marrón y acento terracota; Fraunces para títulos e Inter para cuerpo; sensación íntima y tranquila. Detalle en «Dirección visual». |
 | 16 dic 2026 | Repo público `Droweh/journalcrisma` con GitHub Actions | Pages gratuito exige repo público; el repo solo contiene código y configuración, nunca claves ni datos reales. Ruta base `/journalcrisma/`. |
 | 16 dic 2026 | Proyecto Supabase `ejljkeqdevczmpabedlp` con clave pública `publishable` | Auth por correo/contraseña, PostgreSQL y Storage con RLS sin backend propio. La clave pública se inyecta en build; las secretas (`service_role`/`sb_secret_…`) nunca entran al repo. |
+
+## Autenticación (Paso 7)
+
+- **Método:** correo + contraseña larga escrita dentro de la app. Mínimo 12 caracteres; se recomienda una frase de paso guardada en un gestor de contraseñas. La contraseña no se guarda en el repo ni se escribe en logs.
+- **Sin enlace mágico:** en iOS abre Safari en lugar de la app instalada y la sesión queda en el contexto equivocado (riesgo R-04).
+- **Sin Google ni código de un solo uso en el MVP:** hay una sola cuenta y no aportan una ventaja que justifique configuración y dependencias extra.
+- **Sin 2FA en el MVP:** valorada y aplazada. Supabase soporta TOTP y puede añadirse después sin cambiar el esquema; mientras tanto, la contraseña larga y RLS son la barrera.
+- **Cuenta:** registro público desactivado; la cuenta se crea a mano desde el panel (Paso 31). El restablecimiento por correo funcionará cuando el SMTP propio esté configurado.
+- **Implementación:** pantalla de login en el Paso 12; sesión persistente, expiración y rutas protegidas en el Paso 10.
 
 ## Dirección visual (Paso 3)
 
