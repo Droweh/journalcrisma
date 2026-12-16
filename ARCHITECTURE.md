@@ -11,9 +11,9 @@ Estado: Fase 2 completada (Paso 6 hecho). Proyecto Supabase conectado a la pági
 - **Verificación actual:** la página publicada carga el cliente con la URL y la clave pública e invoca `GET {url}/auth/v1/settings` con `apikey`; CORS admite `https://droweh.github.io` y responde 200. El build local y el workflow de Pages pasan sin errores.
 - **Correo de autenticación:** proveedor Email activo y confirmación de correo obligatoria (`mailer_autoconfirm: false`); proveedores externos desactivados. El SMTP integrado de Supabase solo entrega a direcciones del equipo del proyecto y tiene límite bajo, así que no sirve para el restablecimiento de contraseña de ella: configurar SMTP propio (p. ej. Resend) antes del lanzamiento (Paso 31).
 - **Pendientes manuales en el panel (el MCP/OAuth actual no tiene permisos de configuración de Auth):**
-  1. Desactivar registro público: Authentication → Sign In / Providers → Email → desactivar «Allow new users to sign up» (requisito de seguridad; comprobar en Paso 30).
-  2. Fijar Site URL y URL de redirección a `https://droweh.github.io/journalcrisma/`: Authentication → URL Configuration.
-  3. Configurar SMTP propio: Authentication → SMTP Settings (antes del lanzamiento).
+  1. ~~Desactivar registro público~~ — ✅ hecho (16 dic 2026); verificado con `/auth/v1/settings` (`disable_signup: true`).
+  2. ~~Fijar Site URL y URL de redirección a `https://droweh.github.io/journalcrisma/`~~ — ✅ hecho (16 dic 2026), confirmado por el usuario (no verificable con el token del MCP).
+  3. Configurar SMTP propio: Authentication → Email (Notifications) → SMTP Settings (antes del lanzamiento, Paso 31).
 - **Plan gratuito (pausa por inactividad):** Supabase pausa proyectos gratuitos con poca actividad durante 7 días; avisa por correo aproximadamente una semana antes y se reactiva desde el panel hasta 1 año después de la pausa. Unas pocas peticiones al día suelen evitarlo; el plan de pago no se pausa. Revisar en el mantenimiento (Paso 32).
 
 ## Despliegue
