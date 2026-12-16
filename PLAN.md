@@ -1,0 +1,455 @@
+# PLAN.md — Journal online privado
+
+Proyecto de Alberto · Diciembre 2026
+Estado: Fase 2 en curso (Paso 4 hecho). Siguiente: Paso 5.
+
+## Cómo usar este documento
+
+Este documento es la base del proyecto. Cada paso tiene una línea de Estado. Cuando un paso se completa de verdad (su entregable existe y fue verificado), se marca como hecho y se tacha. El orden de los pasos se respeta al pie de la letra: no se saltan pasos ni se adelanta trabajo de fases posteriores. Si el plan necesita un cambio, se propone con su motivo y solo se modifica con aprobación.
+
+## Decisiones resueltas
+
+Estas decisiones bloqueaban pasos concretos. Quedaron resueltas el 16 dic 2026.
+
+1. **Cifrado extremo a extremo: no por ahora.** RLS es la barrera de acceso; el contenido queda legible para Supabase. El esquema no se rehace si se migra después: se reescribe el contenido una vez y la búsqueda pasa al navegador. Motivo y ruta de migración en ARCHITECTURE.md.
+2. **Frontend: React + Vite + TypeScript.** Build estático publicado en GitHub Pages; `HashRouter` para que recargar no dé 404.
+3. **Login: contraseña larga.** Se escribe dentro de la app, funciona en modo standalone y el reset por correo sigue disponible al no haber cifrado. Sin enlace mágico.
+
+Estado: ☑ cifrado · ☑ frontend · ☑ login
+
+Pendiente de decidir en su paso: formato de guardado (Paso 13).
+
+## Decisión base de arquitectura
+
+GitHub Pages solo sirve archivos estáticos. Por eso el frontend vive en GitHub Pages y un backend como servicio se encarga de la autenticación, la base de datos y los archivos. Se usa Supabase: auth lista, PostgreSQL, almacenamiento privado y Row Level Security (RLS). La clave pública del frontend es visible por diseño; lo que protege los datos no es esconderla sino las reglas RLS. Si RLS falla, el journal queda expuesto aunque haya login.
+
+---
+
+## Fase 0: Documentación y reglas de trabajo
+
+### ~~Paso 0: Crear los cuatro archivos de control~~ — ✅ hecho (16 dic 2026)
+
+Se crean en la raíz del repositorio antes de cualquier decisión técnica.
+
+1. PLAN.md (plan maestro). Contiene este plan completo, con las 8 fases y los 32 pasos. Cada paso tiene su estado y se tacha al completarse.
+2. ARCHITECTURE.md (mapa general). Resume cada módulo y qué archivos lo componen; explica cómo se conectan las partes; registra las decisiones tomadas y su motivo; se actualiza cada vez que se agrega o cambia un módulo.
+3. ERRORS.md (registro de errores). Cada error lleva fecha, síntoma, causa raíz, solución aplicada y prevención. Ordenado por módulo o categoría. Precargado con los riesgos conocidos.
+4. AGENTS.md (instrucciones para el asistente). Reglas de trabajo, seguridad y convenciones del proyecto.
+
+Entregable: los cuatro archivos creados, aunque ERRORS.md empiece casi vacío.
+
+Estado: ☑ hecho (16 dic 2026)
+
+---
+
+## Fase 1: Definición del producto
+
+### ~~Paso 1: Definir qué es este journal~~ — ✅ hecho (16 dic 2026)
+
+- Entradas diarias con fecha, título opcional y texto.
+- Estado de ánimo (opcional) y etiquetas.
+- Fotos adjuntas (opcional; cambia la arquitectura de almacenamiento).
+- Búsqueda y calendario de navegación.
+- Exportación de todos sus datos.
+- Separar el MVP (escribir, guardar, leer, login) de lo que viene después.
+
+Entregable: lista de funciones dividida en MVP y posteriores.
+
+**MVP (núcleo; sin esto no hay journal):**
+- Acceso: login por contraseña, sesión persistente, cerrar sesión y rutas protegidas.
+- Escribir: entrada diaria con fecha (`entry_date`, día local, por defecto hoy), título opcional y texto.
+- Guardar: en Supabase, con autoguardado de borrador e indicador claro (guardando / guardado / error).
+- Editar y borrar entradas propias.
+- Leer: línea de tiempo cronológica y vista de entrada.
+- Base de seguridad y datos: RLS activo desde el inicio; el contenido nunca va a logs.
+
+**Posteriores (no bloquean el MVP; cada uno se hace en su paso):**
+- Ánimo (opcional) y etiquetas, con filtros por etiqueta o ánimo (Pasos 8 y 14).
+- Calendario con días marcados (Paso 14).
+- Búsqueda de texto (Paso 14).
+- Fotos adjuntas (Paso 15).
+- Exportación completa en Markdown o JSON (Paso 16).
+- Recordatorios push (Paso 27).
+- Cifrado extremo a extremo: descartado por ahora (decisión del 16 dic 2026).
+
+Nota: el diseño (Fase 5), la PWA/standalone y el offline (Fase 6) y el pulido (Fase 7) aplican a todo el producto, no son funciones «posteriores»: el MVP también debe cumplir los criterios de aceptación de la Fase 6.
+
+Estado: ☑ hecho (16 dic 2026)
+
+### ~~Paso 2: Modelo de usuarios~~ — ✅ hecho (16 dic 2026)
+
+- Decidir si es solo para ella. Si es así, se desactiva el registro público y su cuenta se crea manualmente, para que nadie más pueda registrarse aunque encuentre la URL.
+- Recomendación: sí, solo para ella.
+- Decisión: solo para ella. Registro público desactivado; su cuenta se crea manualmente desde el panel de Supabase. Sin invitaciones ni otros usuarios.
+
+Entregable: decisión documentada en ARCHITECTURE.md.
+
+Estado: ☑ hecho (16 dic 2026)
+
+### ~~Paso 3: Experiencia de diseño~~ — ✅ hecho (16 dic 2026)
+
+- Definir paleta, tipografía y tono (cálido, minimalista, nocturno).
+- Definir qué sensación debe dar al abrirlo. Es un regalo personal, así que el diseño tiene peso real.
+- Conversarlo con ella si es posible.
+- Decisión: «cálido de cuaderno». Papel crema, tinta marrón y acento terracota; Fraunces en títulos, Inter en cuerpo; sensación íntima y tranquila, sin ruido de app corporativa.
+
+Entregable: dirección visual escrita en ARCHITECTURE.md.
+
+Estado: ☑ hecho (16 dic 2026)
+
+---
+
+## Fase 2: Stack tecnológico
+
+### ~~Paso 4: Elección del frontend~~ — ✅ hecho (16 dic 2026)
+
+- Vanilla: más simple de desplegar, ideal para aprender, difícil de mantener al crecer.
+- Framework con Vite (React o Svelte): mejor organización, componentes reutilizables, manejo de estado y base para SaaS futuros. Se despliega compilando y publicando la carpeta de salida.
+- Decisión registrada: React + Vite + TypeScript (ver ARCHITECTURE.md).
+
+Entregable: stack elegido y registrado.
+
+Estado: ☑ hecho (16 dic 2026)
+
+### Paso 5: Hosting y despliegue
+
+- Repositorio en GitHub.
+- GitHub Actions compila y publica en cada cambio a la rama principal.
+- Configurar la ruta base (GitHub Pages sirve bajo /nombre-repo/); debe coincidir con el manifiesto, el service worker y los íconos de la Fase 6. Ruta prevista: `/journalcrisma/` (confirmar el nombre real del repositorio).
+- Enrutamiento por hash o redirección con 404, porque GitHub Pages no soporta rutas del servidor al recargar.
+- HTTPS obligatorio; dominio propio opcional.
+
+Entregable: una página de prueba publicada automáticamente.
+
+Estado: ☐ pendiente
+
+### Paso 6: Servicios externos
+
+- Crear el proyecto en Supabase y configurar el correo de autenticación.
+- Las claves públicas van en variables de entorno del build; las secretas nunca entran al repositorio.
+- Anotar el comportamiento del plan gratuito (pausa por inactividad).
+
+Entregable: proyecto Supabase conectado a la página de prueba.
+
+Estado: ☐ pendiente
+
+---
+
+## Fase 3: Seguridad y autenticación
+
+### Paso 7: Método de login
+
+- Opciones: contraseña, código de un solo uso, enlace mágico, Google.
+- El enlace mágico queda desaconsejado: en iOS abre Safari y no la app instalada, y la sesión queda en el lugar equivocado.
+- Recomendado: contraseña o código de un solo uso escrito dentro de la app. Valorar autenticación en dos pasos.
+- Decisión resuelta: contraseña larga. Este paso solo la registra formalmente.
+
+Entregable: método elegido y registrado.
+
+Estado: ☐ pendiente
+
+### Paso 8: Diseño de la base de datos
+
+- Tabla de entradas: dueño, fecha, título, contenido, ánimo, fechas de creación y edición.
+- Dos fechas distintas: `entry_date` (día local elegido por ella; una entrada de las 23:30 no cae al día siguiente) y `created_at` (auditoría).
+- Tablas de etiquetas y su relación con entradas.
+- Tabla de adjuntos, si hay fotos.
+- Cada fila lleva el identificador de su dueño.
+- Búsqueda con `ilike` en el MVP; full-text en español solo si se vuelve lenta.
+- Sin cifrado extremo a extremo: el contenido se guarda como texto y esto permite búsqueda y export directos.
+
+Entregable: esquema documentado en ARCHITECTURE.md.
+
+Estado: ☐ pendiente
+
+### Paso 9: Row Level Security
+
+- Activar RLS en todas las tablas.
+- Regla: solo se lee, crea, edita o borra una fila si su dueño coincide con el usuario autenticado.
+- Aplicar lo mismo al almacenamiento de imágenes (bucket privado, nunca público).
+- Prueba obligatoria: con una segunda cuenta de prueba, comprobar que no puede ver nada de la primera.
+- La cuenta de prueba se crea desde el panel de Supabase (el registro público no se usa) y se borra al terminar.
+
+Entregable: RLS activo y prueba de aislamiento superada.
+
+Estado: ☐ pendiente
+
+### Paso 10: Sesiones y rutas protegidas
+
+- Redirección al login si no hay sesión.
+- Manejo de sesión expirada.
+- Cerrar sesión limpia todo lo que haya en memoria o caché local.
+
+Entregable: flujo de acceso completo funcionando.
+
+Estado: ☐ pendiente
+
+### Paso 11: Cifrado extremo a extremo
+
+- Con RLS, otros usuarios no ven los datos, pero el administrador y Supabase técnicamente sí. Con cifrado en el navegador usando una frase secreta propia de ella, nadie más puede leerlos.
+- Ventaja: privacidad total.
+- Costo: si ella olvida la frase, los datos se pierden para siempre; no hay búsqueda del lado del servidor; mayor complejidad.
+- Debe decidirse antes de construir el editor: agregarlo después obliga a migrar todo.
+- Decisión resuelta: no. Al llegar aquí solo se registra el motivo y la ruta de migración en ARCHITECTURE.md.
+
+Entregable: decisión tomada y, si es sí, diseño del manejo de la frase y de la recuperación.
+
+Estado: ☐ pendiente
+
+---
+
+## Fase 4: Funcionalidad principal
+
+### Paso 12: Estructura de la aplicación
+
+- Pantallas: login, inicio (lista cronológica), editor, vista de entrada, calendario, búsqueda, ajustes.
+- Definir el flujo entre ellas.
+
+Entregable: mapa de pantallas en ARCHITECTURE.md.
+
+Estado: ☐ pendiente
+
+### Paso 13: Editor de entradas
+
+- Escritura cómoda con formato básico (negrita, listas, citas).
+- Autoguardado de borradores.
+- Indicador claro de guardado, guardando o error.
+- Decidir el formato de guardado (texto plano, Markdown o rico), porque condiciona la exportación.
+- Recomendación: Markdown. Exporta limpio y no encierra el texto en HTML propietario.
+
+Entregable: crear y editar entradas sin perder texto.
+
+Estado: ☐ pendiente
+
+### Paso 14: Lectura y navegación
+
+- Línea de tiempo, calendario con días marcados, filtro por etiqueta o ánimo y búsqueda de texto.
+
+Entregable: poder encontrar cualquier entrada.
+
+Estado: ☐ pendiente
+
+### Paso 15: Adjuntos (opcional)
+
+- Compresión previa en el navegador, límites de tamaño y URLs temporales firmadas. Nunca públicas.
+
+Entregable: fotos adjuntas visibles solo para ella.
+
+Estado: ☐ pendiente
+
+### Paso 16: Exportación y respaldo
+
+- Botón para descargar todo el journal (Markdown o JSON). Sus datos deben ser realmente suyos.
+
+Entregable: exportación completa verificada.
+
+Estado: ☐ pendiente
+
+---
+
+## Fase 5: Diseño e interfaz
+
+### Paso 17: Sistema de diseño
+
+- Variables de color, tipografía, espaciados y radios.
+- Modo claro y oscuro.
+- Componentes base reutilizables: botones, campos, tarjetas, modales.
+
+Entregable: biblioteca de componentes coherente.
+
+Estado: ☐ pendiente
+
+### Paso 18: Responsive con enfoque móvil primero
+
+- Diseñar primero para pantalla pequeña y expandir hacia escritorio.
+- Zonas táctiles cómodas y navegación inferior en móvil.
+- Es la base sobre la que la Fase 6 refina el comportamiento en iPhone.
+
+Entregable: todas las pantallas usables en móvil y escritorio.
+
+Estado: ☐ pendiente
+
+### Paso 19: Detalles que lo hacen bonito
+
+- Transiciones suaves, estados vacíos con personalidad, mensajes de error amables y pantalla de bienvenida cálida.
+- Accesibilidad básica: contraste, tamaños de letra ajustables, navegación por teclado.
+
+Entregable: interfaz pulida y consistente.
+
+Estado: ☐ pendiente
+
+---
+
+## Fase 6: App web móvil y compatibilidad con Safari
+
+Objetivo: que al usar «Agregar a pantalla de inicio» funcione como una app sin instalación, sin pasar por ninguna tienda. Es una PWA, y en iOS tiene reglas propias que se diseñan desde el principio.
+
+### Paso 20: Línea base de compatibilidad
+
+- Definir la versión mínima de iOS y confirmar la del iPhone de ella.
+- Soportar también Android (Chrome) e iPad como secundarios.
+- Configurar el build para transpilar a lo que Safari entiende y revisar cada función moderna contra tablas de compatibilidad.
+- Lista de dispositivos de prueba reales; el iPhone real es lo ideal.
+
+Entregable: matriz de compatibilidad documentada.
+
+Estado: ☐ pendiente
+
+### Paso 21: Responsive total con las particularidades de Safari
+
+- Altura de pantalla: usar unidades de viewport dinámico por la barra dinámica de Safari.
+- Zonas seguras: respetar el notch y la barra inferior.
+- Teclado virtual: el editor y el cursor deben seguir visibles.
+- Zoom involuntario: tamaño mínimo de letra en campos.
+- Táctil: objetivos de al menos 44 px, nada dependiente de hover, gestos que no choquen con los del sistema.
+- Probar vertical y horizontal, desde iPhone SE hasta iPad, y modo claro y oscuro.
+
+Entregable: sin elementos tapados, cortados ni zooms involuntarios.
+
+Estado: ☐ pendiente
+
+### Paso 22: Identidad de app (manifiesto e íconos)
+
+- Nombre, nombre corto, colores de tema y fondo, y visualización a pantalla completa.
+- Íconos en todos los tamaños necesarios, incluido el de Apple para pantalla de inicio.
+- Pantalla de arranque para evitar el destello blanco.
+- Punto de inicio y alcance coherentes con la ruta base de GitHub Pages.
+
+Entregable: la app se agrega con su ícono y nombre correctos.
+
+Estado: ☐ pendiente
+
+### Paso 23: Comportamiento como app standalone
+
+- Sin barras de Safari: toda la navegación vive en la interfaz, con botón atrás propio.
+- Los enlaces internos no la sacan de la app.
+- Controlar el rebote al hacer scroll y el gesto de recargar.
+- Estilo de la barra de estado coherente con el diseño.
+
+Entregable: se siente como una app y no como una página web.
+
+Estado: ☐ pendiente
+
+### Paso 24: Autenticación dentro de la app instalada (crítico)
+
+- En iOS la app de la pantalla de inicio tiene un almacenamiento separado del de Safari: si inicia sesión en Safari y luego instala, deberá iniciar sesión de nuevo dentro de la app.
+- Evitar el enlace mágico; usar contraseña o código de un solo uso escrito dentro de la app.
+- Probar a fondo el login con Google en modo standalone antes de adoptarlo.
+- Definir cuánto dura la sesión y qué pasa al expirar.
+- Orden recomendado para ella: primero instalar el acceso directo y recién después iniciar sesión.
+
+Entregable: la sesión persiste al cerrar y reabrir la app instalada.
+
+Estado: ☐ pendiente
+
+### Paso 25: Service worker y funcionamiento sin conexión
+
+- Guardar en caché la cáscara de la app para que cargue rápido y abra sin señal.
+- Estrategia de actualización: versionado y aviso de «hay una versión nueva», para evitar el caché viejo.
+- Borradores guardados localmente que se sincronizan al abrir la app con conexión, porque Safari no permite sincronización en segundo plano.
+- Pedir almacenamiento persistente; la fuente de verdad es siempre la base de datos.
+- Las apps de la pantalla de inicio están exentas de la limpieza automática de datos de Safari por inactividad.
+
+Entregable: abre sin conexión y recibe actualizaciones sin intervención de ella.
+
+Estado: ☐ pendiente
+
+### Paso 26: Guía de instalación dentro de la app
+
+- iOS no muestra aviso de instalación: hay que enseñarlo con una pantalla amigable (Compartir, luego «Agregar a pantalla de inicio»).
+- Detectar si ya está instalada para no mostrarla de nuevo.
+- Versión para Android, que sí ofrece instalación directa.
+- En iPhone, la vía más confiable es hacerlo desde Safari.
+
+Entregable: ella puede instalarla sin ayuda.
+
+Estado: ☐ pendiente
+
+### Paso 27: Recordatorios (opcional, posterior al MVP)
+
+- Las notificaciones push en iPhone solo funcionan para apps agregadas a la pantalla de inicio y en versiones recientes de iOS.
+- Requieren permiso explícito y un servicio adicional de envío.
+- No debe bloquear el lanzamiento.
+
+Entregable: recordatorio suave de escribir, si se decide hacerlo.
+
+Estado: ☐ pendiente
+
+### Criterios de aceptación de la Fase 6
+
+En un iPhone real:
+
+1. Se agrega a la pantalla de inicio con su ícono y nombre correctos.
+2. Abre a pantalla completa, sin barras de Safari y sin destello blanco.
+3. El login funciona en la app instalada y la sesión persiste al cerrarla y reabrirla.
+4. El teclado no tapa lo que escribe y no hay zoom involuntario.
+5. Nada queda oculto bajo el notch ni la barra inferior.
+6. Abre sin conexión (cáscara y borradores) y sincroniza al volver.
+7. Tras publicar una actualización, la recibe sin que ella haga nada especial.
+
+---
+
+## Fase 7: Pulido y robustez
+
+### Paso 28: Manejo de errores y estados
+
+- Qué ve ella si no hay internet, si falla el guardado o si caduca la sesión.
+- Nada debe perderse silenciosamente.
+
+Entregable: todos los fallos tienen un mensaje claro y una vía de recuperación.
+
+Estado: ☐ pendiente
+
+### Paso 29: Pruebas
+
+- Probar en distintos navegadores y en la matriz de dispositivos del Paso 20.
+- Repetir la prueba de aislamiento de datos entre cuentas.
+- Probar el flujo completo: login, escribir, cerrar sesión, volver, usar sin conexión, actualizar.
+
+Entregable: lista de pruebas superadas, con los fallos registrados en ERRORS.md.
+
+Estado: ☐ pendiente
+
+### Paso 30: Revisión de seguridad final
+
+- Confirmar que ninguna clave secreta está en el repositorio ni en el historial de Git.
+- Confirmar que el registro público está desactivado y que RLS está activo en todo.
+- Revisar que logs y errores no expongan contenido de entradas.
+- Confirmar que el repositorio no contiene datos reales.
+
+Entregable: lista de verificación de seguridad completa.
+
+Estado: ☐ pendiente
+
+---
+
+## Fase 8: Lanzamiento y vida del proyecto
+
+### Paso 31: Lanzamiento
+
+- Crear su cuenta, entregarle el acceso y acompañarla en la primera sesión, siguiendo el orden: instalar primero, iniciar sesión después.
+
+Entregable: ella usa el journal desde su pantalla de inicio.
+
+Estado: ☐ pendiente
+
+### Paso 32: Mantenimiento
+
+- Respaldos periódicos de la base de datos.
+- Actualización de dependencias.
+- Evitar la pausa del proyecto gratuito de Supabase por inactividad.
+- Seguir alimentando ARCHITECTURE.md, ERRORS.md y PLAN.md.
+
+Entregable: rutina de mantenimiento documentada.
+
+Estado: ☐ pendiente
+
+---
+
+## Registro de cambios del plan
+
+- **16 dic 2026:** Paso 4 completado: frontend React + Vite + TypeScript registrado.
+- **16 dic 2026:** Paso 3 completado: dirección visual «cálido de cuaderno» documentada en ARCHITECTURE.md.
+- **16 dic 2026:** Paso 2 completado: journal solo para ella; registro público desactivado y cuenta única creada a mano en Supabase.
+- **16 dic 2026:** paso 1 completado: alcance dividido en MVP (login, escribir, guardar, editar/borrar, leer) y posteriores (ánimo, etiquetas, filtros, calendario, búsqueda, fotos, exportación, recordatorios).
+- **16 dic 2026:** decisiones de cifrado (no), frontend (React + Vite + TypeScript) y login (contraseña) resueltas. Se ajustan: Paso 8 (dos fechas y búsqueda con `ilike`), Paso 9 (cuenta de prueba desde el panel de Supabase), Paso 11 (alcance: solo registrar la decisión y la ruta de migración) y Paso 13 (recomendación de Markdown).

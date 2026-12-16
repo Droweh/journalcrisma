@@ -1,0 +1,46 @@
+# AGENTS.md — Instrucciones para el asistente
+
+## Antes de implementar
+
+1. Leer `ERRORS.md` para no repetir errores anteriores.
+2. Leer `PLAN.md` para saber el paso actual.
+3. Leer `ARCHITECTURE.md` para entender cómo encaja el cambio.
+4. Si el cambio toca un módulo existente, revisar sus callers, pruebas y configuración antes de editar.
+
+## Disciplina del plan
+
+- Seguir el plan al pie de la letra: respetar el orden, no saltar pasos, un paso a la vez.
+- Avisar al completar cada paso y detenerse ahí.
+- Tachar un paso en `PLAN.md` solo cuando su entregable exista y haya sido verificado.
+- No avanzar más allá de una decisión pendiente hasta que esté resuelta.
+- Si el plan necesita un cambio, proponerlo con el motivo y esperar aprobación antes de modificar `PLAN.md`.
+- Al terminar un cambio, actualizar `ARCHITECTURE.md` si modificó la estructura.
+- Si aparece un error nuevo, registrarlo en `ERRORS.md` con su solución y prevención.
+
+## Seguridad innegociable
+
+- Nunca exponer claves secretas (`service_role`) en el frontend, el repositorio ni el historial de Git. En el navegador solo va la clave pública `anon`.
+- Nunca desactivar RLS ni crear políticas permisivas «para probar».
+- Nunca guardar contenido de entradas en logs ni en mensajes de error.
+- Los buckets de archivos son privados; mostrar adjuntos solo con URLs firmadas temporales.
+- No incluir datos reales en el repositorio ni en capturas.
+- Validar en el límite de confianza (formularios, archivos) sin confiar en el cliente para permisos.
+
+## Convenciones del proyecto
+
+- **Idioma:** documentación, interfaz y mensajes en español; identificadores de código en inglés.
+- **Nombres:** componentes React en `PascalCase` (`EntryEditor.tsx`), hooks `useAlgo`, funciones y variables `camelCase`, tablas y columnas de Postgres en `snake_case`, constantes `UPPER_SNAKE`.
+- **Estructura de carpetas:** `src/features/<módulo>/` para lógica por dominio, `src/components/` para piezas compartidas, `src/lib/` para utilidades y clientes, `public/` para estáticos de la PWA, `.github/workflows/` para despliegue.
+- **Fechas:** ISO 8601 en datos; formato local solo al mostrar. La fecha de la entrada es `entry_date` (día local), no `created_at`.
+- **Dependencias:** no agregar una dependencia nueva sin justificar; preferir lo ya instalado o la plataforma.
+- **Comentarios:** solo el porqué que el código no puede mostrar, en una línea.
+- **Commits:** mensajes cortos en español, en imperativo.
+- **Repositorio:** todavía no es un repo Git; `git init` y GitHub se hacen en el Paso 5.
+
+## Estado actual
+
+- Fase 0 completada (documentación).
+- Fase 1 completada (Pasos 1–3): alcance MVP, journal de una sola cuenta y dirección visual «cálido de cuaderno».
+- Paso 4 completado: React + Vite + TypeScript registrado.
+- Siguiente paso: Paso 5 — hosting y despliegue (requiere repositorio en GitHub y acciones humanas).
+- Sin código todavía.
