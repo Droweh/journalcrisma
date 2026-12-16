@@ -27,7 +27,7 @@ Ninguno todavía.
 - **Síntoma esperado:** página en blanco, estilos o scripts con 404, íconos y manifiesto rotos.
 - **Causa raíz:** Pages sirve el sitio bajo `/<repo>/`; Vite genera rutas absolutas desde `/`.
 - **Solución aplicada:** — (prevención)
-- **Prevención:** `base: '/journalcrisma/'` en `vite.config.ts`; `start_url` y `scope` del manifiesto, scope del service worker e íconos con la misma ruta. Confirmar el nombre real del repositorio en el Paso 5.
+- **Prevención:** `base: '/journalcrisma/'` ya configurado en `vite.config.ts` (16 dic 2026); repetir la misma ruta en `start_url` y `scope` del manifiesto, scope del service worker e íconos (Fase 6).
 
 ### R-02 · Enrutamiento · Rutas al recargar
 

@@ -35,12 +35,12 @@
 - **Dependencias:** no agregar una dependencia nueva sin justificar; preferir lo ya instalado o la plataforma.
 - **Comentarios:** solo el porqué que el código no puede mostrar, en una línea.
 - **Commits:** mensajes cortos en español, en imperativo.
-- **Repositorio:** todavía no es un repo Git; `git init` y GitHub se hacen en el Paso 5.
+- **Repositorio:** Git en la rama `main`, remoto `origin` = `Droweh/journalcrisma`; cada push a `main` publica en https://droweh.github.io/journalcrisma/ vía GitHub Actions.
 
 ## Estado actual
 
 - Fase 0 completada (documentación).
 - Fase 1 completada (Pasos 1–3): alcance MVP, journal de una sola cuenta y dirección visual «cálido de cuaderno».
-- Paso 4 completado: React + Vite + TypeScript registrado.
-- Siguiente paso: Paso 5 — hosting y despliegue (requiere repositorio en GitHub y acciones humanas).
-- Sin código todavía.
+- Fase 2: Paso 4 (React + Vite + TypeScript) y Paso 5 (repo, Actions y página de prueba publicada) completados.
+- Siguiente paso: Paso 6 — proyecto Supabase conectado a la página de prueba (requiere credenciales del proyecto).
+- Código: esqueleto Vite en la raíz; sin funcionalidad todavía.

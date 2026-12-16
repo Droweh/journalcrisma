@@ -1,7 +1,7 @@
 # PLAN.md — Journal online privado
 
 Proyecto de Alberto · Diciembre 2026
-Estado: Fase 2 en curso (Paso 4 hecho). Siguiente: Paso 5.
+Estado: Fase 2 en curso (Paso 5 hecho). Siguiente: Paso 6.
 
 ## Cómo usar este documento
 
@@ -111,17 +111,18 @@ Entregable: stack elegido y registrado.
 
 Estado: ☑ hecho (16 dic 2026)
 
-### Paso 5: Hosting y despliegue
+### ~~Paso 5: Hosting y despliegue~~ — ✅ hecho (16 dic 2026)
 
 - Repositorio en GitHub.
 - GitHub Actions compila y publica en cada cambio a la rama principal.
 - Configurar la ruta base (GitHub Pages sirve bajo /nombre-repo/); debe coincidir con el manifiesto, el service worker y los íconos de la Fase 6. Ruta prevista: `/journalcrisma/` (confirmar el nombre real del repositorio).
 - Enrutamiento por hash o redirección con 404, porque GitHub Pages no soporta rutas del servidor al recargar.
 - HTTPS obligatorio; dominio propio opcional.
+- Resultado: repo público `Droweh/journalcrisma`, rama `main`, workflow `.github/workflows/deploy.yml`, base `/journalcrisma/` en `vite.config.ts`; página publicada en https://droweh.github.io/journalcrisma/ con HTTPS. Sin router todavía: `HashRouter` entra con las pantallas (Paso 12).
 
 Entregable: una página de prueba publicada automáticamente.
 
-Estado: ☐ pendiente
+Estado: ☑ hecho (16 dic 2026)
 
 ### Paso 6: Servicios externos
 
@@ -448,6 +449,7 @@ Estado: ☐ pendiente
 
 ## Registro de cambios del plan
 
+- **16 dic 2026:** Paso 5 completado: repo público `Droweh/journalcrisma`, GitHub Actions y página de prueba publicada en https://droweh.github.io/journalcrisma/ con base `/journalcrisma/`.
 - **16 dic 2026:** Paso 4 completado: frontend React + Vite + TypeScript registrado.
 - **16 dic 2026:** Paso 3 completado: dirección visual «cálido de cuaderno» documentada en ARCHITECTURE.md.
 - **16 dic 2026:** Paso 2 completado: journal solo para ella; registro público desactivado y cuenta única creada a mano en Supabase.

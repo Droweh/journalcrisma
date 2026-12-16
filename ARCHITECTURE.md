@@ -2,7 +2,16 @@
 
 Mapa general del proyecto. Se actualiza cada vez que se agrega o cambia un módulo.
 
-Estado: Fase 2 en curso (Paso 4 hecho). Sin código todavía; las rutas de archivos son previstas y se confirman en el Paso 12.
+Estado: Fase 2 en curso (Paso 5 hecho). Página de prueba publicada en GitHub Pages; sin funcionalidad todavía.
+
+## Despliegue
+
+- **Repositorio:** https://github.com/Droweh/journalcrisma (público, rama `main`).
+- **URL publicada:** https://droweh.github.io/journalcrisma/ (HTTPS forzado por Pages; sin dominio propio).
+- **Ruta base:** `/journalcrisma/` en `vite.config.ts`. Debe repetirse en `start_url`/`scope` del manifiesto, scope del service worker e íconos (Fase 6).
+- **Automatización:** `.github/workflows/deploy.yml` se dispara en cada push a `main` (y a mano): `npm ci` → `npm run build` → publica `dist/` con `actions/deploy-pages`. Node 24 en CI.
+- **Enrutamiento:** `HashRouter` al añadir pantallas (Paso 12); hoy la página de prueba no tiene rutas.
+- **Secretos:** ninguno en el repositorio; las claves públicas de Supabase irán en variables de entorno del build (Paso 6).
 
 ## Resumen
 
@@ -12,6 +21,7 @@ Journal privado de un solo usuario, pensado como regalo para una persona: el reg
 
 | Módulo | Responsabilidad | Archivos previstos |
 |---|---|---|
+| App | Montaje de React y página de prueba | `index.html`, `src/main.tsx`, `src/App.tsx`, `src/index.css`, `src/App.css` |
 | Cliente Supabase | Crear el cliente con la URL y la clave pública | `src/lib/supabase.ts` |
 | Auth | Login con contraseña, sesión, cerrar sesión, ruta protegida | `src/features/auth/` |
 | Entradas | Lista, editor, vista, calendario, búsqueda, etiquetas, ánimo | `src/features/entries/` |
@@ -50,6 +60,7 @@ El contenido de las entradas nunca se escribe en logs.
 | 16 dic 2026 | Markdown como formato recomendado (confirmar en Paso 13) | Exporta limpio y no encierra el texto en HTML propietario. |
 | 16 dic 2026 | Journal solo para ella | Registro público desactivado; cuenta única creada manualmente desde el panel de Supabase. Nadie más puede registrarse aunque encuentre la URL. |
 | 16 dic 2026 | Dirección visual «cálido de cuaderno» | Papel crema, tinta marrón y acento terracota; Fraunces para títulos e Inter para cuerpo; sensación íntima y tranquila. Detalle en «Dirección visual». |
+| 16 dic 2026 | Repo público `Droweh/journalcrisma` con GitHub Actions | Pages gratuito exige repo público; el repo solo contiene código y configuración, nunca claves ni datos reales. Ruta base `/journalcrisma/`. |
 
 ## Dirección visual (Paso 3)
 
