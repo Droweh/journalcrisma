@@ -19,7 +19,7 @@
 
 ## Seguridad innegociable
 
-- Nunca exponer claves secretas (`service_role`) en el frontend, el repositorio ni el historial de Git. En el navegador solo va la clave pública `anon`.
+- Nunca exponer claves secretas (`service_role`/`sb_secret_…`) en el frontend, el repositorio ni el historial de Git. En el navegador solo va la clave pública (`publishable`/`anon`).
 - Nunca desactivar RLS ni crear políticas permisivas «para probar».
 - Nunca guardar contenido de entradas en logs ni en mensajes de error.
 - Los buckets de archivos son privados; mostrar adjuntos solo con URLs firmadas temporales.
@@ -41,6 +41,7 @@
 
 - Fase 0 completada (documentación).
 - Fase 1 completada (Pasos 1–3): alcance MVP, journal de una sola cuenta y dirección visual «cálido de cuaderno».
-- Fase 2: Paso 4 (React + Vite + TypeScript) y Paso 5 (repo, Actions y página de prueba publicada) completados.
-- Siguiente paso: Paso 6 — proyecto Supabase conectado a la página de prueba (requiere credenciales del proyecto).
-- Código: esqueleto Vite en la raíz; sin funcionalidad todavía.
+- Fase 2 completada (Pasos 4–6): React + Vite + TypeScript, repo/Actions/Pages y proyecto Supabase `ejljkeqdevczmpabedlp` conectado a la página de prueba.
+- Siguiente paso: Paso 7 — registrar formalmente el método de login (contraseña larga) y después Paso 8 (diseño de base de datos).
+- Pendientes manuales de panel Supabase antes del lanzamiento: desactivar registro público, fijar Site URL/redirect a `https://droweh.github.io/journalcrisma/` y configurar SMTP propio (ver `ARCHITECTURE.md`, Paso 6).
+- Código: esqueleto Vite con cliente Supabase y página de prueba; sin funcionalidad todavía.

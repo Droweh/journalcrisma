@@ -12,3 +12,5 @@ npm install
 npm run dev
 npm run build
 ```
+
+Copia `.env.example` a `.env.local` con la URL y la clave pública del proyecto Supabase. En GitHub Actions esas variables (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) se toman de las variables del repositorio.

@@ -1,7 +1,7 @@
 # PLAN.md — Journal online privado
 
 Proyecto de Alberto · Diciembre 2026
-Estado: Fase 2 en curso (Paso 5 hecho). Siguiente: Paso 6.
+Estado: Fase 2 completada (Paso 6 hecho). Siguiente: Paso 7.
 
 ## Cómo usar este documento
 
@@ -124,15 +124,16 @@ Entregable: una página de prueba publicada automáticamente.
 
 Estado: ☑ hecho (16 dic 2026)
 
-### Paso 6: Servicios externos
+### ~~Paso 6: Servicios externos~~ — ✅ hecho (16 dic 2026)
 
 - Crear el proyecto en Supabase y configurar el correo de autenticación.
 - Las claves públicas van en variables de entorno del build; las secretas nunca entran al repositorio.
 - Anotar el comportamiento del plan gratuito (pausa por inactividad).
+- Resultado: proyecto `ejljkeqdevczmpabedlp` (https://ejljkeqdevczmpabedlp.supabase.co) con `@supabase/supabase-js` y la clave pública en variables del repo (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`); build local y página publicada verificados con Supabase conectado y sin claves secretas. Correo de autenticación activo con confirmación obligatoria. Pendientes manuales de panel anotados en `ARCHITECTURE.md` (desactivar registro público, Site URL y SMTP propio antes del lanzamiento).
 
 Entregable: proyecto Supabase conectado a la página de prueba.
 
-Estado: ☐ pendiente
+Estado: ☑ hecho (16 dic 2026)
 
 ---
 
@@ -449,6 +450,7 @@ Estado: ☐ pendiente
 
 ## Registro de cambios del plan
 
+- **16 dic 2026:** Paso 6 completado: proyecto Supabase conectado a la página de prueba con claves públicas en variables del build; plan gratuito y correo anotados en ARCHITECTURE.md.
 - **16 dic 2026:** Paso 5 completado: repo público `Droweh/journalcrisma`, GitHub Actions y página de prueba publicada en https://droweh.github.io/journalcrisma/ con base `/journalcrisma/`.
 - **16 dic 2026:** Paso 4 completado: frontend React + Vite + TypeScript registrado.
 - **16 dic 2026:** Paso 3 completado: dirección visual «cálido de cuaderno» documentada en ARCHITECTURE.md.

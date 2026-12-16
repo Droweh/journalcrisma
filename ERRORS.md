@@ -15,7 +15,12 @@ Cada error nuevo se registra aquí con fecha, síntoma, causa raíz, solución a
 
 ## Errores ocurridos
 
-Ninguno todavía.
+### 16 dic 2026 · Supabase MCP · Sin permiso para configuración de Auth
+
+- **Síntoma:** `GET https://api.supabase.com/v1/projects/ejljkeqdevczmpabedlp/config/auth` con el token OAuth del MCP devolvió 403 `OAuth token missing required scopes (auth_config_read)`.
+- **Causa raíz:** el MCP de Supabase no expone herramientas ni scopes de configuración de Auth; el token solo cubre database, functions, storage, branches, etc.
+- **Solución aplicada:** los ajustes públicos de Auth se consultan con la publishable key en `/auth/v1/settings`; los cambios de registro público, Site URL y SMTP se documentaron como pendientes manuales de panel en `ARCHITECTURE.md`.
+- **Prevención:** no intentar cambiar la configuración de Auth por Management API con el token del MCP; usar el panel de Supabase o un PAT con scopes `auth_config_*`.
 
 ---
 

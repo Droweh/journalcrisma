@@ -2,7 +2,19 @@
 
 Mapa general del proyecto. Se actualiza cada vez que se agrega o cambia un módulo.
 
-Estado: Fase 2 en curso (Paso 5 hecho). Página de prueba publicada en GitHub Pages; sin funcionalidad todavía.
+Estado: Fase 2 completada (Paso 6 hecho). Proyecto Supabase conectado a la página de prueba; sin funcionalidad todavía.
+
+## Servicios externos (Paso 6)
+
+- **Proyecto Supabase:** `ejljkeqdevczmpabedlp` · https://ejljkeqdevczmpabedlp.supabase.co (plan gratuito).
+- **Claves del frontend:** URL y clave pública (`sb_publishable_…`) inyectadas en el build como variables del repositorio `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` (definidas en GitHub Actions). En local se copian a `.env.local` (ignorado por Git); `.env.example` documenta las variables. La `service_role` y cualquier `sb_secret_…` nunca salen del panel ni entran al repo.
+- **Verificación actual:** la página publicada carga el cliente con la URL y la clave pública e invoca `GET {url}/auth/v1/settings` con `apikey`; CORS admite `https://droweh.github.io` y responde 200. El build local y el workflow de Pages pasan sin errores.
+- **Correo de autenticación:** proveedor Email activo y confirmación de correo obligatoria (`mailer_autoconfirm: false`); proveedores externos desactivados. El SMTP integrado de Supabase solo entrega a direcciones del equipo del proyecto y tiene límite bajo, así que no sirve para el restablecimiento de contraseña de ella: configurar SMTP propio (p. ej. Resend) antes del lanzamiento (Paso 31).
+- **Pendientes manuales en el panel (el MCP/OAuth actual no tiene permisos de configuración de Auth):**
+  1. Desactivar registro público: Authentication → Sign In / Providers → Email → desactivar «Allow new users to sign up» (requisito de seguridad; comprobar en Paso 30).
+  2. Fijar Site URL y URL de redirección a `https://droweh.github.io/journalcrisma/`: Authentication → URL Configuration.
+  3. Configurar SMTP propio: Authentication → SMTP Settings (antes del lanzamiento).
+- **Plan gratuito (pausa por inactividad):** Supabase pausa proyectos gratuitos con poca actividad durante 7 días; avisa por correo aproximadamente una semana antes y se reactiva desde el panel hasta 1 año después de la pausa. Unas pocas peticiones al día suelen evitarlo; el plan de pago no se pausa. Revisar en el mantenimiento (Paso 32).
 
 ## Despliegue
 
@@ -11,7 +23,7 @@ Estado: Fase 2 en curso (Paso 5 hecho). Página de prueba publicada en GitHub Pa
 - **Ruta base:** `/journalcrisma/` en `vite.config.ts`. Debe repetirse en `start_url`/`scope` del manifiesto, scope del service worker e íconos (Fase 6).
 - **Automatización:** `.github/workflows/deploy.yml` se dispara en cada push a `main` (y a mano): `npm ci` → `npm run build` → publica `dist/` con `actions/deploy-pages`. Node 24 en CI.
 - **Enrutamiento:** `HashRouter` al añadir pantallas (Paso 12); hoy la página de prueba no tiene rutas.
-- **Secretos:** ninguno en el repositorio; las claves públicas de Supabase irán en variables de entorno del build (Paso 6).
+- **Secretos:** ninguno en el repositorio. La URL y la clave pública de Supabase van en variables del repositorio (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) que el workflow inyecta al compilar; `.env.local` es solo local y está ignorado.
 
 ## Resumen
 
@@ -21,7 +33,7 @@ Journal privado de un solo usuario, pensado como regalo para una persona: el reg
 
 | Módulo | Responsabilidad | Archivos previstos |
 |---|---|---|
-| App | Montaje de React y página de prueba | `index.html`, `src/main.tsx`, `src/App.tsx`, `src/index.css`, `src/App.css` |
+| App | Montaje de React y página de prueba con estado de conexión Supabase | `index.html`, `src/main.tsx`, `src/App.tsx`, `src/index.css`, `src/App.css` |
 | Cliente Supabase | Crear el cliente con la URL y la clave pública | `src/lib/supabase.ts` |
 | Auth | Login con contraseña, sesión, cerrar sesión, ruta protegida | `src/features/auth/` |
 | Entradas | Lista, editor, vista, calendario, búsqueda, etiquetas, ánimo | `src/features/entries/` |
@@ -37,7 +49,7 @@ La estructura final se confirma en el Paso 12.
 ## Cómo se conectan las partes
 
 1. El navegador carga la SPA estática desde GitHub Pages.
-2. La SPA crea el cliente de Supabase con la URL del proyecto y la clave `anon` (variables de entorno del build).
+2. La SPA crea el cliente de Supabase con la URL del proyecto y la clave pública (`publishable`, variables de entorno del build).
 3. Login: contraseña → Supabase Auth devuelve una sesión (JWT + refresh token); el refresh token queda en el almacenamiento del navegador o de la app instalada.
 4. Cada consulta o escritura viaja a PostgREST/Storage con el JWT; RLS comprueba `auth.uid() = owner_id` antes de devolver o aceptar la fila.
 5. Los adjuntos viven en un bucket privado; se muestran con URLs firmadas de vida corta.
@@ -61,6 +73,7 @@ El contenido de las entradas nunca se escribe en logs.
 | 16 dic 2026 | Journal solo para ella | Registro público desactivado; cuenta única creada manualmente desde el panel de Supabase. Nadie más puede registrarse aunque encuentre la URL. |
 | 16 dic 2026 | Dirección visual «cálido de cuaderno» | Papel crema, tinta marrón y acento terracota; Fraunces para títulos e Inter para cuerpo; sensación íntima y tranquila. Detalle en «Dirección visual». |
 | 16 dic 2026 | Repo público `Droweh/journalcrisma` con GitHub Actions | Pages gratuito exige repo público; el repo solo contiene código y configuración, nunca claves ni datos reales. Ruta base `/journalcrisma/`. |
+| 16 dic 2026 | Proyecto Supabase `ejljkeqdevczmpabedlp` con clave pública `publishable` | Auth por correo/contraseña, PostgreSQL y Storage con RLS sin backend propio. La clave pública se inyecta en build; las secretas (`service_role`/`sb_secret_…`) nunca entran al repo. |
 
 ## Dirección visual (Paso 3)
 
