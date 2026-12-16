@@ -2,7 +2,7 @@
 
 Mapa general del proyecto. Se actualiza cada vez que se agrega o cambia un módulo.
 
-Estado: Fase 3 en curso (Paso 7 hecho). Proyecto Supabase conectado a la página de prueba; login por contraseña registrado; sin funcionalidad todavía.
+Estado: Fase 3 en curso (Paso 8 hecho). Proyecto Supabase conectado; login por contraseña y esquema de base de datos diseñados; sin funcionalidad todavía.
 
 ## Servicios externos (Paso 6)
 
@@ -83,6 +83,75 @@ El contenido de las entradas nunca se escribe en logs.
 - **Sin 2FA en el MVP:** valorada y aplazada. Supabase soporta TOTP y puede añadirse después sin cambiar el esquema; mientras tanto, la contraseña larga y RLS son la barrera.
 - **Cuenta:** registro público desactivado; la cuenta se crea a mano desde el panel (Paso 31). El restablecimiento por correo funcionará cuando el SMTP propio esté configurado.
 - **Implementación:** pantalla de login en el Paso 12; sesión persistente, expiración y rutas protegidas en el Paso 10.
+
+## Base de datos (Paso 8)
+
+Diseño para PostgreSQL de Supabase, tablas en `public`. RLS se activa al crear las tablas en el Paso 9: toda fila lleva `owner_id` y las políticas lo comparan con `auth.uid()`. Sin cifrado extremo a extremo: `content` se guarda como texto (Markdown recomendado, se confirma en el Paso 13) para permitir búsqueda y export directos. El cliente no usa `owner_id` como fuente de permisos; por defecto toma `auth.uid()`.
+
+### `entries`
+
+| Columna | Tipo | Restricciones / uso |
+|---|---|---|
+| `id` | `uuid` | PK, `default gen_random_uuid()` |
+| `owner_id` | `uuid` | `not null`, `default auth.uid()`, FK a `auth.users(id)` `on delete cascade` |
+| `entry_date` | `date` | `not null`; día local elegido (YYYY-MM-DD), no usa la zona horaria del servidor |
+| `title` | `text` | `not null default ''` (título opcional: vacío permitido) |
+| `content` | `text` | `not null default ''`; Markdown/texto; nunca se escribe en logs |
+| `mood` | `text` | `null`; clave corta de ánimo, catálogo y validación en la app (sin tabla aparte en el MVP) |
+| `created_at` | `timestamptz` | `not null default now()`; auditoría |
+| `updated_at` | `timestamptz` | `not null default now()`; un trigger lo actualiza en cada UPDATE |
+
+- Índice de línea de tiempo: `(owner_id, entry_date desc, created_at desc)`.
+- Índice único `(id, owner_id)` para las FK compuestas de las tablas hijas.
+- Se permiten varias entradas el mismo día; el editor propone la fecha local de hoy.
+
+### `tags`
+
+| Columna | Tipo | Restricciones / uso |
+|---|---|---|
+| `id` | `uuid` | PK, `default gen_random_uuid()` |
+| `owner_id` | `uuid` | `not null`, `default auth.uid()`, FK a `auth.users(id)` `on delete cascade` |
+| `name` | `text` | `not null`; `check (btrim(name) <> '' and char_length(name) <= 40)` |
+| `created_at` | `timestamptz` | `not null default now()` |
+
+- Índice único `(owner_id, lower(name))`: nombres únicos por dueño sin distinguir mayúsculas.
+- Índice único `(id, owner_id)` para las FK compuestas.
+
+### `entry_tags`
+
+| Columna | Tipo | Restricciones / uso |
+|---|---|---|
+| `entry_id` | `uuid` | `not null` |
+| `tag_id` | `uuid` | `not null` |
+| `owner_id` | `uuid` | `not null`, `default auth.uid()` |
+
+- PK `(entry_id, tag_id)`.
+- FK `(entry_id, owner_id)` → `entries(id, owner_id)` `on delete cascade`.
+- FK `(tag_id, owner_id)` → `tags(id, owner_id)` `on delete cascade`.
+- Compartir `owner_id` impide enlazar entradas o etiquetas de otro dueño.
+
+### `attachments` (se crea en el Paso 15 si se implementan fotos)
+
+| Columna | Tipo | Restricciones / uso |
+|---|---|---|
+| `id` | `uuid` | PK, `default gen_random_uuid()` |
+| `owner_id` | `uuid` | `not null`, `default auth.uid()`, FK a `auth.users(id)` `on delete cascade` |
+| `entry_id` | `uuid` | `not null` |
+| `storage_path` | `text` | `not null unique`; ruta en bucket privado `attachments` (`<owner_id>/<entry_id>/<uuid>.<ext>`) |
+| `mime_type` | `text` | `not null` |
+| `size_bytes` | `integer` | `not null`, `check (size_bytes > 0)` |
+| `width`, `height` | `integer` | `null` si no aplica |
+| `created_at` | `timestamptz` | `not null default now()` |
+
+- FK `(entry_id, owner_id)` → `entries(id, owner_id)` `on delete cascade`; índice `(owner_id, entry_id)`.
+- Bucket privado, nunca URLs públicas: mostrar con URLs firmadas temporales; compresión y límite de tamaño en el navegador (Paso 15). Al borrar una entrada, la app borra también los objetos del bucket (Storage no se elimina por FK).
+
+### Operaciones y búsqueda
+
+- Escritura: el editor crea/edita `entries` y gestiona `entry_tags`; borrar una entrada arrastra etiquetas y adjuntos por FK.
+- Búsqueda del MVP: `title ilike` / `content ilike` sobre filas propias; con poco volumen no necesita índice. Si se vuelve lenta, añadir GIN `pg_trgm` o full-text en español sin cambiar columnas.
+- Exportación: lee filas propias (`owner_id = auth.uid()`); sin descifrado ni transformación de contenido.
+- Migración futura a cifrado: reescribir `content`/`title` cifrados y mover la búsqueda al cliente; el resto del esquema no cambia.
 
 ## Dirección visual (Paso 3)
 

@@ -1,7 +1,7 @@
 # PLAN.md — Journal online privado
 
 Proyecto de Alberto · Diciembre 2026
-Estado: Fase 3 en curso (Paso 7 hecho). Siguiente: Paso 8.
+Estado: Fase 3 en curso (Paso 8 hecho). Siguiente: Paso 9.
 
 ## Cómo usar este documento
 
@@ -151,7 +151,7 @@ Entregable: método elegido y registrado.
 
 Estado: ☑ hecho (16 dic 2026)
 
-### Paso 8: Diseño de la base de datos
+### ~~Paso 8: Diseño de la base de datos~~ — ✅ hecho (16 dic 2026)
 
 - Tabla de entradas: dueño, fecha, título, contenido, ánimo, fechas de creación y edición.
 - Dos fechas distintas: `entry_date` (día local elegido por ella; una entrada de las 23:30 no cae al día siguiente) y `created_at` (auditoría).
@@ -160,10 +160,11 @@ Estado: ☑ hecho (16 dic 2026)
 - Cada fila lleva el identificador de su dueño.
 - Búsqueda con `ilike` en el MVP; full-text en español solo si se vuelve lenta.
 - Sin cifrado extremo a extremo: el contenido se guarda como texto y esto permite búsqueda y export directos.
+- Resultado: esquema documentado en `ARCHITECTURE.md` (sección «Base de datos»): `entries`, `tags`, `entry_tags` y `attachments` (esta última se crea en el Paso 15 si hay fotos); `entry_date` es `date` local, timestamps `timestamptz`, `owner_id` en toda fila con integridad compuesta en las relaciones y RLS a activar en el Paso 9.
 
 Entregable: esquema documentado en ARCHITECTURE.md.
 
-Estado: ☐ pendiente
+Estado: ☑ hecho (16 dic 2026)
 
 ### Paso 9: Row Level Security
 
@@ -451,6 +452,7 @@ Estado: ☐ pendiente
 
 ## Registro de cambios del plan
 
+- **16 dic 2026:** Paso 8 completado: esquema de `entries`, `tags`, `entry_tags` y `attachments` documentado en ARCHITECTURE.md; `entry_date` local y `created_at` separados, `owner_id` en toda fila.
 - **16 dic 2026:** Paso 7 completado: login por correo + contraseña larga dentro de la app; sin enlace mágico, Google ni código de un solo uso en el MVP; 2FA aplazada.
 - **16 dic 2026:** Paso 6 completado: proyecto Supabase conectado a la página de prueba con claves públicas en variables del build; plan gratuito y correo anotados en ARCHITECTURE.md.
 - **16 dic 2026:** Paso 5 completado: repo público `Droweh/journalcrisma`, GitHub Actions y página de prueba publicada en https://droweh.github.io/journalcrisma/ con base `/journalcrisma/`.
