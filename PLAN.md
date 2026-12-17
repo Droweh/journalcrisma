@@ -1,7 +1,7 @@
 # PLAN.md — Journal online privado
 
 Proyecto de Alberto · Diciembre 2026
-Estado: Fase 5 en curso (Paso 17 hecho). Siguiente: Paso 18 (Fase 5).
+Estado: Fase 5 en curso (Paso 18 hecho). Siguiente: Paso 19 (Fase 5).
 
 ## Cómo usar este documento
 
@@ -273,15 +273,17 @@ Entregable: biblioteca de componentes coherente.
 
 Estado: ☑ hecho (16 dic 2026)
 
-### Paso 18: Responsive con enfoque móvil primero
+### ~~Paso 18: Responsive con enfoque móvil primero~~ — ✅ hecho (16 dic 2026)
 
 - Diseñar primero para pantalla pequeña y expandir hacia escritorio.
 - Zonas táctiles cómodas y navegación inferior en móvil.
 - Es la base sobre la que la Fase 6 refina el comportamiento en iPhone.
 
+- Resultado: estilos reordenados con base móvil primero en `src/App.css` e `src/index.css` (sin cambios de estructura ni dependencias): relleno lateral de 16 px en móvil que pasa a 24 px desde 640 px; `text-size-adjust: 100%` para evitar el inflado de texto en iOS; cabecera con marca y «Nueva entrada» siempre en una fila desde 320 px (objetivos táctiles ≥44 px) y alineada con el contenido en páginas de 640 px; navegación inferior fija con 4 enlaces de 52 px y hueco reservado al final del contenido; separación de 8 px entre marca y acción; `overflow-wrap: anywhere` en textos de introducción para correos largos; etiqueta de quitar con área táctil ampliada a 44 px; campos de fecha y ánimo limitados al 100 % del ancho; editor con topbar que envuelve; tarjetas de vista y Ajustes con relleno compacto de 16 px en móvil; modal como hoja inferior en móvil con botones que reparten el ancho y centrado desde 640 px; calendario con días de ≥44 px y separación compacta en móvil (crece con `clamp`); filtros de búsqueda en una columna hasta 480 px y dos desde 480 px; acciones de exportación apiladas a ancho completo hasta 480 px; fotos del editor y galería en 2 columnas en móvil y rejilla adaptable desde 640 px. Verificado en Chromium contra el build de producción y Supabase real (261/261 comprobaciones) en 320×568, 360×640, 390×844, 768×1024, 1280×900 y 844×390: flujo móvil completo (login, inicio, editor con subida de fotos, vista, modal de borrado, calendario, búsqueda, Ajustes y cierre), sin desbordes horizontales en ninguna pantalla, página centrada con su ancho máximo (640/704/768 px según pantalla), cabecera alineada o centrada, controles visibles con altura ≥44 px, navegación inferior fija y táctil, rejillas y botones adaptables, correo largo sin desbordar a 320 px, sin errores de página ni datos sensibles en consola; cuenta temporal y datos de prueba eliminados, bucket vacío.
+
 Entregable: todas las pantallas usables en móvil y escritorio.
 
-Estado: ☐ pendiente
+Estado: ☑ hecho (16 dic 2026)
 
 ### Paso 19: Detalles que lo hacen bonito
 
@@ -462,6 +464,7 @@ Estado: ☐ pendiente
 
 ## Registro de cambios del plan
 
+- **16 dic 2026:** Paso 18 completado: interfaz responsive móvil primero verificada de 320 px a escritorio, con zonas táctiles cómodas, navegación inferior fija, modales en hoja inferior, rejillas y filtros adaptables y sin desbordes horizontales en todas las pantallas. Fase 5 en curso.
 - **16 dic 2026:** Paso 17 completado: sistema de diseño con tokens claro/oscuro, tema system/light/dark persistente, tipografía Fraunces/Inter y componentes base Button, Field, Card y Modal; todas las pantallas migradas, confirmaciones en Modal y selector de tema en Ajustes. Fase 5 en curso.
 - **16 dic 2026:** Paso 16 completado: exportación completa del journal en Markdown y JSON desde Ajustes, con lectura paginada de todas las filas propias, metadatos de fotos, estados de error sin descargas parciales y verificación con 1005 entradas y aislamiento entre cuentas. Fase 4 cerrada.
 - **16 dic 2026:** Paso 15 completado: adjuntos opcionales con tabla `attachments` y RLS, compresión en el navegador, límites de tamaño, galería con URLs firmadas temporales, borrado de objetos del bucket y verificación de aislamiento.
