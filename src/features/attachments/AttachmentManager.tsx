@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
+import { Button } from '../../components/Button'
+import { Card } from '../../components/Card'
+import { Modal } from '../../components/Modal'
 import {
   compressImageFile,
   MAX_ATTACHMENTS_PER_ENTRY,
@@ -151,6 +154,8 @@ export function AttachmentManager({ entryId }: { entryId: string }) {
   }
 
   const limitReached = attachments.length >= MAX_ATTACHMENTS_PER_ENTRY
+  const confirmingAttachment =
+    attachments.find((attachment) => attachment.id === confirmRemoveId) ?? null
 
   return (
     <section className="attachments-section" aria-labelledby="attachments-title">
@@ -171,9 +176,9 @@ export function AttachmentManager({ entryId }: { entryId: string }) {
       {status === 'error' && (
         <div className="form-error editor-error" role="alert">
           <span>No se pudieron cargar las fotos.</span>
-          <button type="button" className="button-secondary button-compact" onClick={handleRetry}>
+          <Button variant="secondary" size="compact" onClick={handleRetry}>
             Reintentar
-          </button>
+          </Button>
         </div>
       )}
 
@@ -184,49 +189,21 @@ export function AttachmentManager({ entryId }: { entryId: string }) {
               {attachments.map((attachment) => {
                 const url = urls[attachment.storage_path]
                 return (
-                  <li key={attachment.id} className="attachment-edit-item">
+                  <Card as="li" key={attachment.id} className="attachment-edit-item">
                     {url ? (
                       <img className="attachment-thumb" src={url} alt="Foto adjunta" />
                     ) : (
                       <span className="attachment-thumb attachment-thumb-empty" aria-hidden="true" />
                     )}
-                    {confirmRemoveId === attachment.id ? (
-                      <div
-                        className="attachment-confirm"
-                        role="group"
-                        aria-label="Confirmar quitar foto"
-                      >
-                        <span>¿Quitar esta foto?</span>
-                        <div className="confirm-actions">
-                          <button
-                            type="button"
-                            className="button-danger button-compact"
-                            disabled={busy}
-                            onClick={() => void handleRemove(attachment)}
-                          >
-                            {busy ? 'Quitando…' : 'Sí, quitar'}
-                          </button>
-                          <button
-                            type="button"
-                            className="button-secondary button-compact"
-                            disabled={busy}
-                            onClick={() => setConfirmRemoveId(null)}
-                          >
-                            Cancelar
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        className="button-quiet button-compact"
-                        disabled={busy}
-                        onClick={() => setConfirmRemoveId(attachment.id)}
-                      >
-                        Quitar
-                      </button>
-                    )}
-                  </li>
+                    <Button
+                      variant="quiet"
+                      size="compact"
+                      disabled={busy}
+                      onClick={() => setConfirmRemoveId(attachment.id)}
+                    >
+                      Quitar
+                    </Button>
+                  </Card>
                 )
               })}
             </ul>
@@ -264,6 +241,37 @@ export function AttachmentManager({ entryId }: { entryId: string }) {
             <p className="form-error" role="alert">
               {actionError}
             </p>
+          )}
+
+          {confirmingAttachment && (
+            <Modal
+              labelledBy="remove-photo-title"
+              busy={busy}
+              onClose={() => {
+                if (!busy) setConfirmRemoveId(null)
+              }}
+            >
+              <h2 id="remove-photo-title">¿Quitar esta foto?</h2>
+              <p>Se borrará de esta entrada y no se podrá recuperar.</p>
+              <div className="modal-actions">
+                <Button
+                  variant="secondary"
+                  size="compact"
+                  disabled={busy}
+                  onClick={() => setConfirmRemoveId(null)}
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  variant="danger"
+                  size="compact"
+                  disabled={busy}
+                  onClick={() => void handleRemove(confirmingAttachment)}
+                >
+                  {busy ? 'Quitando…' : 'Sí, quitar'}
+                </Button>
+              </div>
+            </Modal>
           )}
         </>
       )}

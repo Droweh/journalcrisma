@@ -5,6 +5,25 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#F6F0E4" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Inter:wght@400;600&display=swap"
+    />
+    <script>
+      try {
+        var storedTheme = localStorage.getItem('journalcrisma:theme')
+        var darkTheme =
+          storedTheme === 'dark' ||
+          (storedTheme !== 'light' &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.dataset.theme = darkTheme ? 'dark' : 'light'
+        document
+          .querySelector('meta[name="theme-color"]')
+          .setAttribute('content', darkTheme ? '#1E1A16' : '#F6F0E4')
+      } catch (error) {}
+    </script>
     <title>Journal privado</title>
   </head>
   <body>

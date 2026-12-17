@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Button, ButtonLink } from '../../components/Button'
+import { Field } from '../../components/Field'
 import { isValidEntryDate, todayLocalDate } from '../../lib/dates'
 import { getEntry, saveEntry } from './entriesApi'
 import type { EntryFields, SaveResult } from './entriesApi'
@@ -397,9 +399,7 @@ export function EntryEditorPage({ entryId }: EntryEditorPageProps) {
       <main className="page page-top">
         <h1>Entrada no encontrada.</h1>
         <p className="lead">Puede que ya no exista o que no pertenezca a esta cuenta.</p>
-        <Link className="button-primary button-link" to="/">
-          Volver al inicio
-        </Link>
+        <ButtonLink to="/">Volver al inicio</ButtonLink>
       </main>
     )
   }
@@ -410,13 +410,9 @@ export function EntryEditorPage({ entryId }: EntryEditorPageProps) {
         <h1>No se pudo cargar la entrada.</h1>
         <div className="form-error editor-error" role="alert">
           <span>Revisa la conexión e inténtalo de nuevo.</span>
-          <button
-            type="button"
-            className="button-secondary button-compact"
-            onClick={handleReload}
-          >
+          <Button variant="secondary" size="compact" onClick={handleReload}>
             Reintentar
-          </button>
+          </Button>
         </div>
       </main>
     )
@@ -436,9 +432,9 @@ export function EntryEditorPage({ entryId }: EntryEditorPageProps) {
   return (
     <main className="page page-top editor-page">
       <div className="editor-topbar">
-        <button type="button" className="button-quiet" onClick={handleBack}>
+        <Button variant="quiet" onClick={handleBack}>
           Volver
-        </button>
+        </Button>
         <p className={`save-status save-status-${saveStatus}`} role="status" aria-live="polite">
           {statusLabel}
         </p>
@@ -447,15 +443,14 @@ export function EntryEditorPage({ entryId }: EntryEditorPageProps) {
       {saveStatus === 'error' && errorMessage && (
         <div className="form-error editor-error" role="alert">
           <span>{errorMessage}</span>
-          <button type="button" className="button-secondary button-compact" onClick={handleRetry}>
+          <Button variant="secondary" size="compact" onClick={handleRetry}>
             Reintentar
-          </button>
+          </Button>
         </div>
       )}
 
       <form className="entry-form" onSubmit={(event) => event.preventDefault()}>
-        <div className="field field-date">
-          <label htmlFor="entry-date">Fecha</label>
+        <Field id="entry-date" label="Fecha" className="field-date">
           <input
             id="entry-date"
             type="date"
@@ -465,12 +460,16 @@ export function EntryEditorPage({ entryId }: EntryEditorPageProps) {
               handleFieldsChange({ ...fields, entryDate: event.target.value })
             }
           />
-        </div>
+        </Field>
 
-        <div className="field">
-          <label htmlFor="entry-title">
-            Título <span className="field-hint">(opcional)</span>
-          </label>
+        <Field
+          id="entry-title"
+          label={
+            <>
+              Título <span className="field-hint">(opcional)</span>
+            </>
+          }
+        >
           <input
             id="entry-title"
             type="text"
@@ -479,10 +478,9 @@ export function EntryEditorPage({ entryId }: EntryEditorPageProps) {
             autoComplete="off"
             onChange={(event) => handleFieldsChange({ ...fields, title: event.target.value })}
           />
-        </div>
+        </Field>
 
-        <div className="field field-mood">
-          <label htmlFor="entry-mood">Ánimo</label>
+        <Field id="entry-mood" label="Ánimo" className="field-mood">
           <select
             id="entry-mood"
             value={fields.mood ?? ''}
@@ -497,10 +495,9 @@ export function EntryEditorPage({ entryId }: EntryEditorPageProps) {
               </option>
             ))}
           </select>
-        </div>
+        </Field>
 
-        <div className="field">
-          <label htmlFor="entry-tag">Etiquetas</label>
+        <Field id="entry-tag" label="Etiquetas">
           <div className="tag-editor">
             {fields.tags.length > 0 && (
               <ul className="tag-list" aria-label="Etiquetas añadidas">
@@ -538,13 +535,9 @@ export function EntryEditorPage({ entryId }: EntryEditorPageProps) {
                   }
                 }}
               />
-              <button
-                type="button"
-                className="button-secondary button-compact"
-                onClick={handleAddTag}
-              >
+              <Button variant="secondary" size="compact" onClick={handleAddTag}>
                 Añadir
-              </button>
+              </Button>
             </div>
             {tagError && (
               <p className="field-error" role="alert">
@@ -552,19 +545,18 @@ export function EntryEditorPage({ entryId }: EntryEditorPageProps) {
               </p>
             )}
           </div>
-        </div>
+        </Field>
 
         <div className="field">
           <div className="editor-label-row">
             <label htmlFor="entry-content">Entrada</label>
-            <button
-              type="button"
-              className="button-quiet"
+            <Button
+              variant="quiet"
               aria-pressed={preview}
               onClick={() => setPreview((value) => !value)}
             >
               {preview ? 'Seguir escribiendo' : 'Vista previa'}
-            </button>
+            </Button>
           </div>
 
           {preview ? (

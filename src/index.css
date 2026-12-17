@@ -1,32 +1,14 @@
+@import './styles/tokens.css';
+
 :root {
-  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-body);
+  font-weight: var(--weight-regular);
   color: var(--ink);
   background-color: var(--paper);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-
-  --paper: #f6f0e4;
-  --paper-raised: #fbf7ee;
-  --ink: #2b2118;
-  --ink-muted: #6b5b4b;
-  --accent: #b4553a;
-  --line: #dfd2bf;
-  --error: #a33a2a;
-  --success: #5e7155;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #1e1a16;
-    --paper-raised: #29231d;
-    --ink: #efe6d8;
-    --ink-muted: #b8a894;
-    --accent: #d97a5b;
-    --line: #3a322a;
-    --error: #e0796a;
-    --success: #8fa882;
-  }
+  -moz-osx-font-smoothing: grayscale;
 }
 
 * {
@@ -42,4 +24,18 @@ body,
 body {
   margin: 0;
   background: var(--paper);
+  color: var(--ink);
+  line-height: var(--leading-normal);
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+::placeholder {
+  color: var(--ink-muted);
+  opacity: 0.85;
 }

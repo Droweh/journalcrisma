@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { Card } from '../../components/Card'
 import { formatEntryDate } from '../../lib/dates'
 import type { EntryListItem } from './entriesApi'
 import { moodLabel } from './moods'
@@ -8,7 +9,7 @@ export function EntryCard({ entry }: { entry: EntryListItem }) {
   const mood = moodLabel(entry.mood)
 
   return (
-    <li className="entry-card">
+    <Card as="li" className="entry-card">
       <Link to={`/entrada/${entry.id}`} className="entry-card-link">
         <time dateTime={entry.entry_date} className="entry-date">
           {formatEntryDate(entry.entry_date)}
@@ -35,6 +36,6 @@ export function EntryCard({ entry }: { entry: EntryListItem }) {
           </div>
         )}
       </Link>
-    </li>
+    </Card>
   )
 }

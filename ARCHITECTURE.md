@@ -2,7 +2,7 @@
 
 Mapa general del proyecto. Se actualiza cada vez que se agrega o cambia un módulo.
 
-Estado: Fase 4 completada (Pasos 12–16 hechos). Proyecto Supabase con auth por contraseña, login y sesión persistente funcionando, tablas con RLS activo (`entries`, `tags`, `entry_tags` y `attachments`), bucket privado de adjuntos, pruebas de aislamiento superadas, decisión de cifrado documentada y journal completo en uso (línea de tiempo, editor con ánimo, etiquetas y fotos, vista con borrado y galería, calendario, búsqueda, ajustes con exportación en Markdown/JSON). Siguiente: Fase 5, sistema de diseño (Paso 17).
+Estado: Fase 5 en curso (Paso 17 hecho). Proyecto Supabase con auth por contraseña, login y sesión persistente funcionando, tablas con RLS activo (`entries`, `tags`, `entry_tags` y `attachments`), bucket privado de adjuntos, pruebas de aislamiento superadas, decisión de cifrado documentada, journal completo en uso (línea de tiempo, editor con ánimo, etiquetas y fotos, vista con borrado y galería, calendario, búsqueda, ajustes con exportación en Markdown/JSON y tema) y sistema de diseño base (tokens claro/oscuro y componentes reutilizables). Siguiente: Fase 5, responsive con enfoque móvil primero (Paso 18).
 
 ## Servicios externos (Paso 6)
 
@@ -33,17 +33,17 @@ Journal privado de un solo usuario, pensado como regalo para una persona: el reg
 
 | Módulo | Responsabilidad | Archivos previstos | Estado |
 |---|---|---|---|
-| App | Montaje de React, router `HashRouter`, layout protegido y navegación inferior | `index.html`, `src/main.tsx`, `src/App.tsx`, `src/app/AppRoutes.tsx`, `src/index.css`, `src/App.css` | Hecho (Pasos 13–14; pulido en Fase 5) |
+| App | Montaje de React, router `HashRouter`, layout protegido, navegación inferior y aplicación del tema | `index.html`, `src/main.tsx`, `src/App.tsx`, `src/app/AppRoutes.tsx`, `src/index.css`, `src/App.css` | Hecho (Pasos 13–14 y 17; pulido en Fase 5) |
 | Cliente Supabase | Crear el cliente con la URL y la clave pública; sesión persistente y refresco automático | `src/lib/supabase.ts` | Hecho (Paso 10) |
 | Auth | Login con contraseña, sesión persistente, expiración y cierre con limpieza local | `src/features/auth/useAuth.ts`, `src/features/auth/LoginForm.tsx`, `src/features/auth/LoginPage.tsx` | Hecho (Pasos 10 y 13) |
 | Entradas | Línea de tiempo, editor con ánimo, etiquetas y autoguardado, vista con borrado, datos y borradores | `src/features/entries/entriesApi.ts`, `drafts.ts`, `moods.ts`, `EntryCard.tsx`, `EntryEditorPage.tsx`, `EntryViewPage.tsx`, `MarkdownContent.tsx`, `TimelinePage.tsx` | Hecho (Pasos 13–14) |
 | Fechas | Fecha local `YYYY-MM-DD`, meses, cuadrícula de calendario y formato legible en español | `src/lib/dates.ts` | Hecho (Paso 14) |
 | Calendario | Calendario mensual con días marcados y entradas del día | `src/features/calendar/CalendarPage.tsx` | Hecho (Paso 14) |
 | Búsqueda | Búsqueda de texto y filtros por etiqueta o ánimo en la URL | `src/features/search/SearchPage.tsx` | Hecho (Paso 14) |
-| Ajustes | Cuenta, apariencia, exportación, instalación, recordatorios y cierre de sesión | `src/features/settings/SettingsPage.tsx` | En curso: correo, cierre y exportación (Pasos 14 y 16); tema, instalación y recordatorios en Pasos 17, 26–27 |
+| Ajustes | Cuenta, apariencia, exportación, instalación, recordatorios y cierre de sesión | `src/features/settings/SettingsPage.tsx`, `src/features/settings/useTheme.ts` | En curso: correo, cierre, exportación y tema (Pasos 14, 16 y 17); instalación y recordatorios en Pasos 26–27 |
 | Adjuntos | Compresión en el navegador, subida al bucket privado, galería con URLs firmadas de 15 min y borrado de objetos | `src/features/attachments/compressImage.ts`, `attachmentsApi.ts`, `AttachmentManager.tsx`, `AttachmentGallery.tsx` | Hecho (Paso 15) |
 | Exportación | Descarga completa del diario en Markdown y JSON, paginada y solo del dueño | `src/features/export/exportApi.ts`, `exportFormat.ts` | Hecho (Paso 16) |
-| Sistema de diseño | Tokens y componentes base | `src/components/`, `src/styles/` | Previsto (Paso 17) |
+| Sistema de diseño | Tokens claro/oscuro, tema persistente y componentes base (botones, campos, tarjetas, modales) | `src/styles/tokens.css`, `src/lib/theme.ts`, `src/components/Button.tsx`, `Field.tsx`, `Card.tsx`, `Modal.tsx` | Hecho (Paso 17) |
 | App móvil / PWA | Manifiesto, íconos, service worker, instalación | `public/`, `src/lib/pwa.ts` | Previsto (Fase 6) |
 | Despliegue | Build y publicación en GitHub Pages | `.github/workflows/deploy.yml` | Hecho |
 | Documentación | Plan, arquitectura, errores y reglas | `PLAN.md`, `ARCHITECTURE.md`, `ERRORS.md`, `AGENTS.md` | En uso |
@@ -53,17 +53,17 @@ Journal privado de un solo usuario, pensado como regalo para una persona: el reg
 ```text
 src/
   app/                 # router, layout protegido y navegación (AppRoutes.tsx)
-  components/          # componentes compartidos reutilizables (Paso 17)
+  components/          # componentes base reutilizables: Button, Field, Card, Modal (Paso 17)
   features/
     auth/              # login, sesión, página de login y cierre (Pasos 10 y 13)
     entries/           # línea de tiempo, editor, vista, tarjetas, ánimos, datos y borradores (Pasos 13–14)
     calendar/          # calendario mensual y entradas por día (Paso 14)
     search/            # búsqueda y filtros (Paso 14)
-    settings/          # ajustes (correo, cierre y exportación; tema e instalación en Pasos 17, 26–27)
+    settings/          # ajustes y tema (correo, cierre, exportación y tema; instalación en Pasos 26–27)
     attachments/       # fotos: compresión, API, gestor del editor y galería (Paso 15)
     export/            # lectura paginada y generación de Markdown/JSON (Paso 16)
-  lib/                 # cliente Supabase y utilidades (dates.ts, fechas, PWA)
-  styles/              # tokens y estilos globales (Paso 17)
+  lib/                 # cliente Supabase y utilidades (dates.ts, theme.ts, fechas, PWA)
+  styles/              # tokens de diseño claro/oscuro (tokens.css, Paso 17)
 ```
 
 Las carpetas previstas se crean cuando su paso las necesita. `src/App.tsx` es la raíz; `src/app/AppRoutes.tsx` define las rutas, la guardia de sesión, la cabecera y la navegación inferior.
@@ -103,6 +103,7 @@ El contenido de las entradas nunca se escribe en logs.
 | 16 dic 2026 | Filtros de búsqueda en la URL y ánimo en `entries.mood` (Paso 14) | Recargar o volver restaura texto, etiqueta y ánimo sin estado global; el catálogo de ánimo se valida en la app sin tabla aparte, como preveía el esquema. |
 | 16 dic 2026 | Adjuntos comprimidos a JPEG, bucket privado y URLs firmadas de 15 min (Paso 15) | Se redimensiona a 1600 px y se recomprime en el navegador (límite de entrada 20 MB, salida 5 MiB, máximo 10 fotos por entrada) para ahorrar espacio y subir rápido; nunca hay URLs públicas y la tabla `attachments` replica la RLS por dueño. |
 | 16 dic 2026 | Exportación en Markdown y JSON, cronológica y sin binarios de fotos (Paso 16) | Markdown legible con el texto sin transformar y JSON versionado con todos los campos útiles permiten llevarse los datos sin lock-in; las fotos solo aportan metadatos porque incrustar imágenes o URLs firmadas caducables no sirve como respaldo duradero. Se pagina la lectura para superar el límite de filas de PostgREST. |
+| 16 dic 2026 | Tokens CSS, tema `system`/`light`/`dark` y componentes base (Paso 17) | Centraliza color, tipografía, espaciado y radios en variables CSS con paleta clara y oscura verificada AA (acento claro ajustado a `#A64B33` y `--on-accent` para texto sobre acento); la preferencia vive en `journalcrisma:theme` (sin clave si es `system`), se aplica antes de pintar con `data-theme` y se limpia al cerrar sesión; `Button`, `Field`, `Card` y `Modal` unifican la interfaz y las confirmaciones accesibles. |
 
 ## Autenticación (Paso 7)
 
@@ -138,11 +139,11 @@ El contenido de las entradas nunca se escribe en logs.
 - **Datos (`entriesApi.ts`):** `getEntry` devuelve la entrada con sus etiquetas; `listEntries` lista todas con ánimo y etiquetas; `saveEntry` crea o actualiza la entrada y sincroniza `entry_tags` (reutiliza etiquetas existentes del dueño sin distinguir mayúsculas, inserta las nuevas y quita las desmarcadas). Si la entrada se guarda pero fallan las etiquetas, devuelve `partialId`: el editor mueve el borrador a esa entrada y sigue editándola para no duplicarla. `deleteEntry` borra por `id` (RLS limita al dueño; `entry_tags` cae por FK). `listTags`, `searchEntries` y `listEntriesForMonth` alimentan búsqueda y calendario. Los identificadores se validan como UUID antes de consultar: un id inválido en la vista se trata como «no encontrada» y una etiqueta inválida en la búsqueda devuelve vacío sin error.
 - **Ánimos (`moods.ts`):** catálogo fijo de seis claves estables con etiqueta en español: `calm` Calma, `happy` Alegría, `grateful` Gratitud, `sad` Tristeza, `anxious` Ansiedad, `tired` Cansancio. Se guarda la clave en `entries.mood` (o `null`); la app normaliza valores desconocidos a `null`.
 - **Inicio / línea de tiempo (`TimelinePage.tsx`, `EntryCard.tsx`):** lista cronológica (`entry_date` desc, `created_at` desc) con fecha en español, título o «Sin título», extracto y, si existen, ánimo y etiquetas. Cada tarjeta abre `#/entrada/:id`. Estados de carga, vacío con enlace a «Escribir la primera», error con reintento.
-- **Vista de entrada (`EntryViewPage.tsx`):** muestra fecha larga con día de la semana, título, Markdown renderizado con `MarkdownContent` (seguro, sin HTML crudo), ánimo y etiquetas. Acciones «Editar» (`#/entrada/:id/editar`), «Borrar» con confirmación en línea (cancelar o confirmar; al confirmar borra, elimina el borrador local de esa entrada y vuelve a `#/`) y «Volver». Estados de carga, error con reintento y «Entrada no encontrada.» con enlace a `#/`. Oculta la navegación inferior.
+- **Vista de entrada (`EntryViewPage.tsx`):** muestra fecha larga con día de la semana, título, Markdown renderizado con `MarkdownContent` (seguro, sin HTML crudo), ánimo y etiquetas. Acciones «Editar» (`#/entrada/:id/editar`), «Borrar» con confirmación en `Modal` (cancelar o confirmar; al confirmar borra, elimina el borrador local de esa entrada y vuelve a `#/`) y «Volver». Estados de carga, error con reintento y «Entrada no encontrada.» con enlace a `#/`. Oculta la navegación inferior.
 - **Editor ampliado (`EntryEditorPage.tsx`):** select de ánimo y etiquetas como chips con campo + botón «Añadir» (validación de 40 caracteres, sin duplicados por mayúsculas, quitar con botón). Los borradores locales `journalcrisma:draft:*` guardan también ánimo y etiquetas; al comparar con el servidor las etiquetas se comparan sin orden ni mayúsculas. Las validaciones de fecha, ánimo y etiquetas se repiten en `saveEntry` como límite de confianza.
 - **Calendario (`CalendarPage.tsx`):** `#/calendario?mes=YYYY-MM&dia=YYYY-MM-DD`. Muestra el mes de `?mes=` o el actual; cuadrícula de lunes a domingo con botón por día, punto en días con entradas y recuento en el `aria-label`; día seleccionado por `?dia=` o hoy si el mes es el actual. Navegación de mes anterior/siguiente (limpia `dia`) e «Ir a hoy». Panel del día elegido con sus entradas (enlace a la vista) y «Escribir este día» (`#/nueva?fecha=YYYY-MM-DD`), o «No hay entradas este día.». Estados de carga, error con reintento y vacío.
 - **Búsqueda (`SearchPage.tsx`):** `#/buscar?q=...&etiqueta=<uuid>&animo=<clave>`. El texto busca en `title` y `content` con `ilike` (se limpian caracteres de control y reservados de PostgREST antes de construir el filtro `or`); la etiqueta filtra por `entry_tags` y el ánimo por `entries.mood`. Los parámetros de la URL alimentan la consulta y se actualizan con `replace` (sin pasos extra en el historial) para que volver desde una entrada o recargar restaure texto y filtros. Debounce de 250 ms, contador de resultados, estado sin resultados con «Limpiar filtros», y errores de búsqueda o de etiquetas con reintento. Un ánimo desconocido en la URL se ignora.
-- **Ajustes provisional (`SettingsPage.tsx`):** correo de la sesión y «Cerrar sesión» (reutiliza el cierre con limpieza de `useAuth`); tema, exportación, instalación y recordatorios llegan en pasos posteriores.
+- **Ajustes (`SettingsPage.tsx`):** correo de la sesión, apariencia (tema `system`/`light`/`dark` desde el Paso 17), exportación (Paso 16) y «Cerrar sesión» (reutiliza el cierre con limpieza de `useAuth`); instalación y recordatorios llegan en los Pasos 26–27.
 - **Layout y navegación:** cabecera con marca y «Nueva entrada»; navegación inferior fija con Inicio, Calendario, Buscar y Ajustes (`NavLink`, activo en acento, áreas táctiles de al menos 44 px) y relleno inferior para no tapar contenido; se oculta en `/nueva` y `/entrada/*`.
 - **Verificación (16 dic 2026):** 98/98 comprobaciones en Chromium móvil (390×844) contra el build de producción y Supabase real: guardia conservando query, creación/recarga con ánimo y etiquetas (sin duplicados), edición sin conexión con borrador que incluye ánimo y etiquetas y recuperación al reeditar, borrado con confirmación/cancelación y limpieza de borrador local, entrada inexistente e id inválido, orden de la línea de tiempo y metadatos, vista con Markdown y acciones, ida y vuelta desde el editor, calendario con días marcados/navegación de meses/día vacío/«Escribir este día»/«Ir a hoy», búsqueda por título y contenido sin distinguir mayúsculas, filtros combinados y restaurados desde la URL, caracteres especiales y parámetro inválido, errores y reintentos sin conexión en inicio, calendario, búsqueda y vista, ajustes y cierre de sesión, sin desbordes horizontales ni contenido/contraseña en consola. Cuenta temporal eliminada al terminar; 0 usuarios, 0 filas y 0 objetos.
 
@@ -150,7 +151,7 @@ El contenido de las entradas nunca se escribe en logs.
 
 - **Compresión (`src/features/attachments/compressImage.ts`):** antes de subir, la imagen se valida (solo JPG, PNG o WebP; máximo 20 MB de entrada), se decodifica en el navegador y se redibuja en un `<canvas>` con lado mayor máximo de 1600 px (sin ampliar imágenes pequeñas) y fondo blanco; se exporta como JPEG con calidad 0.82. Si el resultado supera 5 MiB se rechaza con aviso. Se permiten hasta 10 fotos por entrada. La compresión se hace en el dispositivo, así que el bucket recibe archivos ligeros y de tipo controlado.
 - **Datos (`attachmentsApi.ts`):** `listEntryAttachments` lee las filas de la entrada; `uploadAttachment` toma el `user.id` de la sesión, sube el blob al bucket privado `attachments` en `<owner_id>/<entry_id>/<uuid>.jpg` y luego inserta la fila en `public.attachments` (si falla la inserción intenta borrar el objeto recién subido); `getAttachmentUrls` firma todas las rutas con `createSignedUrls(paths, 900)` (15 minutos); `deleteAttachment` borra primero el objeto del bucket y luego la fila; `removeEntryAttachmentObjects` borra todos los objetos de la entrada antes de borrar la fila en `entries` (las filas de `attachments` caen en cascada). Los errores son genéricos y nunca incluyen rutas ni contenido en logs.
-- **Editor (`AttachmentManager.tsx`):** aparece tras el primer guardado (en `#/nueva` se indica que las fotos se pueden añadir cuando la entrada se guarde). Carga las fotos existentes con su miniatura firmada; permite seleccionar varias, muestra «Comprimiendo y subiendo fotos…» y errores por archivo (tipo no permitido, más de 20 MB, imagen ilegible, fallo de red), y quitar cada foto con confirmación en línea («¿Quitar esta foto?»). Estados de carga, error con «Reintentar» y límite alcanzado.
+- **Editor (`AttachmentManager.tsx`):** aparece tras el primer guardado (en `#/nueva` se indica que las fotos se pueden añadir cuando la entrada se guarde). Carga las fotos existentes con su miniatura firmada; permite seleccionar varias, muestra «Comprimiendo y subiendo fotos…» y errores por archivo (tipo no permitido, más de 20 MB, imagen ilegible, fallo de red), y quitar cada foto con confirmación en `Modal` («¿Quitar esta foto?»). Estados de carga, error con «Reintentar» y límite alcanzado.
 - **Vista (`AttachmentGallery.tsx` y `EntryViewPage.tsx`):** la vista carga entrada y adjuntos en paralelo, firma las URLs y muestra la galería de fotos enlazadas a su URL firmada temporal (se abren en otra pestaña). La confirmación de borrado avisa de que se eliminarán también las fotos. Nunca se usa `getPublicUrl`.
 - **URLs firmadas y caché:** el token de cada URL firmada caduca a los 15 minutos. Supabase puede servir desde su caché una respuesta ya solicitada para una URL firmada aunque el objeto se haya borrado; el objeto desaparece de Storage (una firma nueva devuelve 404) y la URL deja de servir al caducar el token.
 - **Verificación (16 dic 2026):** 51/51 comprobaciones en Chromium móvil (390×844) contra el build de producción y Supabase real: crear entrada, error al cargar fotos con reintento, subida múltiple de dos imágenes (PNG 2200×1650 → JPEG 1600×1200 con menos peso; PNG 600×400 sin ampliar), dos filas y dos objetos en la ruta `dueño/entrada/uuid.jpg`, rechazo de archivo no imagen, de más de 20 MB y de imagen corrupta, fallo de subida sin conexión con reintento, quitar foto con confirmación/cancelación y borrado efectivo del objeto (firma posterior 404), recarga del editor conservando fotos, galería en la vista con URLs firmadas de 15 min que descargan la imagen, URL pública inexistente, adjuntos ilegibles sin sesión, error y reintento de la vista, aislamiento con una segunda cuenta (no ve filas ni la entrada, no puede firmar, subir a la carpeta ajena, borrar la fila ajena ni insertar en la entrada ajena), borrado de la entrada con aviso de fotos, filas en cascada, bucket vacío y firma posterior fallida, sin desbordes horizontales ni contenido/contraseña en consola. Cuentas temporales eliminadas al terminar; 0 usuarios, 0 filas y 0 objetos.
@@ -163,9 +164,19 @@ El contenido de las entradas nunca se escribe en logs.
 - **Interfaz (`SettingsPage.tsx`):** sección «Exportar tu journal» con botones «Descargar Markdown» y «Descargar JSON». Mientras lee muestra «Preparando…» y deshabilita ambos botones; si falla muestra un error genérico con reintento y no dispara ninguna descarga; si va bien descarga `journal-YYYY-MM-DD.md` o `.json` (Blob + enlace temporal) y avisa con el número de entradas. La interfaz indica que las imágenes no se incluyen en la descarga.
 - **Verificación (16 dic 2026):** 48/48 comprobaciones en Chromium móvil (390×844) contra el build de producción y Supabase real: tres cuentas temporales (A con 1005 entradas —1002 de relleno para probar la paginación—, ánimos, etiquetas, Markdown con `<script>` y una foto; B con una entrada propia; C vacía), descarga real de Markdown y JSON comprobando nombres, cabecera, recuento, orden cronológico, texto sin transformar, etiquetas ordenadas, recuento de fotos, campos y metadatos en JSON, ausencia de `owner_id`/rutas internas/URLs, presencia de todas las páginas y exclusión de datos de B; exportación vacía de C; estado «Preparando…» y botones deshabilitados con retardo simulado; error al fallar `entries` o `attachments` sin descarga parcial y reintento correcto; cierre de sesión; sin desbordes horizontales, sin ejecución del contenido exportado, sin contenido/contraseñas en consola y sin errores de página. Cuentas temporales eliminadas al terminar; 0 usuarios, 0 filas y 0 objetos.
 
+## Sistema de diseño (Paso 17)
+
+- **Tokens (`src/styles/tokens.css`):** importados al inicio de `src/index.css`, definen tipografía (`--font-display` Fraunces, `--font-body` Inter, pesos, tamaños e interlineados), espaciado (`--space-1` a `--space-8`), radios (`--radius-sm` a `--radius-xl` y `--radius-pill`), sombras (`--shadow-soft`, `--shadow-modal`), anchos (`--page-width`, `--editor-width`, `--view-width`), objetivo táctil (`--tap-target: 44px`) y colores. El tema claro vive en `:root`; el oscuro en `:root[data-theme='dark']` (también fija `color-scheme`). Se conservan los nombres previos (`--paper`, `--paper-raised`, `--ink`, `--ink-muted`, `--accent`, `--line`, `--error`, `--success`) y se añaden `--on-accent`, `--line-strong` y `--overlay`.
+- **Contraste AA:** la paleta inicial se ajustó en el Paso 17: acento claro `#B4553A` → `#A64B33` (5.03:1 sobre papel y 5.71:1 con texto blanco), `--on-accent` oscuro `#1e1a16` sobre `#d97a5b` (5.67:1) y bordes de campos `--line-strong` (`#96826a` claro / `#7d6b59` oscuro, ≥3:1). Texto, texto atenuado, acento, error y éxito cumplen 4.5:1 en ambos temas.
+- **Tipografía:** Fraunces (peso 600) para títulos y fechas destacadas; Inter (400 y 600) para cuerpo e interfaz, cargadas desde Google Fonts en `index.html` con `preconnect` y `display=swap`, con alternativas del sistema; campos y controles a 16 px como mínimo.
+- **Tema claro/oscuro (`src/lib/theme.ts`, `src/features/settings/useTheme.ts`):** preferencia `system` (por defecto, sigue `prefers-color-scheme` en vivo), `light` o `dark`; se guarda en `localStorage` con la clave `journalcrisma:theme` solo si no es `system`. El script en línea de `index.html` la aplica como `data-theme` en `<html>` y actualiza `meta[name="theme-color"]` antes de pintar para evitar destellos; `main.tsx` la reaplica al arrancar, Ajustes ofrece el selector «Tema» y el cierre de sesión la borra y vuelve al tema del sistema.
+- **Componentes base (`src/components/`):** `Button` y `ButtonLink` (variantes `primary`, `secondary`, `danger`, `quiet` y tamaño `compact`), `Field` (etiqueta, control y ayuda opcional), `Card` (polimórfica `div`/`section`/`article`/`li` con clase `card`) y `Modal` (portal a `body`, `role="dialog"`, `aria-modal`, `aria-labelledby`, foco inicial en el primer control, trampa de `Tab`, cierre con Escape o pulsando el fondo, bloqueo del scroll, estado `busy` que impide cerrar y restauración del foco al cerrar). Las confirmaciones de borrar entrada y quitar foto usan `Modal` con la acción segura enfocada primero.
+- **Estilos (`src/App.css`, `src/index.css`):** las pantallas y componentes usan las variables y clases base; estilos de modal Responsive en móvil (hoja inferior) y centrado desde 640 px.
+- **Verificación (16 dic 2026):** 97/97 comprobaciones en Chromium móvil (390×844) y escritorio (1280×900) contra el build de producción y Supabase real: contraste AA de todos los pares en claro y oscuro, carga de Fraunces/Inter, conmutación system/light/dark, persistencia al recargar, seguimiento en vivo de `prefers-color-scheme`, limpieza al cerrar sesión, estilos de botones, campos, tarjetas y calendario, foco inicial, trampa de Tab, Escape, fondo, bloqueo de scroll, estado ocupado y restauración de foco de los modales, borrado de entrada y quitar foto desde el modal, regresiones de login, editor, inicio, vista, calendario, búsqueda, Ajustes y exportación, sin desbordes horizontales, sin errores de página ni contenido/contraseñas en consola. Cuenta temporal y datos de prueba eliminados; bucket vacío.
+
 ## Mapa de pantallas (Paso 12)
 
-Una pantalla pública (`login`) y seis protegidas (`inicio`, `editor`, `vista de entrada`, `calendario`, `búsqueda`, `ajustes`). El área protegida vive dentro de un layout común con navegación; el login queda fuera para no mostrar navegación ni datos. Implementación: todas las rutas quedaron montadas en el Paso 14 (detalle y verificación en «Lectura y navegación (Paso 14)»), los adjuntos se añadieron en el Paso 15 (ver «Adjuntos (Paso 15)») y la exportación en el Paso 16 (ver «Exportación (Paso 16)»); Ajustes sigue en curso (correo, cierre y exportación) hasta los Pasos 17 y 26–27.
+Una pantalla pública (`login`) y seis protegidas (`inicio`, `editor`, `vista de entrada`, `calendario`, `búsqueda`, `ajustes`). El área protegida vive dentro de un layout común con navegación; el login queda fuera para no mostrar navegación ni datos. Implementación: todas las rutas quedaron montadas en el Paso 14 (detalle y verificación en «Lectura y navegación (Paso 14)»), los adjuntos se añadieron en el Paso 15 (ver «Adjuntos (Paso 15)»), la exportación en el Paso 16 (ver «Exportación (Paso 16)») y el tema en el Paso 17 (ver «Sistema de diseño (Paso 17)»); Ajustes sigue en curso hasta los Pasos 26–27 (instalación y recordatorios).
 
 ### Rutas hash
 
@@ -179,7 +190,7 @@ Una pantalla pública (`login`) y seis protegidas (`inicio`, `editor`, `vista de
 | Vista de entrada | `#/entrada/:id` | Protegida | Fecha como encabezado, título, Markdown renderizado, ánimo, etiquetas, galería de fotos con URLs firmadas temporales, acciones editar y borrar con confirmación, volver | `entries`, `entry_tags`, `attachments` y bucket `attachments` |
 | Calendario | `#/calendario` con `?mes=YYYY-MM&dia=YYYY-MM-DD` | Protegida | Cuadrícula mensual con días marcados, navegación de mes, entradas del día elegido y «Escribir este día» (abre el editor con esa fecha) | `entries.entry_date`, `entries.title` |
 | Búsqueda | `#/buscar` con `?q=...&etiqueta=...&animo=...` | Protegida | Texto en título y contenido con `ilike`, filtros por etiqueta y ánimo, resultados cronológicos y estado sin resultados | `entries`, `tags`, `entry_tags` |
-| Ajustes | `#/ajustes` | Protegida | Correo de la cuenta, exportar journal en Markdown o JSON (Paso 16), tema claro/oscuro (Paso 17), guía de instalación (Paso 26), recordatorios si se activan (Paso 27), cerrar sesión | Auth, exportación (`entries`, `tags`, `entry_tags`, `attachments`) y preferencias locales con prefijo `journalcrisma:` |
+| Ajustes | `#/ajustes` | Protegida | Correo de la cuenta, apariencia: tema según el sistema, claro u oscuro (Paso 17), exportar journal en Markdown o JSON (Paso 16), guía de instalación (Paso 26), recordatorios si se activan (Paso 27), cerrar sesión | Auth, exportación (`entries`, `tags`, `entry_tags`, `attachments`) y preferencias locales con prefijo `journalcrisma:` |
 
 ### Flujo entre pantallas
 
@@ -319,9 +330,9 @@ Decisión: **«Cálido de cuaderno»**. Al abrir el journal debe sentirse como a
 - Nada de gamificación, métricas ni notificaciones estridentes.
 - La fecha se trata como un encabezado sereno; los estados vacíos invitan a escribir sin presión.
 
-### Paleta inicial
+### Paleta final (ajustada en el Paso 17)
 
-Se afina y se comprueba el contraste AA en el Paso 17.
+Contraste AA comprobado en ambos temas; el detalle de tokens está en «Sistema de diseño (Paso 17)».
 
 | Uso | Claro | Oscuro cálido |
 |---|---|---|
@@ -329,8 +340,10 @@ Se afina y se comprueba el contraste AA en el Paso 17.
 | Superficie / tarjeta | `#FBF7EE` | `#29231D` |
 | Texto principal (tinta) | `#2B2118` | `#EFE6D8` |
 | Texto secundario | `#6B5B4B` | `#B8A894` |
-| Acento (terracota) | `#B4553A` | `#D97A5B` |
+| Acento (terracota) | `#A64B33` | `#D97A5B` |
+| Texto sobre acento | `#FFFFFF` | `#1E1A16` |
 | Líneas / bordes | `#DFD2BF` | `#3A322A` |
+| Bordes de campos | `#96826A` | `#7D6B59` |
 | Éxito (guardado) | `#5E7155` | `#8FA882` |
 | Error | `#A33A2A` | `#E0796A` |
 
@@ -344,8 +357,8 @@ Se afina y se comprueba el contraste AA en el Paso 17.
 
 ### Forma
 
-- Esquinas suaves (8–12 px), sombras tenues y mucho aire; iconografía de línea fina.
-- Los tokens definitivos y los componentes se construyen en el Paso 17.
+- Esquinas suaves (8–14 px y píldora), sombras tenues y mucho aire; iconografía de línea fina.
+- Tokens definitivos en `src/styles/tokens.css` y componentes base en `src/components/` (Paso 17).
 
 ## Pendiente de decidir en su paso
 

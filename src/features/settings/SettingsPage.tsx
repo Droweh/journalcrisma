@@ -1,5 +1,9 @@
 import { useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
+import { Button } from '../../components/Button'
+import { Card } from '../../components/Card'
+import { Field } from '../../components/Field'
+import { isThemePreference } from '../../lib/theme'
 import { fetchJournalExport } from '../export/exportApi'
 import {
   buildJsonExport,
@@ -9,6 +13,7 @@ import {
   exportFileName,
 } from '../export/exportFormat'
 import type { ExportFormat } from '../export/exportFormat'
+import { useTheme } from './useTheme'
 
 export type SettingsOutletContext = {
   email: string
@@ -20,6 +25,7 @@ const EXPORT_ERROR =
 
 export function SettingsPage() {
   const { email, onSignOut } = useOutletContext<SettingsOutletContext>()
+  const { preference: themePreference, setPreference: setThemePreference } = useTheme()
   const [signingOut, setSigningOut] = useState(false)
   const [exporting, setExporting] = useState<ExportFormat | null>(null)
   const [exportNotice, setExportNotice] = useState<string | null>(null)
@@ -70,7 +76,28 @@ export function SettingsPage() {
         Sesión iniciada como <strong>{email || 'tu cuenta'}</strong>.
       </p>
 
-      <section className="settings-section" aria-labelledby="export-title">
+      <Card as="section" className="settings-section" aria-labelledby="appearance-title">
+        <h2 id="appearance-title">Apariencia</h2>
+        <Field
+          id="theme-select"
+          label="Tema"
+          hint="Elige cómo se ve el journal en este dispositivo."
+        >
+          <select
+            id="theme-select"
+            value={themePreference}
+            onChange={(event) => {
+              if (isThemePreference(event.target.value)) setThemePreference(event.target.value)
+            }}
+          >
+            <option value="system">Según el sistema</option>
+            <option value="light">Claro</option>
+            <option value="dark">Oscuro</option>
+          </select>
+        </Field>
+      </Card>
+
+      <Card as="section" className="settings-section" aria-labelledby="export-title">
         <h2 id="export-title">Exportar tu journal</h2>
         <p className="field-hint">
           Descarga todas tus entradas con su fecha, ánimo, etiquetas y texto en Markdown, o todos
@@ -78,22 +105,20 @@ export function SettingsPage() {
           la descarga.
         </p>
         <div className="settings-actions">
-          <button
-            type="button"
-            className="button-secondary"
+          <Button
+            variant="secondary"
             disabled={exporting !== null}
             onClick={() => void handleExport('markdown')}
           >
             {exporting === 'markdown' ? 'Preparando…' : 'Descargar Markdown'}
-          </button>
-          <button
-            type="button"
-            className="button-secondary"
+          </Button>
+          <Button
+            variant="secondary"
             disabled={exporting !== null}
             onClick={() => void handleExport('json')}
           >
             {exporting === 'json' ? 'Preparando…' : 'Descargar JSON'}
-          </button>
+          </Button>
         </div>
         {exportNotice && (
           <p className="field-hint" role="status">
@@ -105,16 +130,15 @@ export function SettingsPage() {
             {exportError}
           </p>
         )}
-      </section>
+      </Card>
 
-      <button
-        type="button"
-        className="button-secondary"
+      <Button
+        variant="secondary"
         disabled={signingOut}
         onClick={() => void handleSignOut()}
       >
         {signingOut ? 'Cerrando sesión…' : 'Cerrar sesión'}
-      </button>
+      </Button>
     </main>
   )
 }

@@ -1,4 +1,5 @@
 import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { ButtonLink } from '../components/Button'
 import type { AuthState } from '../features/auth/useAuth'
 import { LoginPage } from '../features/auth/LoginPage'
 import { CalendarPage } from '../features/calendar/CalendarPage'
@@ -63,9 +64,9 @@ function ProtectedLayout({ auth }: { auth: AuthState }) {
           Journal privado
         </Link>
         <nav className="app-actions" aria-label="Acciones">
-          <Link className="button-primary button-compact button-link" to="/nueva">
+          <ButtonLink to="/nueva" size="compact">
             Nueva entrada
-          </Link>
+          </ButtonLink>
         </nav>
       </header>
       <div className="app-content">

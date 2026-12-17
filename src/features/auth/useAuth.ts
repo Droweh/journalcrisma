@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../../lib/supabase'
+import { applyTheme } from '../../lib/theme'
 
 const APP_STORAGE_PREFIX = 'journalcrisma:'
 const APP_CACHE_PREFIX = 'journalcrisma'
@@ -34,6 +35,8 @@ async function clearLocalJournalData() {
       // Cache Storage puede no estar disponible; no impide cerrar sesión.
     }
   }
+
+  applyTheme()
 }
 
 async function signInWithPassword(email: string, password: string): Promise<SignInResult> {

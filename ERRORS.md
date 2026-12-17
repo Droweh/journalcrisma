@@ -50,6 +50,13 @@ Cada error nuevo se registra aquí con fecha, síntoma, causa raíz, solución a
 - **Solución aplicada:** la app no necesitó cambios: el borrado elimina primero los objetos del bucket y luego las filas; la prueba se ajustó para comprobar la desaparición real (listado del bucket vacío, filas en cero y firma nueva con 404) en lugar de esperar un 404 inmediato en una URL cacheada.
 - **Prevención:** al borrar adjuntos, verificar la eliminación en Storage con una firma nueva o el listado del bucket; asumir que una URL firmada ya solicitada puede seguir en caché hasta que caduque su token (15 min) y documentarlo.
 
+### 16 dic 2026 · Verificación / Supabase Storage · Borrado directo de objetos desde SQL no permitido
+
+- **Síntoma:** durante la limpieza de la verificación del Paso 17, `delete from storage.objects ...` por SQL administrativo falló con `42501: Direct deletion from storage tables is not allowed. Use the Storage API instead.`
+- **Causa raíz:** el trigger `storage.protect_delete()` bloquea el borrado directo en las tablas de Storage para evitar objetos huérfanos; solo permite inserciones/actualizaciones desde SQL.
+- **Solución aplicada:** el objeto de prueba se borró con la API de Storage (`DELETE /storage/v1/object/attachments` con `prefixes` y la sesión temporal) y después se eliminó la cuenta temporal; base y bucket quedaron vacíos.
+- **Prevención:** en limpiezas de pruebas, borrar objetos con la API de Storage o desde la app y usar SQL solo para filas públicas y `auth.users`; comprobar `storage.objects` al terminar.
+
 ---
 
 ## Riesgos conocidos (precargados, aún no ocurridos)

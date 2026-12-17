@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Button, ButtonLink } from '../../components/Button'
+import { Card } from '../../components/Card'
 import { listEntries } from './entriesApi'
 import type { EntryListItem } from './entriesApi'
 import { EntryCard } from './EntryCard'
@@ -41,9 +42,9 @@ export function TimelinePage() {
       {state.status === 'error' && (
         <div className="form-error editor-error" role="alert">
           <span>No se pudieron cargar las entradas. Revisa la conexión e inténtalo de nuevo.</span>
-          <button type="button" className="button-secondary button-compact" onClick={handleRetry}>
+          <Button variant="secondary" size="compact" onClick={handleRetry}>
             Reintentar
-          </button>
+          </Button>
         </div>
       )}
 
@@ -54,13 +55,11 @@ export function TimelinePage() {
       )}
 
       {state.status === 'ready' && state.entries.length === 0 && (
-        <section className="empty-state">
+        <Card as="section" className="empty-state">
           <h2>Aún no hay entradas.</h2>
           <p className="lead">Empieza por la primera cuando quieras; se guarda sola.</p>
-          <Link className="button-primary button-link" to="/nueva">
-            Escribir la primera
-          </Link>
-        </section>
+          <ButtonLink to="/nueva">Escribir la primera</ButtonLink>
+        </Card>
       )}
 
       {state.status === 'ready' && state.entries.length > 0 && (

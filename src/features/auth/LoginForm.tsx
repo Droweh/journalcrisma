@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
+import { Button } from '../../components/Button'
+import { Field } from '../../components/Field'
 import type { SignInResult } from './useAuth'
 
 type LoginFormProps = {
@@ -33,8 +35,7 @@ export function LoginForm({ onSignIn, expired }: LoginFormProps) {
           Tu sesión venció. Vuelve a iniciar sesión.
         </p>
       )}
-      <div className="field">
-        <label htmlFor="email">Correo</label>
+      <Field id="email" label="Correo">
         <input
           id="email"
           name="email"
@@ -47,9 +48,8 @@ export function LoginForm({ onSignIn, expired }: LoginFormProps) {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />
-      </div>
-      <div className="field">
-        <label htmlFor="password">Contraseña</label>
+      </Field>
+      <Field id="password" label="Contraseña">
         <input
           id="password"
           name="password"
@@ -59,15 +59,15 @@ export function LoginForm({ onSignIn, expired }: LoginFormProps) {
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
-      </div>
+      </Field>
       {error && (
         <p className="form-error" role="alert">
           {error}
         </p>
       )}
-      <button type="submit" className="button-primary" disabled={submitting}>
+      <Button type="submit" disabled={submitting}>
         {submitting ? 'Entrando…' : 'Entrar'}
-      </button>
+      </Button>
     </form>
   )
 }

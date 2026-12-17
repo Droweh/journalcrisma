@@ -1,7 +1,7 @@
 # PLAN.md — Journal online privado
 
 Proyecto de Alberto · Diciembre 2026
-Estado: Fase 4 completada (Pasos 12–16 hechos). Siguiente: Paso 17 (Fase 5).
+Estado: Fase 5 en curso (Paso 17 hecho). Siguiente: Paso 18 (Fase 5).
 
 ## Cómo usar este documento
 
@@ -261,15 +261,17 @@ Estado: ☑ hecho (16 dic 2026)
 
 ## Fase 5: Diseño e interfaz
 
-### Paso 17: Sistema de diseño
+### ~~Paso 17: Sistema de diseño~~ — ✅ hecho (16 dic 2026)
 
 - Variables de color, tipografía, espaciados y radios.
 - Modo claro y oscuro.
 - Componentes base reutilizables: botones, campos, tarjetas, modales.
 
+- Resultado: tokens en `src/styles/tokens.css` (colores claro/oscuro con contraste AA y acento ajustado a `#A64B33`/`#D97A5B`, `--on-accent`, `--line-strong`, tipografía Fraunces/Inter, pesos, tamaños, espaciados, radios, sombras y anchos) importados desde `src/index.css`; tema `system`/`light`/`dark` con preferencia en `journalcrisma:theme` (sin clave si es `system`), aplicada antes de pintar con el script de `index.html` sobre `document.documentElement.dataset.theme`, sincronizada con `prefers-color-scheme` y limpiada al cerrar sesión; componentes base en `src/components/`: `Button`/`ButtonLink` (primario, secundario, peligro, discreto y compacto), `Field` (etiqueta, control y ayuda), `Card` (`div`/`section`/`article`/`li`) y `Modal` (portal, `role="dialog"`, `aria-modal`, foco inicial, trampa de Tab, Escape/fondo, bloqueo de scroll, estado ocupado y restauración de foco). Todas las pantallas usan los componentes base, las confirmaciones en línea de borrar entrada y quitar foto pasan a `Modal`, y Ajustes añade la sección «Apariencia» con el selector «Tema». Verificado en Chromium móvil contra Supabase real (97/97 comprobaciones): contraste AA de todos los pares en claro y oscuro, carga de Fraunces/Inter, conmutación system/light/dark, persistencia al recargar, seguimiento del sistema, limpieza al cerrar sesión, estilos de botones, campos y tarjetas, accesibilidad y comportamiento de los modales (foco, Tab, Escape, fondo y estado ocupado), borrado y quitar foto con modal, regresiones de login, editor, inicio, vista, calendario, búsqueda, Ajustes y exportación, sin desbordes horizontales ni errores de página; cuenta temporal y datos de prueba eliminados, bucket vacío.
+
 Entregable: biblioteca de componentes coherente.
 
-Estado: ☐ pendiente
+Estado: ☑ hecho (16 dic 2026)
 
 ### Paso 18: Responsive con enfoque móvil primero
 
@@ -460,6 +462,7 @@ Estado: ☐ pendiente
 
 ## Registro de cambios del plan
 
+- **16 dic 2026:** Paso 17 completado: sistema de diseño con tokens claro/oscuro, tema system/light/dark persistente, tipografía Fraunces/Inter y componentes base Button, Field, Card y Modal; todas las pantallas migradas, confirmaciones en Modal y selector de tema en Ajustes. Fase 5 en curso.
 - **16 dic 2026:** Paso 16 completado: exportación completa del journal en Markdown y JSON desde Ajustes, con lectura paginada de todas las filas propias, metadatos de fotos, estados de error sin descargas parciales y verificación con 1005 entradas y aislamiento entre cuentas. Fase 4 cerrada.
 - **16 dic 2026:** Paso 15 completado: adjuntos opcionales con tabla `attachments` y RLS, compresión en el navegador, límites de tamaño, galería con URLs firmadas temporales, borrado de objetos del bucket y verificación de aislamiento.
 - **16 dic 2026:** Paso 14 completado: línea de tiempo con ánimo y etiquetas, vista de entrada con borrado confirmado, editor con ánimo y etiquetas, calendario mensual con días marcados, búsqueda con filtros en URL y navegación inferior; verificado contra Supabase real en móvil.

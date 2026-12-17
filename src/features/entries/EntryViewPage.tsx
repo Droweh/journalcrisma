@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { Button, ButtonLink } from '../../components/Button'
+import { Card } from '../../components/Card'
+import { Modal } from '../../components/Modal'
 import { formatLongDateWithWeekday } from '../../lib/dates'
 import { removeEntryDraft } from './drafts'
 import { deleteEntry, getEntry } from './entriesApi'
@@ -85,6 +88,12 @@ export function EntryViewPage({ entryId }: { entryId: string }) {
     setReloadKey((key) => key + 1)
   }
 
+  function closeDeleteModal() {
+    if (deleting) return
+    setConfirmingDelete(false)
+    setDeleteError(false)
+  }
+
   async function handleConfirmDelete() {
     if (deleting) return
     setDeleting(true)
@@ -109,9 +118,9 @@ export function EntryViewPage({ entryId }: { entryId: string }) {
   if (state.status === 'loading') {
     return (
       <main className="page page-top">
-        <button type="button" className="button-quiet" onClick={handleBack}>
+        <Button variant="quiet" onClick={handleBack}>
           Volver
-        </button>
+        </Button>
         <p className="lead" role="status">
           Cargando entrada…
         </p>
@@ -124,9 +133,7 @@ export function EntryViewPage({ entryId }: { entryId: string }) {
       <main className="page page-top">
         <h1>Entrada no encontrada.</h1>
         <p className="lead">Puede que ya no exista o que no pertenezca a esta cuenta.</p>
-        <Link className="button-primary button-link" to="/">
-          Volver al inicio
-        </Link>
+        <ButtonLink to="/">Volver al inicio</ButtonLink>
       </main>
     )
   }
@@ -137,9 +144,9 @@ export function EntryViewPage({ entryId }: { entryId: string }) {
         <h1>No se pudo cargar la entrada.</h1>
         <div className="form-error editor-error" role="alert">
           <span>Revisa la conexión e inténtalo de nuevo.</span>
-          <button type="button" className="button-secondary button-compact" onClick={handleReload}>
+          <Button variant="secondary" size="compact" onClick={handleReload}>
             Reintentar
-          </button>
+          </Button>
         </div>
       </main>
     )
@@ -151,31 +158,32 @@ export function EntryViewPage({ entryId }: { entryId: string }) {
   return (
     <main className="page page-top entry-view-page">
       <div className="editor-topbar">
-        <button type="button" className="button-quiet" onClick={handleBack}>
+        <Button variant="quiet" onClick={handleBack}>
           Volver
-        </button>
+        </Button>
         <div className="view-actions">
-          <Link
-            className="button-secondary button-compact button-link"
+          <ButtonLink
+            variant="secondary"
+            size="compact"
             to={`/entrada/${entry.id}/editar`}
           >
             Editar
-          </Link>
-          <button
-            type="button"
-            className="button-danger button-compact"
+          </ButtonLink>
+          <Button
+            variant="danger"
+            size="compact"
             onClick={() => {
               setConfirmingDelete(true)
               setDeleteError(false)
             }}
           >
             Borrar
-          </button>
+          </Button>
         </div>
       </div>
 
       {confirmingDelete && (
-        <section className="confirm-panel" aria-labelledby="delete-title">
+        <Modal labelledBy="delete-title" busy={deleting} onClose={closeDeleteModal}>
           <h2 id="delete-title">¿Borrar esta entrada?</h2>
           <p>
             {attachments.length > 0
@@ -187,31 +195,28 @@ export function EntryViewPage({ entryId }: { entryId: string }) {
               No se pudo borrar. Revisa la conexión e inténtalo de nuevo.
             </p>
           )}
-          <div className="confirm-actions">
-            <button
-              type="button"
-              className="button-secondary button-compact"
+          <div className="modal-actions">
+            <Button
+              variant="secondary"
+              size="compact"
               disabled={deleting}
-              onClick={() => {
-                setConfirmingDelete(false)
-                setDeleteError(false)
-              }}
+              onClick={closeDeleteModal}
             >
               Cancelar
-            </button>
-            <button
-              type="button"
-              className="button-danger button-compact"
+            </Button>
+            <Button
+              variant="danger"
+              size="compact"
               disabled={deleting}
               onClick={() => void handleConfirmDelete()}
             >
               {deleting ? 'Borrando…' : 'Borrar entrada'}
-            </button>
+            </Button>
           </div>
-        </section>
+        </Modal>
       )}
 
-      <article className="entry-article">
+      <Card as="article" className="entry-article">
         <time dateTime={entry.entry_date} className="entry-view-date">
           {formatLongDateWithWeekday(entry.entry_date)}
         </time>
@@ -236,7 +241,7 @@ export function EntryViewPage({ entryId }: { entryId: string }) {
           <p className="empty-hint">Esta entrada no tiene texto.</p>
         )}
         <AttachmentGallery attachments={attachments} urls={urls} />
-      </article>
+      </Card>
     </main>
   )
 }

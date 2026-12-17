@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { Button, ButtonLink } from '../../components/Button'
 import {
   currentMonthKey,
   formatLongDateWithWeekday,
@@ -115,9 +116,9 @@ export function CalendarPage() {
           <h2 className="calendar-title" aria-live="polite">
             {formatMonthTitle(monthKey)}
           </h2>
-          <button type="button" className="button-quiet button-compact" onClick={goToToday}>
+          <Button variant="quiet" size="compact" onClick={goToToday}>
             Ir a hoy
-          </button>
+          </Button>
         </div>
         <button
           type="button"
@@ -132,9 +133,9 @@ export function CalendarPage() {
       {viewStatus === 'error' && (
         <div className="form-error editor-error" role="alert">
           <span>No se pudo cargar el calendario. Revisa la conexión e inténtalo de nuevo.</span>
-          <button type="button" className="button-secondary button-compact" onClick={handleRetry}>
+          <Button variant="secondary" size="compact" onClick={handleRetry}>
             Reintentar
-          </button>
+          </Button>
         </div>
       )}
 
@@ -196,12 +197,9 @@ export function CalendarPage() {
               <>
                 <div className="section-heading-row">
                   <h2>{formatLongDateWithWeekday(selectedDay)}</h2>
-                  <Link
-                    className="button-primary button-compact button-link"
-                    to={`/nueva?fecha=${selectedDay}`}
-                  >
+                  <ButtonLink size="compact" to={`/nueva?fecha=${selectedDay}`}>
                     Escribir este día
-                  </Link>
+                  </ButtonLink>
                 </div>
                 {selectedEntries.length === 0 ? (
                   <p className="lead">No hay entradas este día.</p>

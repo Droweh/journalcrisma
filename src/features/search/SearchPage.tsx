@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
+import { Button, ButtonLink } from '../../components/Button'
+import { Card } from '../../components/Card'
+import { Field } from '../../components/Field'
 import { EntryCard } from '../entries/EntryCard'
 import { listTags, searchEntries } from '../entries/entriesApi'
 import type { EntryListItem, TagOption } from '../entries/entriesApi'
@@ -102,8 +105,7 @@ export function SearchPage() {
       <h1>Buscar.</h1>
 
       <div className="search-filters">
-        <div className="field">
-          <label htmlFor="search-text">Texto</label>
+        <Field id="search-text" label="Texto">
           <input
             id="search-text"
             type="search"
@@ -112,10 +114,9 @@ export function SearchPage() {
             autoComplete="off"
             onChange={(event) => handleTextChange(event.target.value)}
           />
-        </div>
+        </Field>
         <div className="filter-row">
-          <div className="field">
-            <label htmlFor="search-tag">Etiqueta</label>
+          <Field id="search-tag" label="Etiqueta">
             <select
               id="search-tag"
               value={selectedTagValue}
@@ -129,9 +130,8 @@ export function SearchPage() {
                 </option>
               ))}
             </select>
-          </div>
-          <div className="field">
-            <label htmlFor="search-mood">Ánimo</label>
+          </Field>
+          <Field id="search-mood" label="Ánimo">
             <select
               id="search-mood"
               value={mood ?? ''}
@@ -144,39 +144,31 @@ export function SearchPage() {
                 </option>
               ))}
             </select>
-          </div>
+          </Field>
         </div>
 
         {tagsState.status === 'error' && (
           <div className="form-error editor-error" role="alert">
             <span>No se pudieron cargar las etiquetas.</span>
-            <button
-              type="button"
-              className="button-secondary button-compact"
-              onClick={handleRetryTags}
-            >
+            <Button variant="secondary" size="compact" onClick={handleRetryTags}>
               Reintentar
-            </button>
+            </Button>
           </div>
         )}
 
         {hasFilters && (
-          <button type="button" className="button-quiet button-compact" onClick={handleClearFilters}>
+          <Button variant="quiet" size="compact" onClick={handleClearFilters}>
             Limpiar filtros
-          </button>
+          </Button>
         )}
       </div>
 
       {state.status === 'error' && (
         <div className="form-error editor-error" role="alert">
           <span>No se pudo buscar. Revisa la conexión e inténtalo de nuevo.</span>
-          <button
-            type="button"
-            className="button-secondary button-compact"
-            onClick={handleRetryResults}
-          >
+          <Button variant="secondary" size="compact" onClick={handleRetryResults}>
             Reintentar
-          </button>
+          </Button>
         </div>
       )}
 
@@ -187,7 +179,7 @@ export function SearchPage() {
       )}
 
       {state.status === 'ready' && state.entries.length === 0 && (
-        <section className="empty-state">
+        <Card as="section" className="empty-state">
           <h2>No se encontraron entradas.</h2>
           <p className="lead">
             {hasFilters
@@ -195,19 +187,13 @@ export function SearchPage() {
               : 'Aún no hay entradas para mostrar.'}
           </p>
           {hasFilters ? (
-            <button
-              type="button"
-              className="button-secondary button-compact"
-              onClick={handleClearFilters}
-            >
+            <Button variant="secondary" size="compact" onClick={handleClearFilters}>
               Limpiar filtros
-            </button>
+            </Button>
           ) : (
-            <Link className="button-primary button-link" to="/nueva">
-              Escribir la primera
-            </Link>
+            <ButtonLink to="/nueva">Escribir la primera</ButtonLink>
           )}
-        </section>
+        </Card>
       )}
 
       {state.status === 'ready' && state.entries.length > 0 && (
