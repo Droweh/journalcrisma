@@ -11,6 +11,14 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+:root[data-font-size='large'] {
+  font-size: 112.5%;
+}
+
+:root[data-font-size='xlarge'] {
+  font-size: 125%;
+}
+
 * {
   box-sizing: border-box;
 }

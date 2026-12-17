@@ -19,8 +19,9 @@ type LoadState = 'loading' | 'ready' | 'not-found' | 'error'
 type SaveStatus = 'local' | 'saving' | 'saved' | 'error'
 
 const AUTOSAVE_DELAY_MS = 700
-const SAVE_ERROR_MESSAGE = 'No se pudo guardar. Revisa la conexión e inténtalo de nuevo.'
-const DATE_ERROR_MESSAGE = 'Elige una fecha válida.'
+const SAVE_ERROR_MESSAGE =
+  'No pudimos guardar. Tu texto sigue aquí y en el borrador local; revisa la conexión e inténtalo de nuevo.'
+const DATE_ERROR_MESSAGE = 'Elige una fecha válida para guardar.'
 
 function hasMeaningfulContent(fields: EntryFields) {
   return fields.title.trim() !== '' || fields.content.trim() !== ''
@@ -407,7 +408,7 @@ export function EntryEditorPage({ entryId }: EntryEditorPageProps) {
   if (loadState === 'error') {
     return (
       <main className="page page-top">
-        <h1>No se pudo cargar la entrada.</h1>
+        <h1>No pudimos cargar la entrada.</h1>
         <div className="form-error editor-error" role="alert">
           <span>Revisa la conexión e inténtalo de nuevo.</span>
           <Button variant="secondary" size="compact" onClick={handleReload}>
@@ -427,7 +428,7 @@ export function EntryEditorPage({ entryId }: EntryEditorPageProps) {
         ? 'Guardado'
         : saveStatus === 'local'
           ? 'Borrador local'
-          : 'No se pudo guardar'
+          : 'Sin guardar'
 
   return (
     <main className="page page-top editor-page">
@@ -564,7 +565,9 @@ export function EntryEditorPage({ entryId }: EntryEditorPageProps) {
               {fields.content.trim() ? (
                 <MarkdownContent content={fields.content} />
               ) : (
-                <p className="empty-hint">Todavía no has escrito nada.</p>
+                <p className="empty-hint">
+                  Todavía no has escrito nada. Cuando empieces, verás aquí tu texto con formato.
+                </p>
               )}
             </div>
           ) : (

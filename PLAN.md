@@ -1,7 +1,7 @@
 # PLAN.md — Journal online privado
 
 Proyecto de Alberto · Diciembre 2026
-Estado: Fase 5 en curso (Paso 18 hecho). Siguiente: Paso 19 (Fase 5).
+Estado: Fase 5 completada (Paso 19 hecho). Siguiente: Paso 20 (Fase 6).
 
 ## Cómo usar este documento
 
@@ -285,14 +285,16 @@ Entregable: todas las pantallas usables en móvil y escritorio.
 
 Estado: ☑ hecho (16 dic 2026)
 
-### Paso 19: Detalles que lo hacen bonito
+### ~~Paso 19: Detalles que lo hacen bonito~~ — ✅ hecho (16 dic 2026)
 
 - Transiciones suaves, estados vacíos con personalidad, mensajes de error amables y pantalla de bienvenida cálida.
 - Accesibilidad básica: contraste, tamaños de letra ajustables, navegación por teclado.
 
+- Resultado: pulido visual y accesibilidad básica sin dependencias nuevas. Transiciones suaves (entrada de página, fondo y panel de modal, hover/elevación de tarjetas y botones) con duración y curva en tokens (`--duration-fast`, `--duration-base`, `--ease-soft`) y desactivadas por completo con `prefers-reduced-motion: reduce`; componente `EmptyState` con icono y textos cálidos en inicio y búsqueda, mensajes amables en editor, vista, calendario, borradores y errores («No pudimos…», «Tu cuaderno está en blanco.», «Este día está en blanco…»), y bienvenida de login con tarjeta, saludo y nota de privacidad. Accesibilidad: enlace «Saltar al contenido» en el layout protegido, foco visible por teclado y contraste AA revalidado en ambos temas (texto, acento, error y éxito entre 4,95:1 y 14,73:1); tamaño de letra ajustable en Ajustes («Normal», «Grande» 112,5 % y «Muy grande» 125 %) con clave `journalcrisma:font-size` aplicada antes de pintar mediante `data-font-size`, persistente al recargar y limpiada al cerrar sesión; en 320 px con «Muy grande» la navegación inferior reparte sus enlaces sin recortarse (`flex: 1 1 auto`, `min-width: 0`, `overflow-wrap: anywhere`). Verificado en Chromium contra el build de producción y Supabase real (76/76 comprobaciones) en escritorio 1280×900 y móvil 320×568: login cálido y error amable, primer Tab en Correo/Contraseña, enlace de salto y foco visible, estados vacíos de inicio/búsqueda/calendario/vista previa/entrada en blanco, error de inicio con «Reintentar», animaciones y transiciones activas con movimiento normal y desactivadas con movimiento reducido, modal con foco atrapado/Escape/retorno de foco, contraste AA claro y oscuro, tamaños de letra normal/grande/muy grande persistentes y limpiados, y sin desbordes horizontales en 320 px con «Muy grande» en login, inicio, vista, editor, calendario, búsqueda, Ajustes y modal; cuenta temporal y datos de prueba eliminados, bucket vacío.
+
 Entregable: interfaz pulida y consistente.
 
-Estado: ☐ pendiente
+Estado: ☑ hecho (16 dic 2026)
 
 ---
 
@@ -464,6 +466,7 @@ Estado: ☐ pendiente
 
 ## Registro de cambios del plan
 
+- **16 dic 2026:** Paso 19 completado: transiciones suaves con respeto a `prefers-reduced-motion`, estados vacíos con personalidad, mensajes de error amables, bienvenida cálida en login, enlace de salto al contenido, foco visible por teclado y tamaño de letra ajustable persistente; contraste AA revalidado y verificación en escritorio y móvil de 320 px. Fase 5 cerrada.
 - **16 dic 2026:** Paso 18 completado: interfaz responsive móvil primero verificada de 320 px a escritorio, con zonas táctiles cómodas, navegación inferior fija, modales en hoja inferior, rejillas y filtros adaptables y sin desbordes horizontales en todas las pantallas. Fase 5 en curso.
 - **16 dic 2026:** Paso 17 completado: sistema de diseño con tokens claro/oscuro, tema system/light/dark persistente, tipografía Fraunces/Inter y componentes base Button, Field, Card y Modal; todas las pantallas migradas, confirmaciones en Modal y selector de tema en Ajustes. Fase 5 en curso.
 - **16 dic 2026:** Paso 16 completado: exportación completa del journal en Markdown y JSON desde Ajustes, con lectura paginada de todas las filas propias, metadatos de fotos, estados de error sin descargas parciales y verificación con 1005 entradas y aislamiento entre cuentas. Fase 4 cerrada.

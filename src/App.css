@@ -52,6 +52,31 @@ h1 {
   font-weight: var(--weight-semibold);
 }
 
+.login-page {
+  gap: var(--space-5);
+}
+
+.login-hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 26rem;
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+}
+
+.login-privacy {
+  margin: 0;
+  max-width: 24rem;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+}
+
 .login-form {
   display: flex;
   flex-direction: column;
@@ -59,6 +84,11 @@ h1 {
   width: 100%;
   max-width: 24rem;
   margin-top: var(--space-2);
+}
+
+.login-card .login-form {
+  max-width: none;
+  margin-top: 0;
 }
 
 .field {
@@ -111,6 +141,12 @@ h1 {
   line-height: 1.4;
 }
 
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+  border-color: var(--accent);
+}
+
 .field input:focus-visible,
 .field textarea:focus-visible,
 .field select:focus-visible,
@@ -125,9 +161,37 @@ h1 {
 .day-entry-link:focus-visible,
 .entry-card-link:focus-visible,
 .app-nav-link:focus-visible,
-.app-brand:focus-visible {
+.app-brand:focus-visible,
+.skip-link:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+.skip-link {
+  position: fixed;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: 200;
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  box-shadow: var(--shadow-modal);
+  transform: translateY(calc(-100% - var(--space-4)));
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.skip-link:focus-visible {
+  outline-color: var(--ink);
+}
+
+.app-content:focus {
+  outline: none;
 }
 
 .button-primary,
@@ -346,21 +410,25 @@ h1 {
   display: flex;
   max-width: var(--page-width);
   margin: 0 auto;
-  padding-inline: var(--space-4);
+  padding-inline: var(--space-3);
 }
 
 .app-nav-link {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: 52px;
-  padding: 0.5rem 0.35rem;
+  padding: 0.5rem 0.15rem;
   border-top: 2px solid transparent;
   color: var(--ink-muted);
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
+  line-height: 1.15;
+  text-align: center;
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
 .app-nav-link-active {
@@ -561,6 +629,18 @@ h1 {
   padding: var(--space-5);
   border-style: dashed;
   box-shadow: none;
+}
+
+.empty-state-icon {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  color: var(--accent);
+}
+
+.empty-state-icon svg {
+  width: 100%;
+  height: 100%;
 }
 
 .empty-state h2 {
@@ -1096,5 +1176,139 @@ h1 {
 
   .settings-section {
     padding: var(--space-5);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page {
+    animation: page-in var(--duration-base) var(--ease-soft) both;
+  }
+
+  .modal-backdrop {
+    animation: backdrop-in var(--duration-fast) ease-out both;
+  }
+
+  .modal-panel {
+    animation: modal-in var(--duration-base) var(--ease-soft) both;
+  }
+
+  .skip-link {
+    transition: transform var(--duration-base) var(--ease-soft);
+  }
+
+  .button-primary,
+  .button-secondary,
+  .button-danger,
+  .button-quiet,
+  .format-button,
+  .calendar-nav-button,
+  .calendar-day,
+  .day-entry-link,
+  .entry-card-link,
+  .app-nav-link,
+  .app-brand,
+  .tag-remove,
+  .field input,
+  .field textarea,
+  .field select,
+  .entry-gallery-list a,
+  .card {
+    transition:
+      background-color var(--duration-fast) ease,
+      border-color var(--duration-fast) ease,
+      color var(--duration-fast) ease,
+      box-shadow var(--duration-fast) ease,
+      transform var(--duration-fast) ease;
+  }
+
+  .entry-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .button-primary:active,
+  .button-secondary:active,
+  .button-danger:active,
+  .button-quiet:active,
+  .format-button:active,
+  .calendar-nav-button:active,
+  .calendar-day:active,
+  .day-entry-link:active {
+    transform: translateY(1px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .button-primary:hover:not(:disabled),
+  .button-secondary:hover:not(:disabled),
+  .button-danger:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .button-secondary:hover:not(:disabled),
+  .format-button:hover,
+  .calendar-nav-button:hover,
+  .calendar-day:hover:not(.calendar-day-selected) {
+    border-color: var(--accent);
+    background-color: var(--paper);
+  }
+
+  .button-danger:hover:not(:disabled),
+  .button-quiet:hover:not(:disabled),
+  .tag-remove:hover {
+    background-color: var(--paper);
+  }
+
+  .tag-remove:hover {
+    color: var(--ink);
+  }
+
+  .day-entry-link:hover {
+    border-color: var(--accent);
+    background-color: var(--paper);
+  }
+
+  .app-nav-link:hover,
+  .app-brand:hover,
+  .entry-card:hover h2 {
+    color: var(--accent);
+  }
+
+  .field input:hover,
+  .field textarea:hover,
+  .field select:hover {
+    border-color: var(--accent);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }

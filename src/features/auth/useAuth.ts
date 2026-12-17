@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
+import { applyFontSize } from '../../lib/fontSize'
 import { supabase } from '../../lib/supabase'
 import { applyTheme } from '../../lib/theme'
 
@@ -37,6 +38,7 @@ async function clearLocalJournalData() {
   }
 
   applyTheme()
+  applyFontSize()
 }
 
 async function signInWithPassword(email: string, password: string): Promise<SignInResult> {
@@ -46,20 +48,20 @@ async function signInWithPassword(email: string, password: string): Promise<Sign
     if (error.status === 429) {
       return {
         ok: false,
-        message: 'Demasiados intentos. Espera unos minutos antes de volver a intentarlo.',
+        message: 'Demasiados intentos seguidos. Espera unos minutos y vuelve a probar.',
       }
     }
     if (error.code === 'invalid_credentials' || error.status === 400) {
-      return { ok: false, message: 'Correo o contraseña incorrectos.' }
+      return { ok: false, message: 'El correo o la contraseña no son correctos. Inténtalo de nuevo.' }
     }
     return {
       ok: false,
-      message: 'No se pudo iniciar sesión. Revisa la conexión e inténtalo de nuevo.',
+      message: 'No pudimos iniciar sesión. Revisa la conexión e inténtalo de nuevo.',
     }
   } catch {
     return {
       ok: false,
-      message: 'No se pudo iniciar sesión. Revisa la conexión e inténtalo de nuevo.',
+      message: 'No pudimos iniciar sesión. Revisa la conexión e inténtalo de nuevo.',
     }
   }
 }

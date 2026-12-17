@@ -1,3 +1,4 @@
+import type { MouseEvent } from 'react'
 import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ButtonLink } from '../components/Button'
 import type { AuthState } from '../features/auth/useAuth'
@@ -57,8 +58,16 @@ function ProtectedLayout({ auth }: { auth: AuthState }) {
     onSignOut: handleSignOut,
   }
 
+  function handleSkipToContent(event: MouseEvent<HTMLAnchorElement>) {
+    event.preventDefault()
+    document.getElementById('main-content')?.focus()
+  }
+
   return (
     <div className={hideNav ? 'app-shell app-shell-focus' : 'app-shell'}>
+      <a className="skip-link" href="#main-content" onClick={handleSkipToContent}>
+        Saltar al contenido
+      </a>
       <header className="app-header">
         <Link to="/" className="app-brand">
           Journal privado
@@ -69,7 +78,7 @@ function ProtectedLayout({ auth }: { auth: AuthState }) {
           </ButtonLink>
         </nav>
       </header>
-      <div className="app-content">
+      <div id="main-content" className="app-content" tabIndex={-1}>
         <Outlet context={outletContext} />
       </div>
       {!hideNav && (

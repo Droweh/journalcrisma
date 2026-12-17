@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Button, ButtonLink } from '../../components/Button'
-import { Card } from '../../components/Card'
+import { EmptyState } from '../../components/EmptyState'
 import { listEntries } from './entriesApi'
 import type { EntryListItem } from './entriesApi'
 import { EntryCard } from './EntryCard'
@@ -41,7 +41,7 @@ export function TimelinePage() {
 
       {state.status === 'error' && (
         <div className="form-error editor-error" role="alert">
-          <span>No se pudieron cargar las entradas. Revisa la conexión e inténtalo de nuevo.</span>
+          <span>No pudimos cargar tus entradas. Revisa la conexión e inténtalo de nuevo.</span>
           <Button variant="secondary" size="compact" onClick={handleRetry}>
             Reintentar
           </Button>
@@ -55,11 +55,13 @@ export function TimelinePage() {
       )}
 
       {state.status === 'ready' && state.entries.length === 0 && (
-        <Card as="section" className="empty-state">
-          <h2>Aún no hay entradas.</h2>
-          <p className="lead">Empieza por la primera cuando quieras; se guarda sola.</p>
-          <ButtonLink to="/nueva">Escribir la primera</ButtonLink>
-        </Card>
+        <EmptyState
+          title="Tu cuaderno está en blanco."
+          action={<ButtonLink to="/nueva">Escribir la primera</ButtonLink>}
+        >
+          Aún no hay entradas. Cuando quieras, escribe la primera página: se guarda sola mientras
+          escribes.
+        </EmptyState>
       )}
 
       {state.status === 'ready' && state.entries.length > 0 && (

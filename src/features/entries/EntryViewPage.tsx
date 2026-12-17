@@ -141,7 +141,7 @@ export function EntryViewPage({ entryId }: { entryId: string }) {
   if (state.status === 'error') {
     return (
       <main className="page page-top">
-        <h1>No se pudo cargar la entrada.</h1>
+        <h1>No pudimos cargar la entrada.</h1>
         <div className="form-error editor-error" role="alert">
           <span>Revisa la conexión e inténtalo de nuevo.</span>
           <Button variant="secondary" size="compact" onClick={handleReload}>
@@ -192,7 +192,8 @@ export function EntryViewPage({ entryId }: { entryId: string }) {
           </p>
           {deleteError && (
             <p className="form-error" role="alert">
-              No se pudo borrar. Revisa la conexión e inténtalo de nuevo.
+              No pudimos borrar la entrada; sigue guardada. Revisa la conexión e inténtalo de
+              nuevo.
             </p>
           )}
           <div className="modal-actions">
@@ -238,7 +239,11 @@ export function EntryViewPage({ entryId }: { entryId: string }) {
         {entry.content.trim() ? (
           <MarkdownContent content={entry.content} />
         ) : (
-          <p className="empty-hint">Esta entrada no tiene texto.</p>
+          <p className="empty-hint">
+            {attachments.length > 0
+              ? 'Esta entrada no tiene texto; sus fotos están justo abajo.'
+              : 'Esta entrada está en blanco.'}
+          </p>
         )}
         <AttachmentGallery attachments={attachments} urls={urls} />
       </Card>

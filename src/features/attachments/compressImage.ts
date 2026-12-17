@@ -43,7 +43,7 @@ export async function compressImageFile(file: File): Promise<CompressResult> {
   try {
     const image = await loadImage(url)
     if (!image.naturalWidth || !image.naturalHeight) {
-      return { ok: false, message: 'No se pudo leer la imagen. Prueba con otra foto.' }
+      return { ok: false, message: 'No pudimos leer esta imagen. Prueba con otra foto.' }
     }
 
     const scale = Math.min(1, MAX_IMAGE_DIMENSION / Math.max(image.naturalWidth, image.naturalHeight))
@@ -55,7 +55,7 @@ export async function compressImageFile(file: File): Promise<CompressResult> {
     canvas.height = height
     const context = canvas.getContext('2d')
     if (!context) {
-      return { ok: false, message: 'No se pudo comprimir la imagen. Prueba con otra foto.' }
+      return { ok: false, message: 'No pudimos comprimir esta imagen. Prueba con otra foto.' }
     }
     context.fillStyle = '#ffffff'
     context.fillRect(0, 0, width, height)
@@ -65,7 +65,7 @@ export async function compressImageFile(file: File): Promise<CompressResult> {
 
     const blob = await canvasToBlob(canvas)
     if (!blob || blob.size === 0) {
-      return { ok: false, message: 'No se pudo comprimir la imagen. Prueba con otra foto.' }
+      return { ok: false, message: 'No pudimos comprimir esta imagen. Prueba con otra foto.' }
     }
     if (blob.size > MAX_UPLOAD_BYTES) {
       return {
@@ -79,7 +79,7 @@ export async function compressImageFile(file: File): Promise<CompressResult> {
       data: { blob, mimeType: 'image/jpeg', width, height },
     }
   } catch {
-    return { ok: false, message: 'No se pudo leer la imagen. Prueba con otra foto.' }
+    return { ok: false, message: 'No pudimos leer esta imagen. Prueba con otra foto.' }
   } finally {
     URL.revokeObjectURL(url)
   }

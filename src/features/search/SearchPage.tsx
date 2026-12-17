@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Button, ButtonLink } from '../../components/Button'
-import { Card } from '../../components/Card'
+import { EmptyState } from '../../components/EmptyState'
 import { Field } from '../../components/Field'
 import { EntryCard } from '../entries/EntryCard'
 import { listTags, searchEntries } from '../entries/entriesApi'
@@ -149,7 +149,7 @@ export function SearchPage() {
 
         {tagsState.status === 'error' && (
           <div className="form-error editor-error" role="alert">
-            <span>No se pudieron cargar las etiquetas.</span>
+            <span>No pudimos cargar las etiquetas. Revisa la conexión e inténtalo de nuevo.</span>
             <Button variant="secondary" size="compact" onClick={handleRetryTags}>
               Reintentar
             </Button>
@@ -165,7 +165,7 @@ export function SearchPage() {
 
       {state.status === 'error' && (
         <div className="form-error editor-error" role="alert">
-          <span>No se pudo buscar. Revisa la conexión e inténtalo de nuevo.</span>
+          <span>No pudimos completar la búsqueda. Revisa la conexión e inténtalo de nuevo.</span>
           <Button variant="secondary" size="compact" onClick={handleRetryResults}>
             Reintentar
           </Button>
@@ -179,21 +179,22 @@ export function SearchPage() {
       )}
 
       {state.status === 'ready' && state.entries.length === 0 && (
-        <Card as="section" className="empty-state">
-          <h2>No se encontraron entradas.</h2>
-          <p className="lead">
-            {hasFilters
-              ? 'Prueba con otras palabras o quita algún filtro.'
-              : 'Aún no hay entradas para mostrar.'}
-          </p>
-          {hasFilters ? (
-            <Button variant="secondary" size="compact" onClick={handleClearFilters}>
-              Limpiar filtros
-            </Button>
-          ) : (
-            <ButtonLink to="/nueva">Escribir la primera</ButtonLink>
-          )}
-        </Card>
+        <EmptyState
+          title={hasFilters ? 'Nada que coincida con tu búsqueda.' : 'Tu cuaderno está en blanco.'}
+          action={
+            hasFilters ? (
+              <Button variant="secondary" size="compact" onClick={handleClearFilters}>
+                Limpiar filtros
+              </Button>
+            ) : (
+              <ButtonLink to="/nueva">Escribir la primera</ButtonLink>
+            )
+          }
+        >
+          {hasFilters
+            ? 'Prueba con otras palabras o quita algún filtro; seguro que encuentras lo que buscas.'
+            : 'Todavía no hay entradas para buscar. Escribe la primera y vuelve cuando quieras.'}
+        </EmptyState>
       )}
 
       {state.status === 'ready' && state.entries.length > 0 && (

@@ -3,6 +3,7 @@ import { useOutletContext } from 'react-router-dom'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { Field } from '../../components/Field'
+import { isFontSizePreference } from '../../lib/fontSize'
 import { isThemePreference } from '../../lib/theme'
 import { fetchJournalExport } from '../export/exportApi'
 import {
@@ -13,6 +14,7 @@ import {
   exportFileName,
 } from '../export/exportFormat'
 import type { ExportFormat } from '../export/exportFormat'
+import { useFontSize } from './useFontSize'
 import { useTheme } from './useTheme'
 
 export type SettingsOutletContext = {
@@ -21,11 +23,12 @@ export type SettingsOutletContext = {
 }
 
 const EXPORT_ERROR =
-  'No se pudo preparar la exportación. Revisa la conexión e inténtalo de nuevo.'
+  'No pudimos preparar la exportación. Revisa la conexión e inténtalo de nuevo.'
 
 export function SettingsPage() {
   const { email, onSignOut } = useOutletContext<SettingsOutletContext>()
   const { preference: themePreference, setPreference: setThemePreference } = useTheme()
+  const { preference: fontSizePreference, setPreference: setFontSizePreference } = useFontSize()
   const [signingOut, setSigningOut] = useState(false)
   const [exporting, setExporting] = useState<ExportFormat | null>(null)
   const [exportNotice, setExportNotice] = useState<string | null>(null)
@@ -93,6 +96,23 @@ export function SettingsPage() {
             <option value="system">Según el sistema</option>
             <option value="light">Claro</option>
             <option value="dark">Oscuro</option>
+          </select>
+        </Field>
+        <Field
+          id="font-size-select"
+          label="Tamaño de letra"
+          hint="Ajusta el tamaño del texto en este dispositivo."
+        >
+          <select
+            id="font-size-select"
+            value={fontSizePreference}
+            onChange={(event) => {
+              if (isFontSizePreference(event.target.value)) setFontSizePreference(event.target.value)
+            }}
+          >
+            <option value="normal">Normal</option>
+            <option value="large">Grande</option>
+            <option value="xlarge">Muy grande</option>
           </select>
         </Field>
       </Card>

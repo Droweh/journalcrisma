@@ -100,7 +100,7 @@ export function AttachmentManager({ entryId }: { entryId: string }) {
       }
       const result = await uploadAttachment(entryId, compressed.data)
       if (!result.ok) {
-        errors.push(`No se pudo subir ${file.name}. Revisa la conexión e inténtalo de nuevo.`)
+        errors.push(`No pudimos subir ${file.name}. Revisa la conexión e inténtalo de nuevo.`)
         continue
       }
       next.push(result.data)
@@ -117,7 +117,7 @@ export function AttachmentManager({ entryId }: { entryId: string }) {
       if (signed.ok) {
         setUrls(signed.data)
       } else {
-        errors.push('Las fotos se subieron, pero no se pudieron mostrar. Recarga la página.')
+        errors.push('Las fotos se subieron, pero no pudimos mostrarlas. Recarga la página.')
       }
     }
 
@@ -134,7 +134,7 @@ export function AttachmentManager({ entryId }: { entryId: string }) {
     if (!result.ok) {
       setBusy(false)
       setConfirmRemoveId(null)
-      setActionError('No se pudo quitar la foto. Revisa la conexión e inténtalo de nuevo.')
+      setActionError('No pudimos quitar la foto. Revisa la conexión e inténtalo de nuevo.')
       return
     }
     setAttachments((current) => current.filter((item) => item.id !== attachment.id))
@@ -175,7 +175,7 @@ export function AttachmentManager({ entryId }: { entryId: string }) {
 
       {status === 'error' && (
         <div className="form-error editor-error" role="alert">
-          <span>No se pudieron cargar las fotos.</span>
+          <span>No pudimos cargar las fotos. Revisa la conexión e inténtalo de nuevo.</span>
           <Button variant="secondary" size="compact" onClick={handleRetry}>
             Reintentar
           </Button>

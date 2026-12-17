@@ -132,7 +132,7 @@ export function CalendarPage() {
 
       {viewStatus === 'error' && (
         <div className="form-error editor-error" role="alert">
-          <span>No se pudo cargar el calendario. Revisa la conexión e inténtalo de nuevo.</span>
+          <span>No pudimos cargar el calendario. Revisa la conexión e inténtalo de nuevo.</span>
           <Button variant="secondary" size="compact" onClick={handleRetry}>
             Reintentar
           </Button>
@@ -202,7 +202,7 @@ export function CalendarPage() {
                   </ButtonLink>
                 </div>
                 {selectedEntries.length === 0 ? (
-                  <p className="lead">No hay entradas este día.</p>
+                  <p className="empty-hint">Este día está en blanco. ¿Te animas a estrenarlo?</p>
                 ) : (
                   <ul className="day-entry-list">
                     {selectedEntries.map((entry) => (
@@ -217,7 +217,7 @@ export function CalendarPage() {
                 )}
               </>
             ) : (
-              <p className="lead">Elige un día para ver sus entradas.</p>
+              <p className="empty-hint">Elige un día del calendario para ver lo que escribiste.</p>
             )}
           </section>
         </>

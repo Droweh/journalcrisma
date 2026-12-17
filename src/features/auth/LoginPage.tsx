@@ -1,3 +1,4 @@
+import { Card } from '../../components/Card'
 import { LoginForm } from './LoginForm'
 import type { SignInResult } from './useAuth'
 
@@ -8,13 +9,18 @@ type LoginPageProps = {
 
 export function LoginPage({ onSignIn, expired }: LoginPageProps) {
   return (
-    <main className="page page-centered">
-      <p className="eyebrow">Journal privado</p>
-      <h1>Tu rincón para escribir.</h1>
-      <p className="lead">
-        Entra con tu correo y contraseña para abrir tu journal privado.
-      </p>
-      <LoginForm onSignIn={onSignIn} expired={expired} />
+    <main className="page page-centered login-page">
+      <div className="login-hero">
+        <p className="eyebrow">Journal privado</p>
+        <h1>Tu rincón para escribir.</h1>
+        <p className="lead">
+          Hola de nuevo. Entra con tu correo y contraseña; tu cuaderno te está esperando.
+        </p>
+      </div>
+      <Card className="login-card">
+        <LoginForm onSignIn={onSignIn} expired={expired} />
+      </Card>
+      <p className="login-privacy">Solo tu cuenta puede leer lo que escribes.</p>
     </main>
   )
 }

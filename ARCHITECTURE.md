@@ -2,7 +2,7 @@
 
 Mapa general del proyecto. Se actualiza cada vez que se agrega o cambia un módulo.
 
-Estado: Fase 5 en curso (Paso 18 hecho). Proyecto Supabase con auth por contraseña, login y sesión persistente funcionando, tablas con RLS activo (`entries`, `tags`, `entry_tags` y `attachments`), bucket privado de adjuntos, pruebas de aislamiento superadas, decisión de cifrado documentada, journal completo en uso (línea de tiempo, editor con ánimo, etiquetas y fotos, vista con borrado y galería, calendario, búsqueda, ajustes con exportación en Markdown/JSON y tema) con sistema de diseño base (tokens claro/oscuro y componentes reutilizables) e interfaz responsive móvil primero verificada de 320 px a escritorio. Siguiente: Fase 5, detalles que lo hacen bonito (Paso 19).
+Estado: Fase 5 completada (Paso 19 hecho). Proyecto Supabase con auth por contraseña, login y sesión persistente funcionando, tablas con RLS activo (`entries`, `tags`, `entry_tags` y `attachments`), bucket privado de adjuntos, pruebas de aislamiento superadas, decisión de cifrado documentada, journal completo en uso (línea de tiempo, editor con ánimo, etiquetas y fotos, vista con borrado y galería, calendario, búsqueda, ajustes con exportación en Markdown/JSON, tema y tamaño de letra) con sistema de diseño base (tokens claro/oscuro y componentes reutilizables), interfaz responsive móvil primero verificada de 320 px a escritorio y pulido accesible (transiciones con movimiento reducible, estados vacíos, errores amables, salto al contenido y foco visible). Siguiente: Fase 6, línea base de compatibilidad (Paso 20).
 
 ## Servicios externos (Paso 6)
 
@@ -33,17 +33,17 @@ Journal privado de un solo usuario, pensado como regalo para una persona: el reg
 
 | Módulo | Responsabilidad | Archivos previstos | Estado |
 |---|---|---|---|
-| App | Montaje de React, router `HashRouter`, layout protegido, navegación inferior, aplicación del tema y estilos responsive | `index.html`, `src/main.tsx`, `src/App.tsx`, `src/app/AppRoutes.tsx`, `src/index.css`, `src/App.css` | Hecho (Pasos 13–14, 17 y 18; pulido en Fase 5) |
+| App | Montaje de React, router `HashRouter`, layout protegido con salto al contenido, navegación inferior, aplicación del tema y tamaño de letra, estilos responsive y pulido | `index.html`, `src/main.tsx`, `src/App.tsx`, `src/app/AppRoutes.tsx`, `src/lib/fontSize.ts`, `src/index.css`, `src/App.css` | Hecho (Pasos 13–14 y 17–19) |
 | Cliente Supabase | Crear el cliente con la URL y la clave pública; sesión persistente y refresco automático | `src/lib/supabase.ts` | Hecho (Paso 10) |
-| Auth | Login con contraseña, sesión persistente, expiración y cierre con limpieza local | `src/features/auth/useAuth.ts`, `src/features/auth/LoginForm.tsx`, `src/features/auth/LoginPage.tsx` | Hecho (Pasos 10 y 13) |
-| Entradas | Línea de tiempo, editor con ánimo, etiquetas y autoguardado, vista con borrado, datos y borradores | `src/features/entries/entriesApi.ts`, `drafts.ts`, `moods.ts`, `EntryCard.tsx`, `EntryEditorPage.tsx`, `EntryViewPage.tsx`, `MarkdownContent.tsx`, `TimelinePage.tsx` | Hecho (Pasos 13–14) |
+| Auth | Login con contraseña, sesión persistente, expiración y cierre con limpieza local; bienvenida cálida | `src/features/auth/useAuth.ts`, `src/features/auth/LoginForm.tsx`, `src/features/auth/LoginPage.tsx` | Hecho (Pasos 10, 13 y 19) |
+| Entradas | Línea de tiempo, editor con ánimo, etiquetas y autoguardado, vista con borrado, datos y borradores | `src/features/entries/entriesApi.ts`, `drafts.ts`, `moods.ts`, `EntryCard.tsx`, `EntryEditorPage.tsx`, `EntryViewPage.tsx`, `MarkdownContent.tsx`, `TimelinePage.tsx` | Hecho (Pasos 13–14 y 19) |
 | Fechas | Fecha local `YYYY-MM-DD`, meses, cuadrícula de calendario y formato legible en español | `src/lib/dates.ts` | Hecho (Paso 14) |
 | Calendario | Calendario mensual con días marcados y entradas del día | `src/features/calendar/CalendarPage.tsx` | Hecho (Paso 14) |
 | Búsqueda | Búsqueda de texto y filtros por etiqueta o ánimo en la URL | `src/features/search/SearchPage.tsx` | Hecho (Paso 14) |
-| Ajustes | Cuenta, apariencia, exportación, instalación, recordatorios y cierre de sesión | `src/features/settings/SettingsPage.tsx`, `src/features/settings/useTheme.ts` | En curso: correo, cierre, exportación y tema (Pasos 14, 16 y 17); instalación y recordatorios en Pasos 26–27 |
+| Ajustes | Cuenta, apariencia (tema y tamaño de letra), exportación, instalación, recordatorios y cierre de sesión | `src/features/settings/SettingsPage.tsx`, `src/features/settings/useTheme.ts`, `src/features/settings/useFontSize.ts` | En curso: correo, cierre, exportación, tema y tamaño de letra (Pasos 14, 16, 17 y 19); instalación y recordatorios en Pasos 26–27 |
 | Adjuntos | Compresión en el navegador, subida al bucket privado, galería con URLs firmadas de 15 min y borrado de objetos | `src/features/attachments/compressImage.ts`, `attachmentsApi.ts`, `AttachmentManager.tsx`, `AttachmentGallery.tsx` | Hecho (Paso 15) |
 | Exportación | Descarga completa del diario en Markdown y JSON, paginada y solo del dueño | `src/features/export/exportApi.ts`, `exportFormat.ts` | Hecho (Paso 16) |
-| Sistema de diseño | Tokens claro/oscuro, tema persistente y componentes base (botones, campos, tarjetas, modales) | `src/styles/tokens.css`, `src/lib/theme.ts`, `src/components/Button.tsx`, `Field.tsx`, `Card.tsx`, `Modal.tsx` | Hecho (Paso 17) |
+| Sistema de diseño | Tokens claro/oscuro y movimiento, tema persistente, tamaño de letra y componentes base (botones, campos, tarjetas, modales, estados vacíos) | `src/styles/tokens.css`, `src/lib/theme.ts`, `src/components/Button.tsx`, `Field.tsx`, `Card.tsx`, `Modal.tsx`, `EmptyState.tsx` | Hecho (Pasos 17 y 19) |
 | App móvil / PWA | Manifiesto, íconos, service worker, instalación | `public/`, `src/lib/pwa.ts` | Previsto (Fase 6) |
 | Despliegue | Build y publicación en GitHub Pages | `.github/workflows/deploy.yml` | Hecho |
 | Documentación | Plan, arquitectura, errores y reglas | `PLAN.md`, `ARCHITECTURE.md`, `ERRORS.md`, `AGENTS.md` | En uso |
@@ -53,17 +53,17 @@ Journal privado de un solo usuario, pensado como regalo para una persona: el reg
 ```text
 src/
   app/                 # router, layout protegido y navegación (AppRoutes.tsx)
-  components/          # componentes base reutilizables: Button, Field, Card, Modal (Paso 17)
+  components/          # componentes base reutilizables: Button, Field, Card, Modal, EmptyState (Pasos 17 y 19)
   features/
     auth/              # login, sesión, página de login y cierre (Pasos 10 y 13)
     entries/           # línea de tiempo, editor, vista, tarjetas, ánimos, datos y borradores (Pasos 13–14)
     calendar/          # calendario mensual y entradas por día (Paso 14)
     search/            # búsqueda y filtros (Paso 14)
-    settings/          # ajustes y tema (correo, cierre, exportación y tema; instalación en Pasos 26–27)
+    settings/          # ajustes, tema y tamaño de letra (correo, cierre, exportación, tema y tamaño; instalación en Pasos 26–27)
     attachments/       # fotos: compresión, API, gestor del editor y galería (Paso 15)
     export/            # lectura paginada y generación de Markdown/JSON (Paso 16)
-  lib/                 # cliente Supabase y utilidades (dates.ts, theme.ts, fechas, PWA)
-  styles/              # tokens de diseño claro/oscuro (tokens.css, Paso 17)
+  lib/                 # cliente Supabase y utilidades (dates.ts, theme.ts, fontSize.ts, fechas, PWA)
+  styles/              # tokens de diseño claro/oscuro y movimiento (tokens.css, Pasos 17 y 19)
 ```
 
 Las carpetas previstas se crean cuando su paso las necesita. `src/App.tsx` es la raíz; `src/app/AppRoutes.tsx` define las rutas, la guardia de sesión, la cabecera y la navegación inferior.
@@ -105,6 +105,7 @@ El contenido de las entradas nunca se escribe en logs.
 | 16 dic 2026 | Exportación en Markdown y JSON, cronológica y sin binarios de fotos (Paso 16) | Markdown legible con el texto sin transformar y JSON versionado con todos los campos útiles permiten llevarse los datos sin lock-in; las fotos solo aportan metadatos porque incrustar imágenes o URLs firmadas caducables no sirve como respaldo duradero. Se pagina la lectura para superar el límite de filas de PostgREST. |
 | 16 dic 2026 | Tokens CSS, tema `system`/`light`/`dark` y componentes base (Paso 17) | Centraliza color, tipografía, espaciado y radios en variables CSS con paleta clara y oscura verificada AA (acento claro ajustado a `#A64B33` y `--on-accent` para texto sobre acento); la preferencia vive en `journalcrisma:theme` (sin clave si es `system`), se aplica antes de pintar con `data-theme` y se limpia al cerrar sesión; `Button`, `Field`, `Card` y `Modal` unifican la interfaz y las confirmaciones accesibles. |
 | 16 dic 2026 | Responsive móvil primero con CSS adaptable (Paso 18) | Sin dependencias ni componentes nuevos: los estilos parten de pantalla pequeña (relleno de 16 px, controles táctiles ≥44 px, navegación inferior fija, modales en hoja inferior, rejillas y filtros apilados) y se amplían con `@media` desde 480 y 640 px; se reserva hueco para la navegación fija y se evita el inflado de texto en iOS. |
+| 16 dic 2026 | Pulido visual, movimiento reducible y tamaño de letra ajustable (Paso 19) | Transiciones y animaciones solo bajo `prefers-reduced-motion: no-preference`; estados vacíos con `EmptyState` y mensajes cercanos; escalado tipográfico en Ajustes (Normal/Grande/Muy grande) con `data-font-size` pre-aplicado y clave `journalcrisma:font-size` limpiada al cerrar sesión; enlace «Saltar al contenido», foco visible y contraste AA revalidado en ambos temas. |
 
 ## Autenticación (Paso 7)
 
@@ -189,9 +190,17 @@ El contenido de las entradas nunca se escribe en logs.
 - **Ajustes:** `.settings-actions` apila «Descargar Markdown» y «Descargar JSON» a ancho completo en móvil y los coloca en fila envuelta desde 480 px.
 - **Verificación (16 dic 2026):** 261/261 comprobaciones en Chromium contra el build de producción y Supabase real en 320×568, 360×640, 390×844 (flujo móvil completo: login, inicio, editor con subida de dos fotos, vista, modal de borrar y borrado real, calendario, búsqueda, Ajustes y cierre de sesión), 768×1024, 1280×900 y 844×390 (auditoría de las seis pantallas): sin desbordes horizontales, página centrada con su ancho máximo, cabecera alineada o centrada, todos los controles visibles con altura ≥44 px, navegación inferior fija y táctil con hueco reservado, rejillas de fotos y filtros adaptables, acciones de exportación apiladas o en fila según ancho, modal en hoja inferior (móvil) y centrado (escritorio), calendario táctil, correo largo sin desbordar a 320 px, sin errores de página ni datos sensibles en consola. Cuenta temporal y datos de prueba eliminados; bucket vacío.
 
+## Pulido y accesibilidad (Paso 19)
+
+- **Movimiento (`src/styles/tokens.css`, `src/App.css`):** tokens `--duration-fast` (140 ms), `--duration-base` (220 ms), `--ease-soft` y `--shadow-lift`; animaciones de entrada de página, fondo y panel de modal, y transiciones de hover/elevación en tarjetas, botones, enlaces, campos y calendario. Todo vive bajo `@media (prefers-reduced-motion: no-preference)` (y los hover bajo `(hover: hover)`), así que con `prefers-reduced-motion: reduce` no hay animaciones ni transiciones.
+- **Estados vacíos y mensajes amables:** `src/components/EmptyState.tsx` unifica el estado vacío (icono de cuaderno, título, texto y acción) en inicio y búsqueda; copy cercano en timeline («Tu cuaderno está en blanco.»), búsqueda, calendario («Elige un día…», «Este día está en blanco. ¿Te animas a estrenarlo?»), vista previa del editor, entrada en blanco y vista. Los errores de red pasan a tono cercano («No pudimos…», «Revisa la conexión e inténtalo de nuevo.») manteniendo los reintentos, y el editor avisa de que el texto sigue en el borrador local si falla el guardado.
+- **Bienvenida (`LoginPage.tsx`):** saludo cálido con tarjeta para el formulario y nota de privacidad («Solo tu cuenta puede leer lo que escribes.»), manteniendo los mismos campos y flujo de acceso.
+- **Accesibilidad:** enlace «Saltar al contenido» como primer elemento enfocable del layout protegido (mueve el foco a `#main-content` sin romper el hash del router), foco visible de 2 px en todos los controles interactivos, foco inicial y trampa de Tab en `Modal`, y contraste AA verificado en ambos temas. El tamaño de letra se ajusta en Ajustes («Normal», «Grande» 112,5 %, «Muy grande» 125 %): `src/lib/fontSize.ts` guarda `journalcrisma:font-size`, el script de `index.html` aplica `data-font-size` antes de pintar y el cierre de sesión limpia la clave. La navegación inferior usa `flex: 1 1 auto`, `min-width: 0` y `overflow-wrap: anywhere` para caber sin recortes a 320 px con «Muy grande».
+- **Verificación (16 dic 2026):** 76/76 comprobaciones en Chromium contra el build de producción y Supabase real en escritorio 1280×900 y móvil 320×568: login cálido, error amable, orden de Tab, enlace de salto y foco visible, estados vacíos y mensaje de día vacío, error de inicio con reintento, animaciones/transiciones activas y desactivadas con movimiento reducido, modal (animación, foco atrapado, Escape y retorno de foco), contraste AA de 10 pares en claro y oscuro (4,95:1 a 14,73:1), tamaños de letra normal/grande/muy grande persistentes y limpiados, y sin desbordes horizontales a 320 px con «Muy grande» en login, inicio, vista, editor, calendario, búsqueda, Ajustes, navegación y modal. Cuenta temporal y datos de prueba eliminados; bucket vacío.
+
 ## Mapa de pantallas (Paso 12)
 
-Una pantalla pública (`login`) y seis protegidas (`inicio`, `editor`, `vista de entrada`, `calendario`, `búsqueda`, `ajustes`). El área protegida vive dentro de un layout común con navegación; el login queda fuera para no mostrar navegación ni datos. Implementación: todas las rutas quedaron montadas en el Paso 14 (detalle y verificación en «Lectura y navegación (Paso 14)»), los adjuntos se añadieron en el Paso 15 (ver «Adjuntos (Paso 15)»), la exportación en el Paso 16 (ver «Exportación (Paso 16)»), el tema en el Paso 17 (ver «Sistema de diseño (Paso 17)») y el comportamiento responsive en el Paso 18 (ver «Responsive (Paso 18)»); Ajustes sigue en curso hasta los Pasos 26–27 (instalación y recordatorios).
+Una pantalla pública (`login`) y seis protegidas (`inicio`, `editor`, `vista de entrada`, `calendario`, `búsqueda`, `ajustes`). El área protegida vive dentro de un layout común con navegación; el login queda fuera para no mostrar navegación ni datos. Implementación: todas las rutas quedaron montadas en el Paso 14 (detalle y verificación en «Lectura y navegación (Paso 14)»), los adjuntos se añadieron en el Paso 15 (ver «Adjuntos (Paso 15)»), la exportación en el Paso 16 (ver «Exportación (Paso 16)»), el tema en el Paso 17 (ver «Sistema de diseño (Paso 17)»), el comportamiento responsive en el Paso 18 (ver «Responsive (Paso 18)») y el pulido accesible en el Paso 19 (ver «Pulido y accesibilidad (Paso 19)»); Ajustes sigue en curso hasta los Pasos 26–27 (instalación y recordatorios).
 
 ### Rutas hash
 
