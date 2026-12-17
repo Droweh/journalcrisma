@@ -2,7 +2,7 @@
 
 Mapa general del proyecto. Se actualiza cada vez que se agrega o cambia un módulo.
 
-Estado: Fase 4 en curso (Paso 12 hecho). Proyecto Supabase con auth por contraseña, login y sesión persistente funcionando, tablas con RLS activo, bucket privado de adjuntos, prueba de aislamiento superada, decisión de cifrado documentada y mapa de pantallas definido; sin funcionalidad de journal todavía.
+Estado: Fase 4 en curso (Paso 13 hecho). Proyecto Supabase con auth por contraseña, login y sesión persistente funcionando, tablas con RLS activo, bucket privado de adjuntos, prueba de aislamiento superada, decisión de cifrado documentada, mapa de pantallas definido y editor de entradas con autoguardado funcionando; el resto de pantallas de lectura y navegación llega en el Paso 14.
 
 ## Servicios externos (Paso 6)
 
@@ -22,7 +22,7 @@ Estado: Fase 4 en curso (Paso 12 hecho). Proyecto Supabase con auth por contrase
 - **URL publicada:** https://droweh.github.io/journalcrisma/ (HTTPS forzado por Pages; sin dominio propio).
 - **Ruta base:** `/journalcrisma/` en `vite.config.ts`. Debe repetirse en `start_url`/`scope` del manifiesto, scope del service worker e íconos (Fase 6).
 - **Automatización:** `.github/workflows/deploy.yml` se dispara en cada push a `main` (y a mano): `npm ci` → `npm run build` → publica `dist/` con `actions/deploy-pages`. Node 24 en CI.
-- **Enrutamiento:** `HashRouter` sobre la URL publicada; el mapa de rutas y el flujo están en «Mapa de pantallas (Paso 12)». El router se monta en el Paso 13 con las primeras pantallas reales; el hash evita el 404 de Pages al recargar.
+- **Enrutamiento:** `HashRouter` de `react-router-dom@7.18.8` (dependencia añadida en el Paso 13 por la decisión de `HashRouter`) ya montado con `/login`, `/`, `/nueva` y `/entrada/:id/editar`. El mapa completo y el flujo están en «Mapa de pantallas (Paso 12)»; el hash evita el 404 de Pages al recargar.
 - **Secretos:** ninguno en el repositorio. La URL y la clave pública de Supabase van en variables del repositorio (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) que el workflow inyecta al compilar; `.env.local` es solo local y está ignorado.
 
 ## Resumen
@@ -33,10 +33,11 @@ Journal privado de un solo usuario, pensado como regalo para una persona: el reg
 
 | Módulo | Responsabilidad | Archivos previstos | Estado |
 |---|---|---|---|
-| App | Montaje de React, layout y guardia de sesión: login o área protegida | `index.html`, `src/main.tsx`, `src/App.tsx`, `src/app/`, `src/index.css`, `src/App.css` | En uso (guardia provisional); router y layout en Paso 13 |
+| App | Montaje de React, router `HashRouter`, layout y guardia de sesión | `index.html`, `src/main.tsx`, `src/App.tsx`, `src/app/AppRoutes.tsx`, `src/index.css`, `src/App.css` | Hecho (Paso 13; pantallas restantes en Paso 14+) |
 | Cliente Supabase | Crear el cliente con la URL y la clave pública; sesión persistente y refresco automático | `src/lib/supabase.ts` | Hecho (Paso 10) |
-| Auth | Login con contraseña, sesión persistente, expiración y cierre con limpieza local | `src/features/auth/useAuth.ts`, `src/features/auth/LoginForm.tsx` | Hecho (Paso 10); pantalla enrutada en Paso 13 |
-| Entradas | Inicio (línea de tiempo), editor con autoguardado, vista de entrada, datos, etiquetas y ánimo | `src/features/entries/` | Previsto (Pasos 13–14) |
+| Auth | Login con contraseña, sesión persistente, expiración y cierre con limpieza local | `src/features/auth/useAuth.ts`, `src/features/auth/LoginForm.tsx`, `src/features/auth/LoginPage.tsx` | Hecho (Pasos 10 y 13) |
+| Entradas | Inicio (línea de tiempo), editor con autoguardado, vista de entrada, datos, etiquetas y ánimo | `src/features/entries/entriesApi.ts`, `drafts.ts`, `EntryEditorPage.tsx`, `MarkdownContent.tsx`, `TimelinePage.tsx` | En curso: editor y inicio provisional (Paso 13); vista y navegación completa en Paso 14 |
+| Fechas | Fecha local `YYYY-MM-DD` y formato legible en español | `src/lib/dates.ts` | Hecho (Paso 13) |
 | Calendario | Calendario mensual con días marcados y entradas del día | `src/features/calendar/` | Previsto (Paso 14) |
 | Búsqueda | Búsqueda de texto y filtros por etiqueta o ánimo | `src/features/search/` | Previsto (Paso 14) |
 | Ajustes | Cuenta, apariencia, exportación, instalación, recordatorios y cierre de sesión | `src/features/settings/` | Previsto (Pasos 16–17, 26–27) |
@@ -51,21 +52,21 @@ Journal privado de un solo usuario, pensado como regalo para una persona: el reg
 
 ```text
 src/
-  app/                 # router, layout protegido y navegación (Paso 13)
+  app/                 # router, layout protegido y navegación (Paso 13: AppRoutes.tsx)
   components/          # componentes compartidos reutilizables (Paso 17)
   features/
-    auth/              # login, sesión y cierre (existente)
-    entries/           # inicio, editor, vista, datos y borradores (Pasos 13–14)
+    auth/              # login, sesión, página de login y cierre (Pasos 10 y 13)
+    entries/           # inicio provisional, editor, vista, datos y borradores (Paso 13; resto en 14)
     calendar/          # calendario y entradas por día (Paso 14)
     search/            # búsqueda y filtros (Paso 14)
     settings/          # ajustes (Pasos 16–17, 26–27)
     attachments/       # fotos adjuntas (Paso 15)
     export/            # exportación del journal (Paso 16)
-  lib/                 # cliente Supabase y utilidades (fechas, Markdown, PWA)
+  lib/                 # cliente Supabase y utilidades (dates.ts, fechas, PWA)
   styles/              # tokens y estilos globales (Paso 17)
 ```
 
-Las carpetas previstas se crean cuando su paso las necesita; en el Paso 12 solo existen `auth/` y `lib/`. `src/App.tsx` es la raíz y la puerta de sesión.
+Las carpetas previstas se crean cuando su paso las necesita. `src/App.tsx` es la raíz; `src/app/AppRoutes.tsx` define las rutas y la guardia de sesión.
 
 ## Cómo se conectan las partes
 
@@ -90,7 +91,7 @@ El contenido de las entradas nunca se escribe en logs.
 | 16 dic 2026 | Sin cifrado extremo a extremo por ahora (Paso 11) | RLS impide el acceso de otros usuarios; se prioriza búsqueda en servidor, reset y export simple. Riesgo aceptado: Supabase técnicamente puede leer el contenido. Motivo, alcance y ruta de migración en «Cifrado extremo a extremo (Paso 11)». |
 | 16 dic 2026 | Fechas `entry_date` + `created_at` | `entry_date` es el día local elegido (una entrada de las 23:30 no cae al día siguiente); `created_at` es auditoría. |
 | 16 dic 2026 | Búsqueda con `ilike` en el MVP | Volumen de un journal personal; full-text en español solo si se vuelve lento. |
-| 16 dic 2026 | Markdown como formato recomendado (confirmar en Paso 13) | Exporta limpio y no encierra el texto en HTML propietario. |
+| 16 dic 2026 | Markdown como formato de guardado (confirmado en Paso 13) | Exporta limpio y no encierra el texto en HTML propietario. Se guarda el texto Markdown tal cual en `entries.content`; el render básico es seguro en React (sin `dangerouslySetInnerHTML`). |
 | 16 dic 2026 | Journal solo para ella | Registro público desactivado; cuenta única creada manualmente desde el panel de Supabase. Nadie más puede registrarse aunque encuentre la URL. |
 | 16 dic 2026 | Dirección visual «cálido de cuaderno» | Papel crema, tinta marrón y acento terracota; Fraunces para títulos e Inter para cuerpo; sensación íntima y tranquila. Detalle en «Dirección visual». |
 | 16 dic 2026 | Repo público `Droweh/journalcrisma` con GitHub Actions | Pages gratuito exige repo público; el repo solo contiene código y configuración, nunca claves ni datos reales. Ruta base `/journalcrisma/`. |
@@ -98,6 +99,7 @@ El contenido de las entradas nunca se escribe en logs.
 | 16 dic 2026 | RLS por dueño y bucket privado `attachments` (Paso 9) | Solo `authenticated` con `(select auth.uid()) = owner_id` accede a filas y archivos propios; sin acceso anónimo ni URLs públicas. |
 | 16 dic 2026 | Sesión persistente y logout local con limpieza total (Paso 10) | `persistSession` y `autoRefreshToken` activos; `signOut({ scope: 'local' })` cierra aunque falle la red y se limpian sesión, estado y claves/cachés `journalcrisma` antes de volver al login. |
 | 16 dic 2026 | Mapa de pantallas y rutas hash (Paso 12) | Una pantalla pública (login) y seis protegidas (inicio, editor, vista, calendario, búsqueda, ajustes); rutas y flujo en «Mapa de pantallas (Paso 12)». |
+| 16 dic 2026 | `react-router-dom` para `HashRouter` (Paso 13) | Dependencia añadida para cumplir la decisión de enrutado por hash; solo se usan `HashRouter`, `Routes`, `Route`, `Navigate`, `Outlet` y hooks de navegación. |
 
 ## Autenticación (Paso 7)
 
@@ -113,6 +115,20 @@ El contenido de las entradas nunca se escribe en logs.
   - `signOut({ scope: 'local' })` limpia primero `localStorage`/`sessionStorage` con prefijo `journalcrisma:` y Cache Storage con prefijo `journalcrisma`, luego elimina la sesión de Supabase y reinicia el estado en memoria; funciona aunque falle la red.
   - `src/App.tsx` hace de guardia provisional: sin sesión muestra `LoginForm`; con sesión muestra una vista protegida mínima con el correo y el botón «Cerrar sesión». El mapa de pantallas está en «Mapa de pantallas (Paso 12)»; las rutas hash reales se montan en el Paso 13.
   - **Verificación (16 dic 2026):** 21/21 comprobaciones en Chromium móvil (390×844) contra el build de producción: login sin sesión, error genérico, login correcto, persistencia al recargar, cierre de sesión borrando token de Supabase y datos locales/cachés de prueba, recarga posterior sin sesión, y revocación/expiración de sesión con redirección al login y aviso. Cuenta temporal creada por SQL administrativo y eliminada al terminar (0 usuarios/sesiones).
+
+## Editor de entradas (Paso 13)
+
+- **Formato confirmado:** Markdown guardado tal cual en `entries.content`. Sintaxis básica soportada en el editor y la vista previa: negrita `**texto**`, listas con `- ` o `* ` y citas con `> `. `MarkdownContent.tsx` convierte bloques y negrita en elementos React seguros (sin HTML crudo ni `dangerouslySetInnerHTML`); el texto plano y los saltos de línea se conservan. La exportación del Paso 16 leerá el Markdown sin transformación.
+- **Rutas y guardia:** `src/app/AppRoutes.tsx` monta `HashRouter` con `/login` pública y el layout protegido (`ProtectedLayout`) para `/` (inicio provisional), `/nueva` y `/entrada/:id/editar`. Al no haber sesión, redirige a `/login` guardando el destino pedido; tras entrar vuelve a ese destino o a `/`, y las rutas desconocidas caen en `/`. El botón «Cerrar sesión» del layout mantiene el cierre con limpieza de `useAuth`.
+- **Pantalla de editor (`EntryEditorPage.tsx`):**
+  - Campos: fecha local `entry_date` (por defecto hoy; `?fecha=YYYY-MM-DD` si viene del calendario), título opcional y contenido Markdown. La fecha vacía o inválida no se envía y muestra «Elige una fecha válida».
+  - Barra de formato con botones «Negrita», «Lista» y «Cita» que insertan o quitan las marcas Markdown sobre la selección/línea actual y restauran el foco; botón «Vista previa» que alterna entre escribir y el render de solo lectura.
+  - Autoguardado con retraso de 700 ms y guardado secuencial (una petición a la vez, con revisión de cambios para no pisar ediciones hechas mientras se guarda). El primer guardado con título o texto crea la fila con `owner_id = auth.uid()` por defecto y sustituye la ruta por `#/entrada/:id/editar` para que recargar no duplique. Los cambios guardados se escriben con `update` filtrado por `id` y protegido por RLS.
+  - Indicador siempre visible (`aria-live="polite"`): «Borrador local» (entrada nueva aún vacía), «Guardando…», «Guardado» o «No se pudo guardar» con mensaje y botón «Reintentar». Los errores son genéricos y nunca incluyen contenido ni tokens.
+  - **Borradores locales (`drafts.ts`):** cada cambio escribe de inmediato `journalcrisma:draft:new` o `journalcrisma:draft:<id>` en `localStorage` (prefijo limpiado por el logout del Paso 10). Si falla la red o se sale antes del autoguardado, al reabrir la entrada se restaura el borrador, se marca «Guardando…» y se autoguarda; al confirmarse el guardado se elimina el borrador. Si el navegador bloquea `localStorage`, el autoguardado en servidor sigue funcionando.
+  - Estados de carga: «Cargando entrada…», «Entrada no encontrada.» (si RLS no devuelve fila) y error de carga con «Reintentar». «Volver» usa el historial interno cuando existe y, si no, vuelve a `/`.
+- **Inicio provisional (`TimelinePage.tsx`):** lista cronológica básica de entradas propias con fecha formateada en español, título o «Sin título» y extracto; estados de carga, vacío con enlace a «Escribir la primera», error con reintento y cada tarjeta abre el editor. La línea de tiempo completa, la vista de entrada con Markdown renderizado, el calendario, la búsqueda y los filtros llegan en el Paso 14.
+- **Verificación (16 dic 2026):** 38/38 comprobaciones en Chromium móvil (390×844) contra el build de producción y Supabase real: ruta protegida sin sesión con retorno a `/nueva` tras entrar, fecha local por defecto, barra de negrita insertando `**…**`, vista previa con negrita/lista/cita, creación autoguardada con cambio de ruta, persistencia al recargar, edición, estado «Guardando…», fallo sin conexión con borrador local y recuperación al reabrir, salida temprana de entrada nueva sin perder texto, entrada inexistente, cierre de sesión limpiando claves, sesión vencida con aviso y retorno a la ruta pedida, sin desbordes horizontales y sin contraseña ni contenido en consola. Cuenta temporal eliminada al terminar; 0 usuarios, 0 filas y 0 objetos.
 
 ## Mapa de pantallas (Paso 12)
 
@@ -148,7 +164,7 @@ Una pantalla pública (`login`) y seis protegidas (`inicio`, `editor`, `vista de
 - **Layout protegido:** cabecera serena con la marca y la acción «Nueva entrada»; navegación inferior en móvil con Inicio, Calendario, Buscar y Ajustes (área táctil ≥ 44 px, Paso 18) y equivalente en escritorio. El editor y la vista de entrada ocultan la navegación inferior para dar espacio al texto y usan «Volver» visible.
 - **Estados:** cada pantalla protegida define carga, vacío, error de red y reintento; los errores nunca incluyen contenido de entradas ni tokens. El editor muestra siempre guardando / guardado / error.
 - **Offline (Paso 25):** el service worker cachea la cáscara; los borradores locales usan prefijo `journalcrisma:` y se sincronizan al volver la conexión. La base de datos es la fuente de verdad. Cerrar sesión manual borra esos borradores.
-- **Dependencia:** `HashRouter` requiere `react-router` (`react-router-dom`); se añade en el Paso 13 al crear las primeras rutas reales, no antes. Las pantallas se implementan en los Pasos 13–16 y se pulen en los Pasos 17–18.
+- **Dependencia:** `HashRouter` usa `react-router-dom` (añadido en el Paso 13). Las pantallas se implementan en los Pasos 13–16 y se pulen en los Pasos 17–18.
 
 ## Base de datos (Pasos 8–9)
 
@@ -298,7 +314,6 @@ Se afina y se comprueba el contraste AA en el Paso 17.
 
 ## Pendiente de decidir en su paso
 
-- **Paso 13:** formato de guardado final (recomendación: Markdown).
 - **Paso 27:** recordatorios.
 
 ## Actualización

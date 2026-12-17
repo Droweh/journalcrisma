@@ -13,6 +13,7 @@
   --accent: #b4553a;
   --line: #dfd2bf;
   --error: #a33a2a;
+  --success: #5e7155;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -24,6 +25,7 @@
     --accent: #d97a5b;
     --line: #3a322a;
     --error: #e0796a;
+    --success: #8fa882;
   }
 }
 

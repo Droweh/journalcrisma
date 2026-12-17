@@ -1,7 +1,7 @@
 # PLAN.md — Journal online privado
 
 Proyecto de Alberto · Diciembre 2026
-Estado: Fase 4 en curso (Paso 12 hecho). Siguiente: Paso 13.
+Estado: Fase 4 en curso (Paso 13 hecho). Siguiente: Paso 14.
 
 ## Cómo usar este documento
 
@@ -17,7 +17,7 @@ Estas decisiones bloqueaban pasos concretos. Quedaron resueltas el 16 dic 2026.
 
 Estado: ☑ cifrado · ☑ frontend · ☑ login
 
-Pendiente de decidir en su paso: formato de guardado (Paso 13).
+Decisiones pendientes en su paso: ver ARCHITECTURE.md («Pendiente de decidir en su paso»). Formato de guardado confirmado: Markdown (Paso 13).
 
 ## Decisión base de arquitectura
 
@@ -217,17 +217,18 @@ Entregable: mapa de pantallas en ARCHITECTURE.md.
 
 Estado: ☑ hecho (16 dic 2026)
 
-### Paso 13: Editor de entradas
+### ~~Paso 13: Editor de entradas~~ — ✅ hecho (16 dic 2026)
 
 - Escritura cómoda con formato básico (negrita, listas, citas).
 - Autoguardado de borradores.
 - Indicador claro de guardado, guardando o error.
 - Decidir el formato de guardado (texto plano, Markdown o rico), porque condiciona la exportación.
 - Recomendación: Markdown. Exporta limpio y no encierra el texto en HTML propietario.
+- Resultado: formato Markdown confirmado y documentado en `ARCHITECTURE.md`; `HashRouter` montado con `react-router-dom` (rutas `/login`, `/`, `/nueva`, `/entrada/:id/editar`), guardia de sesión con retorno al destino pedido y login en su propia pantalla. Editor con fecha local (hoy por defecto o `?fecha=`), título opcional, barra de formato (negrita `**…**`, lista `- `, cita `> `) y vista previa renderizada sin HTML inseguro; autoguardado con retraso de 700 ms, estados «Borrador local» / «Guardando…» / «Guardado» / «No se pudo guardar» con reintento, creación que sustituye la ruta por `#/entrada/:id/editar`, y borradores locales con prefijo `journalcrisma:draft:` que sobreviven a salidas tempranas y fallos de red y se borran al guardar o cerrar sesión. Inicio provisional con lista de entradas y estados de carga, vacío y error. Verificado en Chromium móvil contra Supabase real (38/38 comprobaciones); cuenta temporal eliminada y base limpia.
 
 Entregable: crear y editar entradas sin perder texto.
 
-Estado: ☐ pendiente
+Estado: ☑ hecho (16 dic 2026)
 
 ### Paso 14: Lectura y navegación
 
@@ -456,6 +457,7 @@ Estado: ☐ pendiente
 
 ## Registro de cambios del plan
 
+- **16 dic 2026:** Paso 13 completado: Markdown confirmado como formato; editor con formato básico, vista previa, autoguardado con estados claros, borradores locales recuperables y rutas protegidas con HashRouter; verificado contra Supabase real en móvil.
 - **16 dic 2026:** Paso 12 completado: mapa de pantallas, rutas hash, flujo de navegación, layout, estados y estructura de carpetas documentados en ARCHITECTURE.md; Fase 4 iniciada.
 - **16 dic 2026:** Paso 11 completado: decisión de no cifrado extremo a extremo en el MVP, motivo, riesgo aceptado y ruta de migración futura documentados en ARCHITECTURE.md; Fase 3 cerrada.
 - **16 dic 2026:** Paso 10 completado: sesión persistente con `useAuth`, login por contraseña, ruta protegida provisional, aviso de sesión expirada y cierre de sesión con limpieza total de estado y datos locales/cachés; flujo verificado en navegador móvil.

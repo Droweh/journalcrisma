@@ -140,3 +140,5 @@ export function useAuth() {
     signOut,
   }
 }
+
+export type AuthState = ReturnType<typeof useAuth>
