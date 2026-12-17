@@ -1,7 +1,7 @@
 # PLAN.md — Journal online privado
 
 Proyecto de Alberto · Diciembre 2026
-Estado: Fase 6 en curso (Paso 23 hecho). Siguiente: Paso 24 (Fase 6).
+Estado: Fase 6 en curso (Paso 24 hecho). Siguiente: Paso 25 (Fase 6).
 
 ## Cómo usar este documento
 
@@ -356,7 +356,7 @@ Entregable: se siente como una app y no como una página web.
 
 Estado: ☑ hecho (17 dic 2026)
 
-### Paso 24: Autenticación dentro de la app instalada (crítico)
+### ~~Paso 24: Autenticación dentro de la app instalada (crítico)~~ — ✅ hecho (17 dic 2026)
 
 - En iOS la app de la pantalla de inicio tiene un almacenamiento separado del de Safari: si inicia sesión en Safari y luego instala, deberá iniciar sesión de nuevo dentro de la app.
 - Evitar el enlace mágico; usar contraseña o código de un solo uso escrito dentro de la app.
@@ -364,9 +364,11 @@ Estado: ☑ hecho (17 dic 2026)
 - Definir cuánto dura la sesión y qué pasa al expirar.
 - Orden recomendado para ella: primero instalar el acceso directo y recién después iniciar sesión.
 
+- Resultado: el login es solo correo + contraseña escrita dentro de la app (sin enlace mágico, OTP ni Google; Google no se adopta y no hay nada que probar en standalone). En iOS la app instalada usa almacenamiento propio, separado de Safari: la sesión iniciada en Safari no se traslada y hay que iniciar sesión dentro de la app instalada; el orden recomendado es instalar primero el acceso directo y después iniciar sesión (la guía visible llega en el Paso 26). Duración y expiración definidas: el access token dura 1 h y se renueva automáticamente con el refresh token rotativo guardado en `localStorage` del dispositivo (`persistSession` + `autoRefreshToken`), de modo que la sesión persiste al cerrar y reabrir la app; si tras un tiempo sin abrirla el access token venció pero el refresh token sigue vigente, al abrir se renueva solo y se conserva la ruta pedida. La sesión se mantiene hasta «Cerrar sesión» o hasta que Supabase rechace el refresh token (revocado/inválido); entonces la app redirige al login con «Tu sesión venció. Vuelve a iniciar sesión.» y, tras entrar de nuevo, vuelve a la ruta que se había pedido. La contraseña nunca se guarda en el dispositivo, en la URL ni en consola. Verificación en Chromium contra el build de producción y Supabase real (54/54 comprobaciones): login solo con correo/contraseña, registro público desactivado, sesión con access + refresh token (1 h), contraseña ausente de almacenamiento/URL/consola; un perfil persistente nuevo (equivalente al almacenamiento separado de la app instalada) arranca en login sin heredar la sesión de Safari y tras entrar mantiene la sesión al recargar una ruta profunda, en otra pestaña y al cerrar y reabrir el perfil (muestra la entrada y el correo en Ajustes); cerrar sesión borra la sesión y al reabrir sigue en login; con refresh token inválido al arrancar en frío redirige al login con el aviso y tras entrar vuelve al calendario pedido; con access token vencido y refresh válido al arrancar renueva el token y permanece en la entrada; sin errores inesperados. Cuenta temporal eliminada; base de datos limpia y bucket vacío. Pendiente manual: instalar en el iPhone real, iniciar sesión dentro de la app instalada y comprobar que la sesión persiste al cerrarla y reabrirla.
+
 Entregable: la sesión persiste al cerrar y reabrir la app instalada.
 
-Estado: ☐ pendiente
+Estado: ☑ hecho (17 dic 2026)
 
 ### Paso 25: Service worker y funcionamiento sin conexión
 
@@ -474,6 +476,7 @@ Estado: ☐ pendiente
 
 ## Registro de cambios del plan
 
+- **17 dic 2026:** Paso 24 completado: autenticación dentro de la app instalada con correo + contraseña (sin enlace mágico, OTP ni Google), almacenamiento propio de la app instalada, sesión persistente con access token de 1 h y refresh automático, expiración con aviso y retorno a la ruta pedida, y orden recomendado instalar primero y luego iniciar sesión; verificado en Chromium con perfil persistente y Supabase real (54/54). Fase 6 en curso.
 - **17 dic 2026:** Paso 23 completado: comportamiento como app standalone con navegación propia (inferior + «Volver» con retorno seguro), enlaces internos por hash sin recargas, `overscroll-behavior: none` contra rebote y recarga gestual, y barra de estado/tema dinámica clara u oscura antes de pintar y al cambiar de tema; verificado en móvil táctil con Supabase real. Fase 6 en curso.
 - **17 dic 2026:** Paso 22 completado: identidad de app con manifiesto (nombre «Journal privado», nombre corto «Journal», colores de tema y fondo, `standalone`, `start_url`/`scope` `/journalcrisma/`), íconos PNG 192/512 y maskable, Apple touch icon 180, pantalla de arranque sin destello blanco en claro/oscuro y verificación del manifiesto e íconos en Chromium. Fase 6 en curso.
 - **17 dic 2026:** Paso 21 completado: viewport dinámico `100dvh`, zonas seguras `env(safe-area-inset-*)` con `viewport-fit=cover`, teclado virtual con `visualViewport` y textarea acotada en `dvh`, campos ≥16 px sin zoom involuntario, `touch-action: manipulation`, hover solo en `(hover: hover)`, login horizontal sin recortes y verificación en 8 viewports × claro/oscuro con zonas seguras y teclado simulados. Pendiente validación en iPhone real.
