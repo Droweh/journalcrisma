@@ -43,6 +43,13 @@ Cada error nuevo se registra aquí con fecha, síntoma, causa raíz, solución a
 - **Solución aplicada:** esperar elementos propios de la pantalla destino (`.entry-view-page .entry-article`), acotar selectores a `.markdown-body` o al contenedor del filtro, esperar los estados «Buscando…»/resultados y ubicar los avisos por su texto antes de pulsar su botón.
 - **Prevención:** en pruebas E2E con `HashRouter`, esperar por un elemento exclusivo de la ruta destino y no solo por el cambio de hash; acotar selectores que puedan repetirse entre pantallas; evitar esperas fijas para operaciones con debounce.
 
+### 16 dic 2026 · Adjuntos · URL firmada cacheada tras borrar el objeto
+
+- **Síntoma:** en la verificación del Paso 15, después de quitar una foto o borrar la entrada con fotos, las filas y los objetos desaparecían de la base y del bucket (una firma nueva devolvía 404), pero al pedir una URL firmada que ya se había cargado antes seguía respondiendo 200 con la imagen.
+- **Causa raíz:** Supabase Storage/CDN cachea la respuesta de la URL firmada; mientras el token no caduca, la caché puede seguir sirviendo los bytes aunque el objeto ya no exista en el origen.
+- **Solución aplicada:** la app no necesitó cambios: el borrado elimina primero los objetos del bucket y luego las filas; la prueba se ajustó para comprobar la desaparición real (listado del bucket vacío, filas en cero y firma nueva con 404) en lugar de esperar un 404 inmediato en una URL cacheada.
+- **Prevención:** al borrar adjuntos, verificar la eliminación en Storage con una firma nueva o el listado del bucket; asumir que una URL firmada ya solicitada puede seguir en caché hasta que caduque su token (15 min) y documentarlo.
+
 ---
 
 ## Riesgos conocidos (precargados, aún no ocurridos)

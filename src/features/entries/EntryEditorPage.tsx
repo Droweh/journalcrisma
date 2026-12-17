@@ -7,6 +7,7 @@ import type { EntryFields, SaveResult } from './entriesApi'
 import { readEntryDraft, removeEntryDraft, writeEntryDraft } from './drafts'
 import { MarkdownContent } from './MarkdownContent'
 import { MOODS, normalizeMood } from './moods'
+import { AttachmentManager } from '../attachments/AttachmentManager'
 
 type EntryEditorPageProps = {
   entryId: string | null
@@ -618,6 +619,14 @@ export function EntryEditorPage({ entryId }: EntryEditorPageProps) {
           )}
         </div>
       </form>
+
+      {entryId ? (
+        <AttachmentManager key={entryId} entryId={entryId} />
+      ) : (
+        <p className="field-hint">
+          Las fotos se pueden añadir cuando la entrada se guarde por primera vez.
+        </p>
+      )}
     </main>
   )
 }

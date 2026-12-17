@@ -1,7 +1,7 @@
 # PLAN.md — Journal online privado
 
 Proyecto de Alberto · Diciembre 2026
-Estado: Fase 4 en curso (Paso 14 hecho). Siguiente: Paso 15.
+Estado: Fase 4 en curso (Paso 15 hecho). Siguiente: Paso 16.
 
 ## Cómo usar este documento
 
@@ -239,13 +239,14 @@ Entregable: poder encontrar cualquier entrada.
 
 Estado: ☑ hecho (16 dic 2026)
 
-### Paso 15: Adjuntos (opcional)
+### ~~Paso 15: Adjuntos (opcional)~~ — ✅ hecho (16 dic 2026)
 
 - Compresión previa en el navegador, límites de tamaño y URLs temporales firmadas. Nunca públicas.
+- Resultado: tabla `attachments` con RLS activo y permisos solo para `authenticated` (migración `create_attachments_table`); fotos comprimidas en el navegador a JPEG (lado mayor 1600 px, calidad 0.82; entrada máxima 20 MB, salida máxima 5 MiB, hasta 10 fotos por entrada) y subidas al bucket privado `attachments` en la ruta `dueño/entrada/uuid.jpg`; el editor añade y quita fotos con confirmación tras el primer guardado, con estados de carga, error y reintento; la vista las muestra en una galería con URLs firmadas de 15 minutos (nunca públicas); al quitar una foto o borrar la entrada se eliminan primero los objetos del bucket y luego las filas (cascada). Verificado en Chromium móvil contra Supabase real (51/51 comprobaciones), incluida la compresión 1600×1200, límites, rechazo de archivos inválidos, fallo sin conexión, aislamiento con una segunda cuenta y limpieza total; cuentas temporales eliminadas y base y bucket vacíos.
 
 Entregable: fotos adjuntas visibles solo para ella.
 
-Estado: ☐ pendiente
+Estado: ☑ hecho (16 dic 2026)
 
 ### Paso 16: Exportación y respaldo
 
@@ -458,6 +459,7 @@ Estado: ☐ pendiente
 
 ## Registro de cambios del plan
 
+- **16 dic 2026:** Paso 15 completado: adjuntos opcionales con tabla `attachments` y RLS, compresión en el navegador, límites de tamaño, galería con URLs firmadas temporales, borrado de objetos del bucket y verificación de aislamiento.
 - **16 dic 2026:** Paso 14 completado: línea de tiempo con ánimo y etiquetas, vista de entrada con borrado confirmado, editor con ánimo y etiquetas, calendario mensual con días marcados, búsqueda con filtros en URL y navegación inferior; verificado contra Supabase real en móvil.
 - **16 dic 2026:** Paso 13 completado: Markdown confirmado como formato; editor con formato básico, vista previa, autoguardado con estados claros, borradores locales recuperables y rutas protegidas con HashRouter; verificado contra Supabase real en móvil.
 - **16 dic 2026:** Paso 12 completado: mapa de pantallas, rutas hash, flujo de navegación, layout, estados y estructura de carpetas documentados en ARCHITECTURE.md; Fase 4 iniciada.

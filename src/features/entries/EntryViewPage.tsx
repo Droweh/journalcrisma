@@ -6,12 +6,24 @@ import { deleteEntry, getEntry } from './entriesApi'
 import type { EntryWithTags } from './entriesApi'
 import { MarkdownContent } from './MarkdownContent'
 import { moodLabel } from './moods'
+import { AttachmentGallery } from '../attachments/AttachmentGallery'
+import {
+  getAttachmentUrls,
+  listEntryAttachments,
+  removeEntryAttachmentObjects,
+} from '../attachments/attachmentsApi'
+import type { AttachmentRecord } from '../attachments/attachmentsApi'
 
 type ViewState =
   | { status: 'loading' }
   | { status: 'error' }
   | { status: 'not-found' }
-  | { status: 'ready'; entry: EntryWithTags }
+  | {
+      status: 'ready'
+      entry: EntryWithTags
+      attachments: AttachmentRecord[]
+      urls: Record<string, string>
+    }
 
 export function EntryViewPage({ entryId }: { entryId: string }) {
   const navigate = useNavigate()
@@ -24,18 +36,40 @@ export function EntryViewPage({ entryId }: { entryId: string }) {
 
   useEffect(() => {
     let cancelled = false
-    void getEntry(entryId).then((result) => {
+
+    async function load() {
+      const [entryResult, attachmentsResult] = await Promise.all([
+        getEntry(entryId),
+        listEntryAttachments(entryId),
+      ])
       if (cancelled) return
-      if (!result.ok) {
+      if (!entryResult.ok || !attachmentsResult.ok) {
         setState({ status: 'error' })
         return
       }
-      if (!result.data) {
+      if (!entryResult.data) {
         setState({ status: 'not-found' })
         return
       }
-      setState({ status: 'ready', entry: result.data })
-    })
+      let urls: Record<string, string> = {}
+      if (attachmentsResult.data.length > 0) {
+        const signed = await getAttachmentUrls(attachmentsResult.data)
+        if (cancelled) return
+        if (!signed.ok) {
+          setState({ status: 'error' })
+          return
+        }
+        urls = signed.data
+      }
+      setState({
+        status: 'ready',
+        entry: entryResult.data,
+        attachments: attachmentsResult.data,
+        urls,
+      })
+    }
+
+    void load()
     return () => {
       cancelled = true
     }
@@ -55,6 +89,13 @@ export function EntryViewPage({ entryId }: { entryId: string }) {
     if (deleting) return
     setDeleting(true)
     setDeleteError(false)
+    // Primero se borran los archivos del bucket para no dejar copias ocultas si falla la fila.
+    const assetsResult = await removeEntryAttachmentObjects(entryId)
+    if (!assetsResult.ok) {
+      setDeleting(false)
+      setDeleteError(true)
+      return
+    }
     const result = await deleteEntry(entryId)
     if (!result.ok) {
       setDeleting(false)
@@ -104,7 +145,7 @@ export function EntryViewPage({ entryId }: { entryId: string }) {
     )
   }
 
-  const { entry } = state
+  const { entry, attachments, urls } = state
   const mood = moodLabel(entry.mood)
 
   return (
@@ -136,7 +177,11 @@ export function EntryViewPage({ entryId }: { entryId: string }) {
       {confirmingDelete && (
         <section className="confirm-panel" aria-labelledby="delete-title">
           <h2 id="delete-title">¿Borrar esta entrada?</h2>
-          <p>Se eliminará para siempre. Esta acción no se puede deshacer.</p>
+          <p>
+            {attachments.length > 0
+              ? 'Se eliminará para siempre junto con sus fotos. Esta acción no se puede deshacer.'
+              : 'Se eliminará para siempre. Esta acción no se puede deshacer.'}
+          </p>
           {deleteError && (
             <p className="form-error" role="alert">
               No se pudo borrar. Revisa la conexión e inténtalo de nuevo.
@@ -190,6 +235,7 @@ export function EntryViewPage({ entryId }: { entryId: string }) {
         ) : (
           <p className="empty-hint">Esta entrada no tiene texto.</p>
         )}
+        <AttachmentGallery attachments={attachments} urls={urls} />
       </article>
     </main>
   )

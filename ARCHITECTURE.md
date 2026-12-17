@@ -2,7 +2,7 @@
 
 Mapa general del proyecto. Se actualiza cada vez que se agrega o cambia un módulo.
 
-Estado: Fase 4 en curso (Paso 14 hecho). Proyecto Supabase con auth por contraseña, login y sesión persistente funcionando, tablas con RLS activo, bucket privado de adjuntos, prueba de aislamiento superada, decisión de cifrado documentada y todas las pantallas de lectura, escritura y navegación funcionando (línea de tiempo, editor con ánimo y etiquetas, vista con borrado, calendario, búsqueda y ajustes provisionales). Los adjuntos llegan en el Paso 15 y la exportación en el Paso 16.
+Estado: Fase 4 en curso (Paso 15 hecho). Proyecto Supabase con auth por contraseña, login y sesión persistente funcionando, tablas con RLS activo (`entries`, `tags`, `entry_tags` y `attachments`), bucket privado de adjuntos, pruebas de aislamiento superadas, decisión de cifrado documentada y todas las pantallas de lectura, escritura y navegación funcionando (línea de tiempo, editor con ánimo, etiquetas y fotos, vista con borrado y galería, calendario, búsqueda y ajustes provisionales). La exportación llega en el Paso 16.
 
 ## Servicios externos (Paso 6)
 
@@ -41,7 +41,7 @@ Journal privado de un solo usuario, pensado como regalo para una persona: el reg
 | Calendario | Calendario mensual con días marcados y entradas del día | `src/features/calendar/CalendarPage.tsx` | Hecho (Paso 14) |
 | Búsqueda | Búsqueda de texto y filtros por etiqueta o ánimo en la URL | `src/features/search/SearchPage.tsx` | Hecho (Paso 14) |
 | Ajustes | Cuenta, apariencia, exportación, instalación, recordatorios y cierre de sesión | `src/features/settings/SettingsPage.tsx` | En curso: correo y cierre (Paso 14); resto en Pasos 16–17, 26–27 |
-| Adjuntos | Subida comprimida y URLs firmadas (opcional) | `src/features/attachments/` | Previsto (Paso 15) |
+| Adjuntos | Compresión en el navegador, subida al bucket privado, galería con URLs firmadas de 15 min y borrado de objetos | `src/features/attachments/compressImage.ts`, `attachmentsApi.ts`, `AttachmentManager.tsx`, `AttachmentGallery.tsx` | Hecho (Paso 15) |
 | Exportación | Descarga de todo el journal | `src/features/export/` | Previsto (Paso 16) |
 | Sistema de diseño | Tokens y componentes base | `src/components/`, `src/styles/` | Previsto (Paso 17) |
 | App móvil / PWA | Manifiesto, íconos, service worker, instalación | `public/`, `src/lib/pwa.ts` | Previsto (Fase 6) |
@@ -60,7 +60,7 @@ src/
     calendar/          # calendario mensual y entradas por día (Paso 14)
     search/            # búsqueda y filtros (Paso 14)
     settings/          # ajustes (correo y cierre en Paso 14; resto en Pasos 16–17, 26–27)
-    attachments/       # fotos adjuntas (Paso 15)
+    attachments/       # fotos: compresión, API, gestor del editor y galería (Paso 15)
     export/            # exportación del journal (Paso 16)
   lib/                 # cliente Supabase y utilidades (dates.ts, fechas, PWA)
   styles/              # tokens y estilos globales (Paso 17)
@@ -101,6 +101,7 @@ El contenido de las entradas nunca se escribe en logs.
 | 16 dic 2026 | Mapa de pantallas y rutas hash (Paso 12) | Una pantalla pública (login) y seis protegidas (inicio, editor, vista, calendario, búsqueda, ajustes); rutas y flujo en «Mapa de pantallas (Paso 12)». |
 | 16 dic 2026 | `react-router-dom` para `HashRouter` (Paso 13) | Dependencia añadida para cumplir la decisión de enrutado por hash; solo se usan `HashRouter`, `Routes`, `Route`, `Navigate`, `Outlet`, `NavLink` y hooks de navegación. |
 | 16 dic 2026 | Filtros de búsqueda en la URL y ánimo en `entries.mood` (Paso 14) | Recargar o volver restaura texto, etiqueta y ánimo sin estado global; el catálogo de ánimo se valida en la app sin tabla aparte, como preveía el esquema. |
+| 16 dic 2026 | Adjuntos comprimidos a JPEG, bucket privado y URLs firmadas de 15 min (Paso 15) | Se redimensiona a 1600 px y se recomprime en el navegador (límite de entrada 20 MB, salida 5 MiB, máximo 10 fotos por entrada) para ahorrar espacio y subir rápido; nunca hay URLs públicas y la tabla `attachments` replica la RLS por dueño. |
 
 ## Autenticación (Paso 7)
 
@@ -144,9 +145,18 @@ El contenido de las entradas nunca se escribe en logs.
 - **Layout y navegación:** cabecera con marca y «Nueva entrada»; navegación inferior fija con Inicio, Calendario, Buscar y Ajustes (`NavLink`, activo en acento, áreas táctiles de al menos 44 px) y relleno inferior para no tapar contenido; se oculta en `/nueva` y `/entrada/*`.
 - **Verificación (16 dic 2026):** 98/98 comprobaciones en Chromium móvil (390×844) contra el build de producción y Supabase real: guardia conservando query, creación/recarga con ánimo y etiquetas (sin duplicados), edición sin conexión con borrador que incluye ánimo y etiquetas y recuperación al reeditar, borrado con confirmación/cancelación y limpieza de borrador local, entrada inexistente e id inválido, orden de la línea de tiempo y metadatos, vista con Markdown y acciones, ida y vuelta desde el editor, calendario con días marcados/navegación de meses/día vacío/«Escribir este día»/«Ir a hoy», búsqueda por título y contenido sin distinguir mayúsculas, filtros combinados y restaurados desde la URL, caracteres especiales y parámetro inválido, errores y reintentos sin conexión en inicio, calendario, búsqueda y vista, ajustes y cierre de sesión, sin desbordes horizontales ni contenido/contraseña en consola. Cuenta temporal eliminada al terminar; 0 usuarios, 0 filas y 0 objetos.
 
+## Adjuntos (Paso 15)
+
+- **Compresión (`src/features/attachments/compressImage.ts`):** antes de subir, la imagen se valida (solo JPG, PNG o WebP; máximo 20 MB de entrada), se decodifica en el navegador y se redibuja en un `<canvas>` con lado mayor máximo de 1600 px (sin ampliar imágenes pequeñas) y fondo blanco; se exporta como JPEG con calidad 0.82. Si el resultado supera 5 MiB se rechaza con aviso. Se permiten hasta 10 fotos por entrada. La compresión se hace en el dispositivo, así que el bucket recibe archivos ligeros y de tipo controlado.
+- **Datos (`attachmentsApi.ts`):** `listEntryAttachments` lee las filas de la entrada; `uploadAttachment` toma el `user.id` de la sesión, sube el blob al bucket privado `attachments` en `<owner_id>/<entry_id>/<uuid>.jpg` y luego inserta la fila en `public.attachments` (si falla la inserción intenta borrar el objeto recién subido); `getAttachmentUrls` firma todas las rutas con `createSignedUrls(paths, 900)` (15 minutos); `deleteAttachment` borra primero el objeto del bucket y luego la fila; `removeEntryAttachmentObjects` borra todos los objetos de la entrada antes de borrar la fila en `entries` (las filas de `attachments` caen en cascada). Los errores son genéricos y nunca incluyen rutas ni contenido en logs.
+- **Editor (`AttachmentManager.tsx`):** aparece tras el primer guardado (en `#/nueva` se indica que las fotos se pueden añadir cuando la entrada se guarde). Carga las fotos existentes con su miniatura firmada; permite seleccionar varias, muestra «Comprimiendo y subiendo fotos…» y errores por archivo (tipo no permitido, más de 20 MB, imagen ilegible, fallo de red), y quitar cada foto con confirmación en línea («¿Quitar esta foto?»). Estados de carga, error con «Reintentar» y límite alcanzado.
+- **Vista (`AttachmentGallery.tsx` y `EntryViewPage.tsx`):** la vista carga entrada y adjuntos en paralelo, firma las URLs y muestra la galería de fotos enlazadas a su URL firmada temporal (se abren en otra pestaña). La confirmación de borrado avisa de que se eliminarán también las fotos. Nunca se usa `getPublicUrl`.
+- **URLs firmadas y caché:** el token de cada URL firmada caduca a los 15 minutos. Supabase puede servir desde su caché una respuesta ya solicitada para una URL firmada aunque el objeto se haya borrado; el objeto desaparece de Storage (una firma nueva devuelve 404) y la URL deja de servir al caducar el token.
+- **Verificación (16 dic 2026):** 51/51 comprobaciones en Chromium móvil (390×844) contra el build de producción y Supabase real: crear entrada, error al cargar fotos con reintento, subida múltiple de dos imágenes (PNG 2200×1650 → JPEG 1600×1200 con menos peso; PNG 600×400 sin ampliar), dos filas y dos objetos en la ruta `dueño/entrada/uuid.jpg`, rechazo de archivo no imagen, de más de 20 MB y de imagen corrupta, fallo de subida sin conexión con reintento, quitar foto con confirmación/cancelación y borrado efectivo del objeto (firma posterior 404), recarga del editor conservando fotos, galería en la vista con URLs firmadas de 15 min que descargan la imagen, URL pública inexistente, adjuntos ilegibles sin sesión, error y reintento de la vista, aislamiento con una segunda cuenta (no ve filas ni la entrada, no puede firmar, subir a la carpeta ajena, borrar la fila ajena ni insertar en la entrada ajena), borrado de la entrada con aviso de fotos, filas en cascada, bucket vacío y firma posterior fallida, sin desbordes horizontales ni contenido/contraseña en consola. Cuentas temporales eliminadas al terminar; 0 usuarios, 0 filas y 0 objetos.
+
 ## Mapa de pantallas (Paso 12)
 
-Una pantalla pública (`login`) y seis protegidas (`inicio`, `editor`, `vista de entrada`, `calendario`, `búsqueda`, `ajustes`). El área protegida vive dentro de un layout común con navegación; el login queda fuera para no mostrar navegación ni datos. Implementación: todas las rutas quedaron montadas en el Paso 14 (detalle y verificación en «Lectura y navegación (Paso 14)»); Ajustes es provisional (correo y cierre) hasta los Pasos 16–17 y 26–27, y los adjuntos de la vista llegan en el Paso 15.
+Una pantalla pública (`login`) y seis protegidas (`inicio`, `editor`, `vista de entrada`, `calendario`, `búsqueda`, `ajustes`). El área protegida vive dentro de un layout común con navegación; el login queda fuera para no mostrar navegación ni datos. Implementación: todas las rutas quedaron montadas en el Paso 14 (detalle y verificación en «Lectura y navegación (Paso 14)») y los adjuntos se añadieron en el Paso 15 (ver «Adjuntos (Paso 15)»); Ajustes es provisional (correo y cierre) hasta los Pasos 16–17 y 26–27.
 
 ### Rutas hash
 
@@ -156,8 +166,8 @@ Una pantalla pública (`login`) y seis protegidas (`inicio`, `editor`, `vista de
 |---|---|---|---|---|
 | Login | `#/login` | Pública; con sesión redirige a `#/` o al destino pendiente | Correo y contraseña, error genérico, aviso de sesión vencida | Supabase Auth (`useAuth`) |
 | Inicio (línea de tiempo) | `#/` | Protegida | Lista cronológica (`entry_date` desc, `created_at` desc), estado vacío que invita a escribir, botón «Nueva entrada» y accesos a calendario, búsqueda y ajustes; cada entrada abre su vista | `entries`, `tags`, `entry_tags` |
-| Editor | `#/nueva` y `#/entrada/:id/editar` | Protegida | Fecha local (`entry_date`, por defecto hoy), título opcional, texto Markdown, ánimo y etiquetas; autoguardado con estado guardando / guardado / error; borrador local | `entries`, `tags`, `entry_tags`; borrador en `localStorage` con prefijo `journalcrisma:` |
-| Vista de entrada | `#/entrada/:id` | Protegida | Fecha como encabezado, título, Markdown renderizado, ánimo, etiquetas, adjuntos (Paso 15), acciones editar y borrar con confirmación, volver | `entries`, `entry_tags`, `attachments` (Paso 15) |
+| Editor | `#/nueva` y `#/entrada/:id/editar` | Protegida | Fecha local (`entry_date`, por defecto hoy), título opcional, texto Markdown, ánimo y etiquetas; autoguardado con estado guardando / guardado / error; borrador local; fotos adjuntas tras el primer guardado (añadir y quitar con confirmación) | `entries`, `tags`, `entry_tags`, `attachments` y bucket `attachments`; borrador en `localStorage` con prefijo `journalcrisma:` |
+| Vista de entrada | `#/entrada/:id` | Protegida | Fecha como encabezado, título, Markdown renderizado, ánimo, etiquetas, galería de fotos con URLs firmadas temporales, acciones editar y borrar con confirmación, volver | `entries`, `entry_tags`, `attachments` y bucket `attachments` |
 | Calendario | `#/calendario` con `?mes=YYYY-MM&dia=YYYY-MM-DD` | Protegida | Cuadrícula mensual con días marcados, navegación de mes, entradas del día elegido y «Escribir este día» (abre el editor con esa fecha) | `entries.entry_date`, `entries.title` |
 | Búsqueda | `#/buscar` con `?q=...&etiqueta=...&animo=...` | Protegida | Texto en título y contenido con `ilike`, filtros por etiqueta y ánimo, resultados cronológicos y estado sin resultados | `entries`, `tags`, `entry_tags` |
 | Ajustes | `#/ajustes` | Protegida | Correo de la cuenta, tema claro/oscuro (Paso 17), exportar journal (Paso 16), guía de instalación (Paso 26), recordatorios si se activan (Paso 27), cerrar sesión | Auth, exportación y preferencias locales con prefijo `journalcrisma:` |
@@ -168,7 +178,7 @@ Una pantalla pública (`login`) y seis protegidas (`inicio`, `editor`, `vista de
 2. **Entrar:** login correcto → destino pendiente o `#/`. Fallo → sigue en `#/login` con error genérico. Sesión vencida o revocada desde cualquier pantalla → `#/login` con «Tu sesión venció»; un borrador local en curso se conserva (no es un cierre manual) para retomarlo al entrar de nuevo.
 3. **Inicio → leer o escribir:** tocar una entrada abre `#/entrada/:id`; «Nueva entrada» abre `#/nueva`. La navegación inferior en móvil (Inicio, Calendario, Buscar, Ajustes) y su equivalente en escritorio cambian entre las cuatro pantallas principales.
 4. **Escribir y editar:** `#/nueva` propone la fecha local de hoy (o `?fecha=YYYY-MM-DD` si viene del calendario). El primer autoguardado crea la fila y sustituye la ruta por `#/entrada/:id/editar` para que recargar no duplique. «Volver» regresa a la pantalla anterior; desde la vista, editar lleva a `#/entrada/:id/editar`. Si falla el guardado, el texto permanece en el editor y en el borrador local con opción de reintentar.
-5. **Ver y borrar:** `#/entrada/:id` muestra la entrada completa. Borrar pide confirmación; al confirmar se elimina la fila (etiquetas en cascada; en el Paso 15 los objetos del bucket se borran desde la app) y se vuelve a `#/`. Si la entrada no existe o no pertenece a la cuenta, RLS devuelve vacío y se muestra «Entrada no encontrada» con enlace a `#/`.
+5. **Ver y borrar:** `#/entrada/:id` muestra la entrada completa con sus fotos. Borrar pide confirmación (avisando de las fotos); al confirmar se borran primero los objetos del bucket y luego la fila (etiquetas y adjuntos en cascada) y se vuelve a `#/`. Si la entrada no existe o no pertenece a la cuenta, RLS devuelve vacío y se muestra «Entrada no encontrada» con enlace a `#/`.
 6. **Calendario:** muestra el mes actual o `?mes=`; elegir un día actualiza `?dia=` y lista sus entradas (tocar → `#/entrada/:id`) o permite escribir con esa fecha (`#/nueva?fecha=YYYY-MM-DD`).
 7. **Búsqueda:** `?q=`, `?etiqueta=` y `?animo=` en la URL alimentan la consulta; los resultados abren `#/entrada/:id`. Volver atrás restaura texto y filtros.
 8. **Ajustes:** correo de la cuenta, tema, exportación, guía de instalación, recordatorios opcionales y «Cerrar sesión». Cerrar sesión limpia estado, `localStorage`/`sessionStorage` y cachés con prefijo `journalcrisma`, revoca la sesión local y lleva a `#/login` sin aviso de expiración.
@@ -226,7 +236,7 @@ Diseño para PostgreSQL de Supabase, tablas en `public`. RLS está activo desde 
 - FK `(tag_id, owner_id)` → `tags(id, owner_id)` `on delete cascade`.
 - Compartir `owner_id` impide enlazar entradas o etiquetas de otro dueño.
 
-### `attachments` (tabla aplazada al Paso 15 si se implementan fotos; el bucket privado ya existe desde el Paso 9)
+### `attachments` (creada en el Paso 15; el bucket privado ya existía desde el Paso 9)
 
 | Columna | Tipo | Restricciones / uso |
 |---|---|---|
@@ -234,13 +244,15 @@ Diseño para PostgreSQL de Supabase, tablas en `public`. RLS está activo desde 
 | `owner_id` | `uuid` | `not null`, `default auth.uid()`, FK a `auth.users(id)` `on delete cascade` |
 | `entry_id` | `uuid` | `not null` |
 | `storage_path` | `text` | `not null unique`; ruta en bucket privado `attachments` (`<owner_id>/<entry_id>/<uuid>.<ext>`) |
-| `mime_type` | `text` | `not null` |
-| `size_bytes` | `integer` | `not null`, `check (size_bytes > 0)` |
-| `width`, `height` | `integer` | `null` si no aplica |
+| `mime_type` | `text` | `not null`, `check` en `image/jpeg`, `image/png`, `image/webp` |
+| `size_bytes` | `integer` | `not null`, `check (size_bytes > 0 and size_bytes <= 5242880)` |
+| `width`, `height` | `integer` | `null` si no aplica; si existen, mayores que 0 |
 | `created_at` | `timestamptz` | `not null default now()` |
 
 - FK `(entry_id, owner_id)` → `entries(id, owner_id)` `on delete cascade`; índice `(owner_id, entry_id)`.
-- Bucket privado, nunca URLs públicas: mostrar con URLs firmadas temporales; compresión y límite de tamaño en el navegador (Paso 15). Al borrar una entrada, la app borra también los objetos del bucket (Storage no se elimina por FK).
+- Restricción `attachments_storage_path_owner_check`: `storage_path` debe empezar por `<owner_id>/<entry_id>/`.
+- RLS activo con política `attachments_owner_all` (`for all to authenticated`, `using`/`with check` `(select auth.uid()) = owner_id`); permisos `select, insert, update, delete` solo a `authenticated` (revocados de `public` y `anon`).
+- Bucket privado, nunca URLs públicas: se muestran con URLs firmadas temporales (15 min); compresión y límite de tamaño en el navegador. Al quitar una foto o borrar una entrada, la app borra primero los objetos del bucket y luego las filas (Storage no se elimina por FK).
 
 ### Operaciones y búsqueda
 
@@ -280,11 +292,11 @@ Si en el futuro cambia el modelo de riesgo, esta sección se actualiza con el di
 
 ## Seguridad de datos (Paso 9)
 
-- **Migración aplicada:** `20261217002516 · create_journal_schema_and_rls` (Supabase MCP). Crea `entries`, `tags`, `entry_tags`, el trigger `entries_set_updated_at`, los índices del Paso 8, activa RLS y crea el bucket privado `attachments`.
+- **Migraciones aplicadas:** `20261217002516 · create_journal_schema_and_rls` (Supabase MCP) crea `entries`, `tags`, `entry_tags`, el trigger `entries_set_updated_at`, los índices del Paso 8, activa RLS y crea el bucket privado `attachments`. `create_attachments_table` (Paso 15) crea `public.attachments` con FK compuesta, checks de MIME/tamaño/ruta, índice, RLS y permisos solo para `authenticated` (misma política por dueño).
 - **Tablas y RLS:** RLS activo en `entries`, `tags` y `entry_tags`. Una política `for all` por tabla (`entries_owner_all`, `tags_owner_all`, `entry_tags_owner_all`), solo para `authenticated`, con `using ((select auth.uid()) = owner_id)` y `with check ((select auth.uid()) = owner_id)`. `owner_id` toma `auth.uid()` por defecto y no puede cambiarse a otro dueño.
 - **Permisos Data API:** `public`, `anon` y `authenticated` sin privilegios por defecto; solo `authenticated` recibe `select, insert, update, delete` sobre las tres tablas; `service_role` conserva acceso total. Sin JWT, PostgREST responde 401/42501. Las FK compuestas `(entry_id, owner_id)` y `(tag_id, owner_id)` impiden enlazar filas de otro dueño.
 - **Trigger `updated_at`:** `entries_set_updated_at` llama a `public.set_updated_at()` (`security invoker`, `search_path = ''`, `EXECUTE` revocado de `public`, `anon` y `authenticated`) y fija `new.updated_at = pg_catalog.now()` en cada `UPDATE`.
-- **Storage:** bucket privado `attachments` (`public = false`, límite 5 MiB, MIME `image/jpeg`, `image/png`, `image/webp`). Políticas en `storage.objects` (`attachments_select_own`, `attachments_insert_own`, `attachments_update_own`, `attachments_delete_own`), solo `authenticated`, que exigen `bucket_id = 'attachments'` y `(storage.foldername(name))[1] = (select auth.uid())::text`; las de `UPDATE` llevan `USING` y `WITH CHECK`. La ruta convenida es `<owner_id>/<entry_id>/<uuid>.<ext>`. Las URLs públicas no funcionan; la app usará URLs firmadas temporales (Paso 15).
+- **Storage:** bucket privado `attachments` (`public = false`, límite 5 MiB, MIME `image/jpeg`, `image/png`, `image/webp`). Políticas en `storage.objects` (`attachments_select_own`, `attachments_insert_own`, `attachments_update_own`, `attachments_delete_own`), solo `authenticated`, que exigen `bucket_id = 'attachments'` y `(storage.foldername(name))[1] = (select auth.uid())::text`; las de `UPDATE` llevan `USING` y `WITH CHECK`. La ruta convenida es `<owner_id>/<entry_id>/<uuid>.<ext>`. Las URLs públicas no funcionan; la app usa URLs firmadas temporales de 15 minutos (Paso 15).
 - **Prueba de aislamiento superada (16 dic 2026):** con dos cuentas temporales creadas en `auth.users`/`auth.identities` por SQL administrativo (el MCP no expone Auth Admin y el registro público está desactivado) y sesiones reales de GoTrue, la cuenta A creó entrada, etiqueta, enlace y una imagen; la cuenta B no vio, editó, borró, enlazó, subió, descargó, firmó ni borró nada de A; tampoco pudo suplantar `owner_id`; A y B no se vieron entre sí; anon y la URL pública fueron rechazados; A y B pudieron borrar solo lo propio. Las cuentas, filas y objetos de prueba se eliminaron por completo (0 usuarios, 0 filas, 0 objetos) y el bucket `attachments` quedó vacío.
 - **Advisors:** seguridad y salud sin hallazgos; rendimiento solo con avisos INFO de FK sin índice en `entry_tags` (volumen personal, no bloquea).
 
