@@ -2,7 +2,7 @@
 
 Mapa general del proyecto. Se actualiza cada vez que se agrega o cambia un módulo.
 
-Estado: Fase 4 en curso (Paso 15 hecho). Proyecto Supabase con auth por contraseña, login y sesión persistente funcionando, tablas con RLS activo (`entries`, `tags`, `entry_tags` y `attachments`), bucket privado de adjuntos, pruebas de aislamiento superadas, decisión de cifrado documentada y todas las pantallas de lectura, escritura y navegación funcionando (línea de tiempo, editor con ánimo, etiquetas y fotos, vista con borrado y galería, calendario, búsqueda y ajustes provisionales). La exportación llega en el Paso 16.
+Estado: Fase 4 completada (Pasos 12–16 hechos). Proyecto Supabase con auth por contraseña, login y sesión persistente funcionando, tablas con RLS activo (`entries`, `tags`, `entry_tags` y `attachments`), bucket privado de adjuntos, pruebas de aislamiento superadas, decisión de cifrado documentada y journal completo en uso (línea de tiempo, editor con ánimo, etiquetas y fotos, vista con borrado y galería, calendario, búsqueda, ajustes con exportación en Markdown/JSON). Siguiente: Fase 5, sistema de diseño (Paso 17).
 
 ## Servicios externos (Paso 6)
 
@@ -40,9 +40,9 @@ Journal privado de un solo usuario, pensado como regalo para una persona: el reg
 | Fechas | Fecha local `YYYY-MM-DD`, meses, cuadrícula de calendario y formato legible en español | `src/lib/dates.ts` | Hecho (Paso 14) |
 | Calendario | Calendario mensual con días marcados y entradas del día | `src/features/calendar/CalendarPage.tsx` | Hecho (Paso 14) |
 | Búsqueda | Búsqueda de texto y filtros por etiqueta o ánimo en la URL | `src/features/search/SearchPage.tsx` | Hecho (Paso 14) |
-| Ajustes | Cuenta, apariencia, exportación, instalación, recordatorios y cierre de sesión | `src/features/settings/SettingsPage.tsx` | En curso: correo y cierre (Paso 14); resto en Pasos 16–17, 26–27 |
+| Ajustes | Cuenta, apariencia, exportación, instalación, recordatorios y cierre de sesión | `src/features/settings/SettingsPage.tsx` | En curso: correo, cierre y exportación (Pasos 14 y 16); tema, instalación y recordatorios en Pasos 17, 26–27 |
 | Adjuntos | Compresión en el navegador, subida al bucket privado, galería con URLs firmadas de 15 min y borrado de objetos | `src/features/attachments/compressImage.ts`, `attachmentsApi.ts`, `AttachmentManager.tsx`, `AttachmentGallery.tsx` | Hecho (Paso 15) |
-| Exportación | Descarga de todo el journal | `src/features/export/` | Previsto (Paso 16) |
+| Exportación | Descarga completa del diario en Markdown y JSON, paginada y solo del dueño | `src/features/export/exportApi.ts`, `exportFormat.ts` | Hecho (Paso 16) |
 | Sistema de diseño | Tokens y componentes base | `src/components/`, `src/styles/` | Previsto (Paso 17) |
 | App móvil / PWA | Manifiesto, íconos, service worker, instalación | `public/`, `src/lib/pwa.ts` | Previsto (Fase 6) |
 | Despliegue | Build y publicación en GitHub Pages | `.github/workflows/deploy.yml` | Hecho |
@@ -59,9 +59,9 @@ src/
     entries/           # línea de tiempo, editor, vista, tarjetas, ánimos, datos y borradores (Pasos 13–14)
     calendar/          # calendario mensual y entradas por día (Paso 14)
     search/            # búsqueda y filtros (Paso 14)
-    settings/          # ajustes (correo y cierre en Paso 14; resto en Pasos 16–17, 26–27)
+    settings/          # ajustes (correo, cierre y exportación; tema e instalación en Pasos 17, 26–27)
     attachments/       # fotos: compresión, API, gestor del editor y galería (Paso 15)
-    export/            # exportación del journal (Paso 16)
+    export/            # lectura paginada y generación de Markdown/JSON (Paso 16)
   lib/                 # cliente Supabase y utilidades (dates.ts, fechas, PWA)
   styles/              # tokens y estilos globales (Paso 17)
 ```
@@ -75,7 +75,7 @@ Las carpetas previstas se crean cuando su paso las necesita. `src/App.tsx` es la
 3. Login: contraseña → Supabase Auth devuelve una sesión (JWT + refresh token); el refresh token queda en el almacenamiento del navegador o de la app instalada.
 4. Cada consulta o escritura viaja a PostgREST/Storage con el JWT; RLS comprueba `auth.uid() = owner_id` antes de devolver o aceptar la fila.
 5. Los adjuntos viven en un bucket privado; se muestran con URLs firmadas de vida corta.
-6. La exportación lee todas las filas del dueño y genera Markdown o JSON en el navegador.
+6. La exportación lee por páginas todas las filas del dueño (entradas, etiquetas y metadatos de fotos) y genera Markdown o JSON en el navegador; las imágenes no se incluyen como archivos.
 7. El service worker cachea la cáscara de la app; los borradores locales se sincronizan al recuperar conexión. La base de datos es la fuente de verdad.
 
 El contenido de las entradas nunca se escribe en logs.
@@ -102,6 +102,7 @@ El contenido de las entradas nunca se escribe en logs.
 | 16 dic 2026 | `react-router-dom` para `HashRouter` (Paso 13) | Dependencia añadida para cumplir la decisión de enrutado por hash; solo se usan `HashRouter`, `Routes`, `Route`, `Navigate`, `Outlet`, `NavLink` y hooks de navegación. |
 | 16 dic 2026 | Filtros de búsqueda en la URL y ánimo en `entries.mood` (Paso 14) | Recargar o volver restaura texto, etiqueta y ánimo sin estado global; el catálogo de ánimo se valida en la app sin tabla aparte, como preveía el esquema. |
 | 16 dic 2026 | Adjuntos comprimidos a JPEG, bucket privado y URLs firmadas de 15 min (Paso 15) | Se redimensiona a 1600 px y se recomprime en el navegador (límite de entrada 20 MB, salida 5 MiB, máximo 10 fotos por entrada) para ahorrar espacio y subir rápido; nunca hay URLs públicas y la tabla `attachments` replica la RLS por dueño. |
+| 16 dic 2026 | Exportación en Markdown y JSON, cronológica y sin binarios de fotos (Paso 16) | Markdown legible con el texto sin transformar y JSON versionado con todos los campos útiles permiten llevarse los datos sin lock-in; las fotos solo aportan metadatos porque incrustar imágenes o URLs firmadas caducables no sirve como respaldo duradero. Se pagina la lectura para superar el límite de filas de PostgREST. |
 
 ## Autenticación (Paso 7)
 
@@ -154,9 +155,17 @@ El contenido de las entradas nunca se escribe en logs.
 - **URLs firmadas y caché:** el token de cada URL firmada caduca a los 15 minutos. Supabase puede servir desde su caché una respuesta ya solicitada para una URL firmada aunque el objeto se haya borrado; el objeto desaparece de Storage (una firma nueva devuelve 404) y la URL deja de servir al caducar el token.
 - **Verificación (16 dic 2026):** 51/51 comprobaciones en Chromium móvil (390×844) contra el build de producción y Supabase real: crear entrada, error al cargar fotos con reintento, subida múltiple de dos imágenes (PNG 2200×1650 → JPEG 1600×1200 con menos peso; PNG 600×400 sin ampliar), dos filas y dos objetos en la ruta `dueño/entrada/uuid.jpg`, rechazo de archivo no imagen, de más de 20 MB y de imagen corrupta, fallo de subida sin conexión con reintento, quitar foto con confirmación/cancelación y borrado efectivo del objeto (firma posterior 404), recarga del editor conservando fotos, galería en la vista con URLs firmadas de 15 min que descargan la imagen, URL pública inexistente, adjuntos ilegibles sin sesión, error y reintento de la vista, aislamiento con una segunda cuenta (no ve filas ni la entrada, no puede firmar, subir a la carpeta ajena, borrar la fila ajena ni insertar en la entrada ajena), borrado de la entrada con aviso de fotos, filas en cascada, bucket vacío y firma posterior fallida, sin desbordes horizontales ni contenido/contraseña en consola. Cuentas temporales eliminadas al terminar; 0 usuarios, 0 filas y 0 objetos.
 
+## Exportación (Paso 16)
+
+- **Datos (`src/features/export/exportApi.ts`):** `fetchJournalExport` lanza en paralelo cuatro lecturas propias (`entries`, `tags`, `entry_tags` y `attachments`) con RLS y las recorre por páginas de 500 filas con `.range()` para superar el límite de filas de PostgREST sin perder entradas. Ordena las entradas cronológicamente (`entry_date`, `created_at`, `id` ascendentes), las etiquetas por nombre en español y agrupa los adjuntos por entrada. Si cualquiera de las cuatro lecturas falla, devuelve error y no se genera una exportación incompleta. Solo incluye campos útiles del dueño: nunca `owner_id`, `storage_path` ni URLs firmadas.
+- **Markdown (`exportFormat.ts` → `buildMarkdownExport`):** archivo de texto con cabecera `# Journal privado`, fecha de exportación y número de entradas; cada entrada lleva separador `---`, fecha legible como `##`, título como `###` solo si existe, lista de metadatos (ánimo con etiqueta en español, etiquetas y recuento de fotos con la nota de que no se incluyen) y el contenido Markdown tal cual, sin transformarlo. Orden cronológico de más antigua a más reciente.
+- **JSON (`buildJsonExport`):** objeto con `format: "journalcrisma-export"`, `version: 1`, `exported_at` ISO y `entries`; cada entrada incluye `id`, `entry_date`, `title`, `content`, `mood` (clave o `null`), `mood_label`, `tags`, `created_at`, `updated_at` y `attachments` con `id`, `mime_type`, `size_bytes`, `width`, `height` y `created_at`. Las fotos se exportan como metadatos, no como archivos.
+- **Interfaz (`SettingsPage.tsx`):** sección «Exportar tu journal» con botones «Descargar Markdown» y «Descargar JSON». Mientras lee muestra «Preparando…» y deshabilita ambos botones; si falla muestra un error genérico con reintento y no dispara ninguna descarga; si va bien descarga `journal-YYYY-MM-DD.md` o `.json` (Blob + enlace temporal) y avisa con el número de entradas. La interfaz indica que las imágenes no se incluyen en la descarga.
+- **Verificación (16 dic 2026):** 48/48 comprobaciones en Chromium móvil (390×844) contra el build de producción y Supabase real: tres cuentas temporales (A con 1005 entradas —1002 de relleno para probar la paginación—, ánimos, etiquetas, Markdown con `<script>` y una foto; B con una entrada propia; C vacía), descarga real de Markdown y JSON comprobando nombres, cabecera, recuento, orden cronológico, texto sin transformar, etiquetas ordenadas, recuento de fotos, campos y metadatos en JSON, ausencia de `owner_id`/rutas internas/URLs, presencia de todas las páginas y exclusión de datos de B; exportación vacía de C; estado «Preparando…» y botones deshabilitados con retardo simulado; error al fallar `entries` o `attachments` sin descarga parcial y reintento correcto; cierre de sesión; sin desbordes horizontales, sin ejecución del contenido exportado, sin contenido/contraseñas en consola y sin errores de página. Cuentas temporales eliminadas al terminar; 0 usuarios, 0 filas y 0 objetos.
+
 ## Mapa de pantallas (Paso 12)
 
-Una pantalla pública (`login`) y seis protegidas (`inicio`, `editor`, `vista de entrada`, `calendario`, `búsqueda`, `ajustes`). El área protegida vive dentro de un layout común con navegación; el login queda fuera para no mostrar navegación ni datos. Implementación: todas las rutas quedaron montadas en el Paso 14 (detalle y verificación en «Lectura y navegación (Paso 14)») y los adjuntos se añadieron en el Paso 15 (ver «Adjuntos (Paso 15)»); Ajustes es provisional (correo y cierre) hasta los Pasos 16–17 y 26–27.
+Una pantalla pública (`login`) y seis protegidas (`inicio`, `editor`, `vista de entrada`, `calendario`, `búsqueda`, `ajustes`). El área protegida vive dentro de un layout común con navegación; el login queda fuera para no mostrar navegación ni datos. Implementación: todas las rutas quedaron montadas en el Paso 14 (detalle y verificación en «Lectura y navegación (Paso 14)»), los adjuntos se añadieron en el Paso 15 (ver «Adjuntos (Paso 15)») y la exportación en el Paso 16 (ver «Exportación (Paso 16)»); Ajustes sigue en curso (correo, cierre y exportación) hasta los Pasos 17 y 26–27.
 
 ### Rutas hash
 
@@ -170,7 +179,7 @@ Una pantalla pública (`login`) y seis protegidas (`inicio`, `editor`, `vista de
 | Vista de entrada | `#/entrada/:id` | Protegida | Fecha como encabezado, título, Markdown renderizado, ánimo, etiquetas, galería de fotos con URLs firmadas temporales, acciones editar y borrar con confirmación, volver | `entries`, `entry_tags`, `attachments` y bucket `attachments` |
 | Calendario | `#/calendario` con `?mes=YYYY-MM&dia=YYYY-MM-DD` | Protegida | Cuadrícula mensual con días marcados, navegación de mes, entradas del día elegido y «Escribir este día» (abre el editor con esa fecha) | `entries.entry_date`, `entries.title` |
 | Búsqueda | `#/buscar` con `?q=...&etiqueta=...&animo=...` | Protegida | Texto en título y contenido con `ilike`, filtros por etiqueta y ánimo, resultados cronológicos y estado sin resultados | `entries`, `tags`, `entry_tags` |
-| Ajustes | `#/ajustes` | Protegida | Correo de la cuenta, tema claro/oscuro (Paso 17), exportar journal (Paso 16), guía de instalación (Paso 26), recordatorios si se activan (Paso 27), cerrar sesión | Auth, exportación y preferencias locales con prefijo `journalcrisma:` |
+| Ajustes | `#/ajustes` | Protegida | Correo de la cuenta, exportar journal en Markdown o JSON (Paso 16), tema claro/oscuro (Paso 17), guía de instalación (Paso 26), recordatorios si se activan (Paso 27), cerrar sesión | Auth, exportación (`entries`, `tags`, `entry_tags`, `attachments`) y preferencias locales con prefijo `journalcrisma:` |
 
 ### Flujo entre pantallas
 
@@ -181,7 +190,7 @@ Una pantalla pública (`login`) y seis protegidas (`inicio`, `editor`, `vista de
 5. **Ver y borrar:** `#/entrada/:id` muestra la entrada completa con sus fotos. Borrar pide confirmación (avisando de las fotos); al confirmar se borran primero los objetos del bucket y luego la fila (etiquetas y adjuntos en cascada) y se vuelve a `#/`. Si la entrada no existe o no pertenece a la cuenta, RLS devuelve vacío y se muestra «Entrada no encontrada» con enlace a `#/`.
 6. **Calendario:** muestra el mes actual o `?mes=`; elegir un día actualiza `?dia=` y lista sus entradas (tocar → `#/entrada/:id`) o permite escribir con esa fecha (`#/nueva?fecha=YYYY-MM-DD`).
 7. **Búsqueda:** `?q=`, `?etiqueta=` y `?animo=` en la URL alimentan la consulta; los resultados abren `#/entrada/:id`. Volver atrás restaura texto y filtros.
-8. **Ajustes:** correo de la cuenta, tema, exportación, guía de instalación, recordatorios opcionales y «Cerrar sesión». Cerrar sesión limpia estado, `localStorage`/`sessionStorage` y cachés con prefijo `journalcrisma`, revoca la sesión local y lleva a `#/login` sin aviso de expiración.
+8. **Ajustes:** correo de la cuenta, exportación del diario en Markdown o JSON, tema, guía de instalación, recordatorios opcionales y «Cerrar sesión». Cerrar sesión limpia estado, `localStorage`/`sessionStorage` y cachés con prefijo `journalcrisma`, revoca la sesión local y lleva a `#/login` sin aviso de expiración.
 
 ### Layout y estados
 
@@ -258,7 +267,7 @@ Diseño para PostgreSQL de Supabase, tablas en `public`. RLS está activo desde 
 
 - Escritura: el editor crea/edita `entries` y gestiona `entry_tags`; borrar una entrada arrastra etiquetas y adjuntos por FK.
 - Búsqueda del MVP: `title ilike` / `content ilike` sobre filas propias; con poco volumen no necesita índice. Si se vuelve lenta, añadir GIN `pg_trgm` o full-text en español sin cambiar columnas.
-- Exportación: lee filas propias (`owner_id = auth.uid()`); sin descifrado ni transformación de contenido.
+- Exportación: lee todas las filas propias por páginas (`owner_id = auth.uid()`), incluidos metadatos de adjuntos; sin descifrado ni transformación de contenido; las imágenes no se exportan como archivos.
 - Migración futura a cifrado: ver «Cifrado extremo a extremo (Paso 11)».
 
 ## Cifrado extremo a extremo (Paso 11)

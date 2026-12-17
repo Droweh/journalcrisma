@@ -1,7 +1,7 @@
 # PLAN.md — Journal online privado
 
 Proyecto de Alberto · Diciembre 2026
-Estado: Fase 4 en curso (Paso 15 hecho). Siguiente: Paso 16.
+Estado: Fase 4 completada (Pasos 12–16 hechos). Siguiente: Paso 17 (Fase 5).
 
 ## Cómo usar este documento
 
@@ -248,13 +248,14 @@ Entregable: fotos adjuntas visibles solo para ella.
 
 Estado: ☑ hecho (16 dic 2026)
 
-### Paso 16: Exportación y respaldo
+### ~~Paso 16: Exportación y respaldo~~ — ✅ hecho (16 dic 2026)
 
 - Botón para descargar todo el journal (Markdown o JSON). Sus datos deben ser realmente suyos.
+- Resultado: sección «Exportar tu journal» en Ajustes con botones «Descargar Markdown» y «Descargar JSON»; `fetchJournalExport` lee por páginas (500 filas) todas las entradas, etiquetas, enlaces y metadatos de adjuntos del dueño (RLS), y la app genera los archivos en el navegador (sin servidores intermedios): Markdown cronológico con fecha, título opcional, ánimo, etiquetas, recuento de fotos y texto sin transformar; JSON versionado con campos completos, etiquetas, ánimo con etiqueta y metadatos de fotos, sin `owner_id`, rutas internas ni URLs. Las imágenes no se descargan como archivos (se indica en la interfaz). Estados «Preparando…», error genérico sin descarga parcial y reintento, y aviso con el número de entradas. Verificado en Chromium móvil contra Supabase real (48/48 comprobaciones) con 1005 entradas (prueba de paginación), tres cuentas (aislamiento entre A y B y diario vacío de C), fallos de red simulados en entradas y adjuntos, y limpieza total; cuentas temporales eliminadas y base y bucket vacíos.
 
 Entregable: exportación completa verificada.
 
-Estado: ☐ pendiente
+Estado: ☑ hecho (16 dic 2026)
 
 ---
 
@@ -459,6 +460,7 @@ Estado: ☐ pendiente
 
 ## Registro de cambios del plan
 
+- **16 dic 2026:** Paso 16 completado: exportación completa del journal en Markdown y JSON desde Ajustes, con lectura paginada de todas las filas propias, metadatos de fotos, estados de error sin descargas parciales y verificación con 1005 entradas y aislamiento entre cuentas. Fase 4 cerrada.
 - **16 dic 2026:** Paso 15 completado: adjuntos opcionales con tabla `attachments` y RLS, compresión en el navegador, límites de tamaño, galería con URLs firmadas temporales, borrado de objetos del bucket y verificación de aislamiento.
 - **16 dic 2026:** Paso 14 completado: línea de tiempo con ánimo y etiquetas, vista de entrada con borrado confirmado, editor con ánimo y etiquetas, calendario mensual con días marcados, búsqueda con filtros en URL y navegación inferior; verificado contra Supabase real en móvil.
 - **16 dic 2026:** Paso 13 completado: Markdown confirmado como formato; editor con formato básico, vista previa, autoguardado con estados claros, borradores locales recuperables y rutas protegidas con HashRouter; verificado contra Supabase real en móvil.
