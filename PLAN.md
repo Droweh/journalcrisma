@@ -1,7 +1,7 @@
 # PLAN.md — Journal online privado
 
 Proyecto de Alberto · Diciembre 2026
-Estado: Fase 3 completada (Pasos 7–11 hechos). Siguiente: Paso 12 (Fase 4).
+Estado: Fase 4 en curso (Paso 12 hecho). Siguiente: Paso 13.
 
 ## Cómo usar este documento
 
@@ -207,14 +207,15 @@ Estado: ☑ hecho (16 dic 2026)
 
 ## Fase 4: Funcionalidad principal
 
-### Paso 12: Estructura de la aplicación
+### ~~Paso 12: Estructura de la aplicación~~ — ✅ hecho (16 dic 2026)
 
 - Pantallas: login, inicio (lista cronológica), editor, vista de entrada, calendario, búsqueda, ajustes.
 - Definir el flujo entre ellas.
+- Resultado: mapa de pantallas y flujo documentados en `ARCHITECTURE.md` («Mapa de pantallas (Paso 12)»): una pantalla pública (`#/login`) y seis protegidas (`#/`, `#/nueva` y `#/entrada/:id/editar`, `#/entrada/:id`, `#/calendario`, `#/buscar`, `#/ajustes`), guardia de sesión con destino pendiente, parámetros de estado en la query del hash, borradores locales con prefijo `journalcrisma:`, estructura de carpetas por módulo y justificación de `react-router` (`HashRouter`) para el Paso 13. Sin cambios de código funcional.
 
 Entregable: mapa de pantallas en ARCHITECTURE.md.
 
-Estado: ☐ pendiente
+Estado: ☑ hecho (16 dic 2026)
 
 ### Paso 13: Editor de entradas
 
@@ -455,6 +456,7 @@ Estado: ☐ pendiente
 
 ## Registro de cambios del plan
 
+- **16 dic 2026:** Paso 12 completado: mapa de pantallas, rutas hash, flujo de navegación, layout, estados y estructura de carpetas documentados en ARCHITECTURE.md; Fase 4 iniciada.
 - **16 dic 2026:** Paso 11 completado: decisión de no cifrado extremo a extremo en el MVP, motivo, riesgo aceptado y ruta de migración futura documentados en ARCHITECTURE.md; Fase 3 cerrada.
 - **16 dic 2026:** Paso 10 completado: sesión persistente con `useAuth`, login por contraseña, ruta protegida provisional, aviso de sesión expirada y cierre de sesión con limpieza total de estado y datos locales/cachés; flujo verificado en navegador móvil.
 - **16 dic 2026:** Paso 9 completado: tablas con RLS activo y políticas por dueño, bucket privado `attachments` con reglas equivalentes, y prueba de aislamiento con dos cuentas temporales superada y limpiada.

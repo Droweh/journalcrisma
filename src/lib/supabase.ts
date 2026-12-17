@@ -11,7 +11,7 @@ export const supabase = createClient(url, publishableKey, {
   auth: {
     persistSession: true,
     autoRefreshToken: true,
-    // Sin enlace mágico ni OAuth: el hash queda libre para HashRouter (Paso 12).
+    // Sin enlace mágico ni OAuth: el hash queda libre para HashRouter (Paso 13).
     detectSessionInUrl: false,
   },
 })
