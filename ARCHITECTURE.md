@@ -2,7 +2,7 @@
 
 Mapa general del proyecto. Se actualiza cada vez que se agrega o cambia un módulo.
 
-Estado: Fase 3 en curso (Paso 9 hecho). Proyecto Supabase con auth por contraseña, tablas creadas con RLS activo, bucket privado de adjuntos y prueba de aislamiento superada; sin funcionalidad todavía.
+Estado: Fase 3 en curso (Paso 10 hecho). Proyecto Supabase con auth por contraseña, login y sesión persistente funcionando, tablas con RLS activo, bucket privado de adjuntos y prueba de aislamiento superada; sin funcionalidad de journal todavía.
 
 ## Servicios externos (Paso 6)
 
@@ -33,9 +33,9 @@ Journal privado de un solo usuario, pensado como regalo para una persona: el reg
 
 | Módulo | Responsabilidad | Archivos previstos |
 |---|---|---|
-| App | Montaje de React y página de prueba con estado de conexión Supabase | `index.html`, `src/main.tsx`, `src/App.tsx`, `src/index.css`, `src/App.css` |
-| Cliente Supabase | Crear el cliente con la URL y la clave pública | `src/lib/supabase.ts` |
-| Auth | Login con contraseña, sesión, cerrar sesión, ruta protegida | `src/features/auth/` |
+| App | Montaje de React y guardia de sesión: login o vista protegida provisional | `index.html`, `src/main.tsx`, `src/App.tsx`, `src/index.css`, `src/App.css` |
+| Cliente Supabase | Crear el cliente con la URL y la clave pública; sesión persistente y refresco automático | `src/lib/supabase.ts` |
+| Auth | Login con contraseña, sesión persistente, expiración y cierre con limpieza local | `src/features/auth/useAuth.ts`, `src/features/auth/LoginForm.tsx` |
 | Entradas | Lista, editor, vista, calendario, búsqueda, etiquetas, ánimo | `src/features/entries/` |
 | Adjuntos | Subida comprimida y URLs firmadas (opcional) | `src/features/attachments/` |
 | Exportación | Descarga de todo el journal | `src/features/export/` |
@@ -75,6 +75,7 @@ El contenido de las entradas nunca se escribe en logs.
 | 16 dic 2026 | Repo público `Droweh/journalcrisma` con GitHub Actions | Pages gratuito exige repo público; el repo solo contiene código y configuración, nunca claves ni datos reales. Ruta base `/journalcrisma/`. |
 | 16 dic 2026 | Proyecto Supabase `ejljkeqdevczmpabedlp` con clave pública `publishable` | Auth por correo/contraseña, PostgreSQL y Storage con RLS sin backend propio. La clave pública se inyecta en build; las secretas (`service_role`/`sb_secret_…`) nunca entran al repo. |
 | 16 dic 2026 | RLS por dueño y bucket privado `attachments` (Paso 9) | Solo `authenticated` con `(select auth.uid()) = owner_id` accede a filas y archivos propios; sin acceso anónimo ni URLs públicas. |
+| 16 dic 2026 | Sesión persistente y logout local con limpieza total (Paso 10) | `persistSession` y `autoRefreshToken` activos; `signOut({ scope: 'local' })` cierra aunque falle la red y se limpian sesión, estado y claves/cachés `journalcrisma` antes de volver al login. |
 
 ## Autenticación (Paso 7)
 
@@ -83,7 +84,13 @@ El contenido de las entradas nunca se escribe en logs.
 - **Sin Google ni código de un solo uso en el MVP:** hay una sola cuenta y no aportan una ventaja que justifique configuración y dependencias extra.
 - **Sin 2FA en el MVP:** valorada y aplazada. Supabase soporta TOTP y puede añadirse después sin cambiar el esquema; mientras tanto, la contraseña larga y RLS son la barrera.
 - **Cuenta:** registro público desactivado; la cuenta se crea a mano desde el panel (Paso 31). El restablecimiento por correo funcionará cuando el SMTP propio esté configurado.
-- **Implementación:** pantalla de login en el Paso 12; sesión persistente, expiración y rutas protegidas en el Paso 10.
+- **Sesión y rutas protegidas (Paso 10):**
+  - `src/lib/supabase.ts` usa `persistSession: true`, `autoRefreshToken: true` y `detectSessionInUrl: false` (sin enlaces mágicos ni OAuth; el hash queda libre para `HashRouter` en el Paso 12).
+  - `src/features/auth/useAuth.ts` expone `status` (`checking`/`authenticated`/`unauthenticated`), `session`, aviso de expiración, `signIn` y `signOut`. Escucha `onAuthStateChange`: cuando una sesión activa se pierde o vence emite `SIGNED_OUT` y se muestra el login con «Tu sesión venció».
+  - `signIn` usa `signInWithPassword` con correo normalizado y mensajes genéricos («Correo o contraseña incorrectos») sin registrar credenciales ni datos.
+  - `signOut({ scope: 'local' })` limpia primero `localStorage`/`sessionStorage` con prefijo `journalcrisma:` y Cache Storage con prefijo `journalcrisma`, luego elimina la sesión de Supabase y reinicia el estado en memoria; funciona aunque falle la red.
+  - `src/App.tsx` hace de guardia provisional: sin sesión muestra `LoginForm`; con sesión muestra una vista protegida mínima con el correo y el botón «Cerrar sesión». El enrutado por hash y el mapa de pantallas llegan en el Paso 12.
+  - **Verificación (16 dic 2026):** 21/21 comprobaciones en Chromium móvil (390×844) contra el build de producción: login sin sesión, error genérico, login correcto, persistencia al recargar, cierre de sesión borrando token de Supabase y datos locales/cachés de prueba, recarga posterior sin sesión, y revocación/expiración de sesión con redirección al login y aviso. Cuenta temporal creada por SQL administrativo y eliminada al terminar (0 usuarios/sesiones).
 
 ## Base de datos (Pasos 8–9)
 

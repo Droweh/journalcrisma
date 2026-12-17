@@ -1,7 +1,7 @@
 # PLAN.md — Journal online privado
 
 Proyecto de Alberto · Diciembre 2026
-Estado: Fase 3 en curso (Paso 9 hecho). Siguiente: Paso 10.
+Estado: Fase 3 en curso (Paso 10 hecho). Siguiente: Paso 11.
 
 ## Cómo usar este documento
 
@@ -179,15 +179,16 @@ Entregable: RLS activo y prueba de aislamiento superada.
 
 Estado: ☑ hecho (16 dic 2026)
 
-### Paso 10: Sesiones y rutas protegidas
+### ~~Paso 10: Sesiones y rutas protegidas~~ — ✅ hecho (16 dic 2026)
 
 - Redirección al login si no hay sesión.
 - Manejo de sesión expirada.
 - Cerrar sesión limpia todo lo que haya en memoria o caché local.
+- Resultado: `useAuth` usa `getSession()` + `onAuthStateChange` (sesión persistente y refresco automático); sin sesión se muestra el login y la vista protegida solo se renderiza autenticada; al perder la sesión se vuelve al login con el aviso «Tu sesión venció»; `signOut({ scope: 'local' })` limpia primero `localStorage`/`sessionStorage` y Cache Storage con prefijo `journalcrisma`, borra la sesión de Supabase y reinicia el estado en memoria. Flujo verificado en Chromium móvil (21/21 comprobaciones). Sin router todavía: `HashRouter` y mapa de pantallas en el Paso 12.
 
 Entregable: flujo de acceso completo funcionando.
 
-Estado: ☐ pendiente
+Estado: ☑ hecho (16 dic 2026)
 
 ### Paso 11: Cifrado extremo a extremo
 
@@ -453,6 +454,7 @@ Estado: ☐ pendiente
 
 ## Registro de cambios del plan
 
+- **16 dic 2026:** Paso 10 completado: sesión persistente con `useAuth`, login por contraseña, ruta protegida provisional, aviso de sesión expirada y cierre de sesión con limpieza total de estado y datos locales/cachés; flujo verificado en navegador móvil.
 - **16 dic 2026:** Paso 9 completado: tablas con RLS activo y políticas por dueño, bucket privado `attachments` con reglas equivalentes, y prueba de aislamiento con dos cuentas temporales superada y limpiada.
 - **16 dic 2026:** Paso 8 completado: esquema de `entries`, `tags`, `entry_tags` y `attachments` documentado en ARCHITECTURE.md; `entry_date` local y `created_at` separados, `owner_id` en toda fila.
 - **16 dic 2026:** Paso 7 completado: login por correo + contraseña larga dentro de la app; sin enlace mágico, Google ni código de un solo uso en el MVP; 2FA aplazada.

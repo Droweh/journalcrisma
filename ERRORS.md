@@ -29,6 +29,13 @@ Cada error nuevo se registra aquí con fecha, síntoma, causa raíz, solución a
 - **Solución aplicada:** para la prueba de aislamiento del Paso 9 se insertaron dos cuentas temporales directamente en `auth.users` y `auth.identities` (sin la columna generada `email`), con contraseña temporal cifrada con bcrypt y correo no real; se inició sesión por contraseña vía GoTrue, se verificó el aislamiento por REST y Storage, y se borraron usuarios, sesiones, filas y objetos al terminar.
 - **Prevención:** crear las cuentas de prueba desde el panel de Supabase cuando sea posible; si se usa SQL administrativo para pruebas automatizadas, omitir columnas generadas de `auth.identities` y limpiar siempre `auth.users` (cascada) y los objetos del bucket. No usar el registro público.
 
+### 16 dic 2026 · Sesiones · Limpieza local después de emitir `SIGNED_OUT`
+
+- **Síntoma:** al pulsar «Cerrar sesión», la interfaz volvía al login antes de que terminara la limpieza de datos locales; una comprobación inmediata aún veía claves `journalcrisma:` y una caché de prueba.
+- **Causa raíz:** `signOut({ scope: 'local' })` emite `SIGNED_OUT` al quitar la sesión de Supabase antes de esperar la revocación en red, y la limpieza local estaba en el `finally` posterior.
+- **Solución aplicada:** `useAuth` limpia `localStorage`, `sessionStorage` y Cache Storage con prefijo `journalcrisma` antes de llamar a `signOut({ scope: 'local' })`, y reinicia estado y sesión en `finally`.
+- **Prevención:** ejecutar la limpieza de datos locales antes de disparar eventos que cambian de pantalla; probar el logout con datos locales y caché presentes y con la UI ya en el login.
+
 ---
 
 ## Riesgos conocidos (precargados, aún no ocurridos)

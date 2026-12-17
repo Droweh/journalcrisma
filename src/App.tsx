@@ -1,40 +1,45 @@
-import { useEffect, useState } from 'react'
+import { LoginForm } from './features/auth/LoginForm'
+import { useAuth } from './features/auth/useAuth'
 import './App.css'
 
-type Connection = 'checking' | 'connected' | 'unconfigured' | 'error'
-
-const statusText: Record<Connection, string> = {
-  checking: 'Comprobando conexión con Supabase…',
-  connected: 'Despliegue automático activo · Supabase conectado',
-  unconfigured: 'Despliegue automático activo · Supabase sin configurar',
-  error: 'Despliegue automático activo · sin conexión con Supabase',
-}
-
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-const supabaseKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
-
 function App() {
-  const [connection, setConnection] = useState<Connection>(() =>
-    supabaseUrl && supabaseKey ? 'checking' : 'unconfigured',
-  )
+  const { status, session, notice, signIn, signOut } = useAuth()
 
-  useEffect(() => {
-    if (!supabaseUrl || !supabaseKey) return
+  if (status === 'checking') {
+    return (
+      <main className="page">
+        <p className="eyebrow">Journal privado</p>
+        <p className="lead" role="status">
+          Comprobando sesión…
+        </p>
+      </main>
+    )
+  }
 
-    fetch(`${supabaseUrl}/auth/v1/settings`, { headers: { apikey: supabaseKey } })
-      .then((res) => setConnection(res.ok ? 'connected' : 'error'))
-      .catch(() => setConnection('error'))
-  }, [])
+  if (status !== 'authenticated' || !session) {
+    return (
+      <main className="page">
+        <p className="eyebrow">Journal privado</p>
+        <h1>Tu rincón para escribir.</h1>
+        <p className="lead">
+          Entra con tu correo y contraseña para abrir tu journal privado.
+        </p>
+        <LoginForm onSignIn={signIn} expired={notice === 'expired'} />
+      </main>
+    )
+  }
 
   return (
     <main className="page">
       <p className="eyebrow">Journal privado</p>
-      <h1>El journal está tomando forma.</h1>
+      <h1>Qué gusto verte.</h1>
       <p className="lead">
-        Esta es la página de prueba para confirmar que el despliegue automático
-        funciona. Pronto aquí se podrá escribir y volver a leer.
+        Sesión iniciada como <strong>{session.user.email}</strong>.
       </p>
-      <p className="status">{statusText[connection]}</p>
+      <p className="status">El journal está listo para las pantallas de escritura y lectura.</p>
+      <button type="button" className="button-secondary" onClick={() => void signOut()}>
+        Cerrar sesión
+      </button>
     </main>
   )
 }

@@ -12,6 +12,7 @@
   --ink-muted: #6b5b4b;
   --accent: #b4553a;
   --line: #dfd2bf;
+  --error: #a33a2a;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -22,6 +23,7 @@
     --ink-muted: #b8a894;
     --accent: #d97a5b;
     --line: #3a322a;
+    --error: #e0796a;
   }
 }
 
