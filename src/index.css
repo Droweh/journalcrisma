@@ -34,6 +34,12 @@ body,
   min-height: 100%;
 }
 
+/* Evita el rebote elástico y el gesto de recargar al tirar hacia abajo. */
+html,
+body {
+  overscroll-behavior: none;
+}
+
 body {
   margin: 0;
   background: var(--paper);

@@ -8,6 +8,11 @@ const THEME_COLORS: Record<ResolvedTheme, string> = {
   dark: '#1E1A16',
 }
 
+const STATUS_BAR_STYLES: Record<ResolvedTheme, string> = {
+  light: 'default',
+  dark: 'black-translucent',
+}
+
 const DARK_QUERY = '(prefers-color-scheme: dark)'
 
 export function isThemePreference(value: unknown): value is ThemePreference {
@@ -34,6 +39,9 @@ export function applyTheme(preference: ThemePreference = readThemePreference()):
   document
     .querySelector('meta[name="theme-color"]')
     ?.setAttribute('content', THEME_COLORS[resolved])
+  document
+    .querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')
+    ?.setAttribute('content', STATUS_BAR_STYLES[resolved])
   return resolved
 }
 

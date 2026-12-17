@@ -68,6 +68,9 @@
         document
           .querySelector('meta[name="theme-color"]')
           .setAttribute('content', darkTheme ? '#1E1A16' : '#F6F0E4')
+        document
+          .querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')
+          .setAttribute('content', darkTheme ? 'black-translucent' : 'default')
       } catch (error) {}
     </script>
     <title>Journal privado</title>

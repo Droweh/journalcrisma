@@ -1,7 +1,7 @@
 # PLAN.md — Journal online privado
 
 Proyecto de Alberto · Diciembre 2026
-Estado: Fase 6 en curso (Paso 22 hecho). Siguiente: Paso 23 (Fase 6).
+Estado: Fase 6 en curso (Paso 23 hecho). Siguiente: Paso 24 (Fase 6).
 
 ## Cómo usar este documento
 
@@ -343,16 +343,18 @@ Entregable: la app se agrega con su ícono y nombre correctos.
 
 Estado: ☑ hecho (17 dic 2026)
 
-### Paso 23: Comportamiento como app standalone
+### ~~Paso 23: Comportamiento como app standalone~~ — ✅ hecho (17 dic 2026)
 
 - Sin barras de Safari: toda la navegación vive en la interfaz, con botón atrás propio.
 - Los enlaces internos no la sacan de la app.
 - Controlar el rebote al hacer scroll y el gesto de recargar.
 - Estilo de la barra de estado coherente con el diseño.
 
+- Resultado: el manifiesto declara `display: standalone` y los meta de iOS/Android permiten abrir sin barras de Safari; toda la navegación vive en la interfaz: navegación inferior con Inicio, Calendario, Buscar y Ajustes en las pantallas principales, marca y «Nueva entrada» en la cabecera, y botón propio «Volver» en vista de entrada, editor y entrada nueva (vuelve atrás con `navigate(-1)` y, si se abrió por enlace directo, cae al inicio). Los enlaces internos son `Link`/`NavLink`/`ButtonLink` de React Router con rutas hash, el enlace de salto intercepta el clic y ningún enlace de las pantallas sale de la app (las fotos firmadas son la única excepción externa). `src/index.css` añade `overscroll-behavior: none` a `html` y `body` para quitar el rebote elástico y el gesto de recargar al tirar hacia abajo. La barra de estado sigue al tema antes de pintar (`index.html`) y al cambiarlo en Ajustes o seguir al sistema (`src/lib/theme.ts`): `apple-mobile-web-app-status-bar-style` alterna `default` en claro y `black-translucent` en oscuro, y `theme-color` alterna `#F6F0E4`/`#1E1A16`; las zonas seguras superiores ya venían del Paso 21. Verificación en Chromium contra el build de producción y Supabase real (128/128 comprobaciones) en móvil táctil 390×844: pantalla de arranque con el JS retenido con `theme-color` y barra de estado correctos en claro y oscuro; navegación táctil completa por Inicio, vista, edición, vista, calendario, búsqueda y Ajustes con un marcador JS que confirma que no hubo recargas completas; enlaces internos con hash; `Volver` ≥44 px en vista/editor/nueva, restauración de la URL del calendario y del texto de búsqueda al volver, retorno al inicio desde enlaces directos a vista/editor, navegación inferior con 4 destinos ≥44 px dentro del viewport, `overscroll-behavior` `none` en `html` y `body`, y meta de barra de estado/tema actualizándose al alternar claro/oscuro/sistema; sin errores de consola. Cuenta temporal y datos de prueba eliminados; bucket vacío. Pendiente manual: comprobar el gesto de rebote/recarga y la barra de estado en el iPhone real.
+
 Entregable: se siente como una app y no como una página web.
 
-Estado: ☐ pendiente
+Estado: ☑ hecho (17 dic 2026)
 
 ### Paso 24: Autenticación dentro de la app instalada (crítico)
 
@@ -472,6 +474,7 @@ Estado: ☐ pendiente
 
 ## Registro de cambios del plan
 
+- **17 dic 2026:** Paso 23 completado: comportamiento como app standalone con navegación propia (inferior + «Volver» con retorno seguro), enlaces internos por hash sin recargas, `overscroll-behavior: none` contra rebote y recarga gestual, y barra de estado/tema dinámica clara u oscura antes de pintar y al cambiar de tema; verificado en móvil táctil con Supabase real. Fase 6 en curso.
 - **17 dic 2026:** Paso 22 completado: identidad de app con manifiesto (nombre «Journal privado», nombre corto «Journal», colores de tema y fondo, `standalone`, `start_url`/`scope` `/journalcrisma/`), íconos PNG 192/512 y maskable, Apple touch icon 180, pantalla de arranque sin destello blanco en claro/oscuro y verificación del manifiesto e íconos en Chromium. Fase 6 en curso.
 - **17 dic 2026:** Paso 21 completado: viewport dinámico `100dvh`, zonas seguras `env(safe-area-inset-*)` con `viewport-fit=cover`, teclado virtual con `visualViewport` y textarea acotada en `dvh`, campos ≥16 px sin zoom involuntario, `touch-action: manipulation`, hover solo en `(hover: hover)`, login horizontal sin recortes y verificación en 8 viewports × claro/oscuro con zonas seguras y teclado simulados. Pendiente validación en iPhone real.
 - **16 dic 2026:** Paso 20 completado: línea base de compatibilidad documentada (iOS/iPadOS 16.4+, Android Chrome 111+), `build.target` fijado para Safari 16.4/Chrome 111, auditoría de funciones modernas y lista de dispositivos con el iPhone real pendiente de confirmar. Fase 6 en curso.
