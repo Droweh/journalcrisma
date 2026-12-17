@@ -1,7 +1,7 @@
 # PLAN.md — Journal online privado
 
 Proyecto de Alberto · Diciembre 2026
-Estado: Fase 6 en curso (Paso 21 hecho). Siguiente: Paso 22 (Fase 6).
+Estado: Fase 6 en curso (Paso 22 hecho). Siguiente: Paso 23 (Fase 6).
 
 ## Cómo usar este documento
 
@@ -330,16 +330,18 @@ Entregable: sin elementos tapados, cortados ni zooms involuntarios.
 
 Estado: ☑ hecho (17 dic 2026)
 
-### Paso 22: Identidad de app (manifiesto e íconos)
+### ~~Paso 22: Identidad de app (manifiesto e íconos)~~ — ✅ hecho (17 dic 2026)
 
 - Nombre, nombre corto, colores de tema y fondo, y visualización a pantalla completa.
 - Íconos en todos los tamaños necesarios, incluido el de Apple para pantalla de inicio.
 - Pantalla de arranque para evitar el destello blanco.
 - Punto de inicio y alcance coherentes con la ruta base de GitHub Pages.
 
+- Resultado: manifiesto en `public/manifest.webmanifest` con `name` «Journal privado», `short_name` y `apple-mobile-web-app-title` «Journal», `theme_color` y `background_color` `#F6F0E4`, `display: standalone`, `lang: es`, `id`/`start_url`/`scope` `/journalcrisma/` e íconos 192×192, 512×512 y 512×512 `maskable` (mismo motivo terracota con «J» que el favicon, PNG rasterizado con Chromium). `public/apple-touch-icon.png` de 180×180 opaco y enlazado en `index.html`, junto con el manifiesto y los meta `apple-mobile-web-app-capable`, `mobile-web-app-capable`, `apple-mobile-web-app-title` y `apple-mobile-web-app-status-bar-style`. Pantalla de arranque: fondo `#F6F0E4`/`#1E1A16` definido en estilo inline del `<head>` (antes de CSS y JS) y capa `#boot-splash` fija con el ícono y «Journal privado», que se retira cuando React monta la app (`useEffect` en `App.tsx`), evitando el destello blanco en claro y oscuro. Verificación (65/65 comprobaciones) en Chromium contra el build de producción: manifiesto servido y parseado por Chromium sin errores, campos y rutas bajo `/journalcrisma/` con `start_url` dentro de `scope`, todos los íconos servidos como `image/png` y con dimensiones exactas, `start_url` responde 200, splash visible mientras el JS está retenido (fondo correcto claro/oscuro, ícono 192 px cargado, nombre y `role=status`), sin destello blanco, retirada al montar React y login renderizado, sin errores de consola ni peticiones fallidas. Sin cuenta temporal ni datos de prueba.
+
 Entregable: la app se agrega con su ícono y nombre correctos.
 
-Estado: ☐ pendiente
+Estado: ☑ hecho (17 dic 2026)
 
 ### Paso 23: Comportamiento como app standalone
 
@@ -470,6 +472,7 @@ Estado: ☐ pendiente
 
 ## Registro de cambios del plan
 
+- **17 dic 2026:** Paso 22 completado: identidad de app con manifiesto (nombre «Journal privado», nombre corto «Journal», colores de tema y fondo, `standalone`, `start_url`/`scope` `/journalcrisma/`), íconos PNG 192/512 y maskable, Apple touch icon 180, pantalla de arranque sin destello blanco en claro/oscuro y verificación del manifiesto e íconos en Chromium. Fase 6 en curso.
 - **17 dic 2026:** Paso 21 completado: viewport dinámico `100dvh`, zonas seguras `env(safe-area-inset-*)` con `viewport-fit=cover`, teclado virtual con `visualViewport` y textarea acotada en `dvh`, campos ≥16 px sin zoom involuntario, `touch-action: manipulation`, hover solo en `(hover: hover)`, login horizontal sin recortes y verificación en 8 viewports × claro/oscuro con zonas seguras y teclado simulados. Pendiente validación en iPhone real.
 - **16 dic 2026:** Paso 20 completado: línea base de compatibilidad documentada (iOS/iPadOS 16.4+, Android Chrome 111+), `build.target` fijado para Safari 16.4/Chrome 111, auditoría de funciones modernas y lista de dispositivos con el iPhone real pendiente de confirmar. Fase 6 en curso.
 - **16 dic 2026:** Paso 19 completado: transiciones suaves con respeto a `prefers-reduced-motion`, estados vacíos con personalidad, mensajes de error amables, bienvenida cálida en login, enlace de salto al contenido, foco visible por teclado y tamaño de letra ajustable persistente; contraste AA revalidado y verificación en escritorio y móvil de 320 px. Fase 5 cerrada.

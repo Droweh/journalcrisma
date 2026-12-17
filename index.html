@@ -3,11 +3,49 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
     />
     <meta name="theme-color" content="#F6F0E4" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Journal" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <style>
+      html {
+        background: #f6f0e4;
+      }
+      html[data-theme='dark'] {
+        background: #1e1a16;
+      }
+      #boot-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 0.75rem;
+        background: #f6f0e4;
+        color: #2b2118;
+        font-family: Georgia, 'Times New Roman', serif;
+      }
+      html[data-theme='dark'] #boot-splash {
+        background: #1e1a16;
+        color: #efe6d8;
+      }
+      #boot-splash img {
+        width: 76px;
+        height: 76px;
+      }
+      #boot-splash p {
+        margin: 0;
+        font-size: 1.125rem;
+      }
+    </style>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -36,6 +74,10 @@
   </head>
   <body>
     <div id="root"></div>
+    <div id="boot-splash" role="status" aria-label="Cargando Journal privado">
+      <img src="/icons/icon-192.png" alt="" width="76" height="76" />
+      <p>Journal privado</p>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
