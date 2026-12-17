@@ -2,7 +2,7 @@
 
 Mapa general del proyecto. Se actualiza cada vez que se agrega o cambia un módulo.
 
-Estado: Fase 5 completada (Paso 19 hecho). Proyecto Supabase con auth por contraseña, login y sesión persistente funcionando, tablas con RLS activo (`entries`, `tags`, `entry_tags` y `attachments`), bucket privado de adjuntos, pruebas de aislamiento superadas, decisión de cifrado documentada, journal completo en uso (línea de tiempo, editor con ánimo, etiquetas y fotos, vista con borrado y galería, calendario, búsqueda, ajustes con exportación en Markdown/JSON, tema y tamaño de letra) con sistema de diseño base (tokens claro/oscuro y componentes reutilizables), interfaz responsive móvil primero verificada de 320 px a escritorio y pulido accesible (transiciones con movimiento reducible, estados vacíos, errores amables, salto al contenido y foco visible). Siguiente: Fase 6, línea base de compatibilidad (Paso 20).
+Estado: Fase 6 en curso (Paso 20 hecho). Proyecto Supabase con auth por contraseña, login y sesión persistente funcionando, tablas con RLS activo (`entries`, `tags`, `entry_tags` y `attachments`), bucket privado de adjuntos, pruebas de aislamiento superadas, decisión de cifrado documentada, journal completo en uso (línea de tiempo, editor con ánimo, etiquetas y fotos, vista con borrado y galería, calendario, búsqueda, ajustes con exportación en Markdown/JSON, tema y tamaño de letra) con sistema de diseño base (tokens claro/oscuro y componentes reutilizables), interfaz responsive móvil primero verificada de 320 px a escritorio, pulido accesible (transiciones con movimiento reducible, estados vacíos, errores amables, salto al contenido y foco visible) y línea base de compatibilidad iOS/iPadOS 16.4+ y Android Chrome 111+ con matriz documentada. Siguiente: Fase 6, responsive total con las particularidades de Safari (Paso 21).
 
 ## Servicios externos (Paso 6)
 
@@ -45,7 +45,7 @@ Journal privado de un solo usuario, pensado como regalo para una persona: el reg
 | Exportación | Descarga completa del diario en Markdown y JSON, paginada y solo del dueño | `src/features/export/exportApi.ts`, `exportFormat.ts` | Hecho (Paso 16) |
 | Sistema de diseño | Tokens claro/oscuro y movimiento, tema persistente, tamaño de letra y componentes base (botones, campos, tarjetas, modales, estados vacíos) | `src/styles/tokens.css`, `src/lib/theme.ts`, `src/components/Button.tsx`, `Field.tsx`, `Card.tsx`, `Modal.tsx`, `EmptyState.tsx` | Hecho (Pasos 17 y 19) |
 | App móvil / PWA | Manifiesto, íconos, service worker, instalación | `public/`, `src/lib/pwa.ts` | Previsto (Fase 6) |
-| Despliegue | Build y publicación en GitHub Pages | `.github/workflows/deploy.yml` | Hecho |
+| Despliegue | Build transpilado a Safari 16.4+/Chrome 111+ y publicación en GitHub Pages | `vite.config.ts`, `.github/workflows/deploy.yml` | Hecho (Paso 20) |
 | Documentación | Plan, arquitectura, errores y reglas | `PLAN.md`, `ARCHITECTURE.md`, `ERRORS.md`, `AGENTS.md` | En uso |
 
 ### Estructura de carpetas (Paso 12)
@@ -106,6 +106,7 @@ El contenido de las entradas nunca se escribe en logs.
 | 16 dic 2026 | Tokens CSS, tema `system`/`light`/`dark` y componentes base (Paso 17) | Centraliza color, tipografía, espaciado y radios en variables CSS con paleta clara y oscura verificada AA (acento claro ajustado a `#A64B33` y `--on-accent` para texto sobre acento); la preferencia vive en `journalcrisma:theme` (sin clave si es `system`), se aplica antes de pintar con `data-theme` y se limpia al cerrar sesión; `Button`, `Field`, `Card` y `Modal` unifican la interfaz y las confirmaciones accesibles. |
 | 16 dic 2026 | Responsive móvil primero con CSS adaptable (Paso 18) | Sin dependencias ni componentes nuevos: los estilos parten de pantalla pequeña (relleno de 16 px, controles táctiles ≥44 px, navegación inferior fija, modales en hoja inferior, rejillas y filtros apilados) y se amplían con `@media` desde 480 y 640 px; se reserva hueco para la navegación fija y se evita el inflado de texto en iOS. |
 | 16 dic 2026 | Pulido visual, movimiento reducible y tamaño de letra ajustable (Paso 19) | Transiciones y animaciones solo bajo `prefers-reduced-motion: no-preference`; estados vacíos con `EmptyState` y mensajes cercanos; escalado tipográfico en Ajustes (Normal/Grande/Muy grande) con `data-font-size` pre-aplicado y clave `journalcrisma:font-size` limpiada al cerrar sesión; enlace «Saltar al contenido», foco visible y contraste AA revalidado en ambos temas. |
+| 16 dic 2026 | Línea base iOS/iPadOS 16.4+ (Safari 16.4+) y Android Chrome 111+ con build fijado (Paso 20) | iOS 16.4 coincide con la línea base amplia de Vite 8, cubre con margen todas las funciones modernas usadas (la más reciente exige Safari 15.4) y habilita el push opcional en apps instaladas (Paso 27); fijar `build.target` en `vite.config.ts` evita que una actualización de Vite mueva el objetivo. Modelo y versión del iPhone real pendientes de confirmar. |
 
 ## Autenticación (Paso 7)
 
@@ -189,6 +190,46 @@ El contenido de las entradas nunca se escribe en logs.
 - **Fotos:** las listas de fotos del editor y de la galería usan 2 columnas en móvil y rejilla `auto-fill` (mínimo 130 px / 150 px) desde 640 px; las miniaturas llenan su celda.
 - **Ajustes:** `.settings-actions` apila «Descargar Markdown» y «Descargar JSON» a ancho completo en móvil y los coloca en fila envuelta desde 480 px.
 - **Verificación (16 dic 2026):** 261/261 comprobaciones en Chromium contra el build de producción y Supabase real en 320×568, 360×640, 390×844 (flujo móvil completo: login, inicio, editor con subida de dos fotos, vista, modal de borrar y borrado real, calendario, búsqueda, Ajustes y cierre de sesión), 768×1024, 1280×900 y 844×390 (auditoría de las seis pantallas): sin desbordes horizontales, página centrada con su ancho máximo, cabecera alineada o centrada, todos los controles visibles con altura ≥44 px, navegación inferior fija y táctil con hueco reservado, rejillas de fotos y filtros adaptables, acciones de exportación apiladas o en fila según ancho, modal en hoja inferior (móvil) y centrado (escritorio), calendario táctil, correo largo sin desbordar a 320 px, sin errores de página ni datos sensibles en consola. Cuenta temporal y datos de prueba eliminados; bucket vacío.
+
+## Compatibilidad (Paso 20)
+
+- **Línea base:** iOS 16.4+ / Safari 16.4+ para el iPhone (principal, PWA instalada), iPadOS 16.4+ / Safari 16.4+ para iPad (secundario), Android Chrome 111+ (secundario) y Chromium actual en escritorio para desarrollo y pruebas automatizadas. iOS 16.4 es la línea base «Baseline Widely Available» que usa Vite 8, cubre con margen todas las funciones modernas del código (la más reciente exige Safari 15.4) y habilita las notificaciones push en apps instaladas si se decide hacer el Paso 27.
+- **Build (`vite.config.ts`):** `build.target` fijado explícitamente a `['chrome111', 'edge111', 'firefox114', 'safari16.4']` para que Oxc transpile la sintaxis a lo que entienden Safari 16.4 y Chrome 111 aunque cambie el valor por defecto de Vite; Vite no añade polyfills de APIs, así que las APIs usadas deben existir en el objetivo. `tsconfig.app.json` (`target: es2023`, `noEmit`) solo comprueba tipos; la sintaxis publicada la decide `build.target`.
+- **Matriz de funciones modernas** (revisadas contra tablas de compatibilidad; todas por debajo del objetivo):
+
+| Función | Uso en el proyecto | Safari / iOS mínimo | Chrome mínimo | Notas |
+|---|---|---|---|---|
+| Variables CSS (`--*`, `var()`) | Tokens de `src/styles/tokens.css` | Safari 9.1 / iOS 9.3 | 49 | Sin alternativa necesaria. |
+| `env(safe-area-inset-*)` | Rellenos de `.page`, modal, cabecera y navegación | Safari 11.2 / iOS 11.2 | 69 | En standalone de iOS, 11.3+. |
+| `100dvh` | `.page-centered` y `.app-shell` | Safari 15.4 / iOS 15.4 | 108 | Altura visible real con barras de Safari. |
+| `clamp()` | Títulos, `calendar-cell`, `calendar-grid` | Safari 13.1 / iOS 13.4 | 79 | — |
+| `min()` / `max()` | Ancho de campos y `padding-inline` de cabecera | Safari 11.1 / iOS 11.3 | 79 | — |
+| `gap` en flexbox | Todas las pilas y filas flex | Safari 14.1 / iOS 14.5 | 84 | — |
+| CSS Grid | Calendario, rejillas de fotos, filtros | Safari 10.1 / iOS 10.3 | 57 | — |
+| `aspect-ratio` | Miniaturas de fotos | Safari 15 / iOS 15 | 88 | — |
+| `inset` | Fondos de modal, botón de archivo | Safari 14.1 / iOS 14.5 | 87 | — |
+| `overflow-wrap: anywhere` | `.lead`, `.tag-chip`, navegación inferior | Safari 15.4 / iOS 15.4 | 80 | — |
+| `:focus-visible` | Foco visible de controles | Safari 15.4 / iOS 15.4 | 86 | — |
+| `prefers-color-scheme`, `prefers-reduced-motion`, `hover: hover` | Tema, animaciones y hover | Safari 12.1 / 10.1 / 9 (iOS 12.2 / 10.3 / 9) | 76 / 74 / 41 | — |
+| `color-scheme` | Formularios nativos y scrollbar | Safari 13 / iOS 13 | 81 | — |
+| `text-size-adjust` (con `-webkit-`) | `src/index.css` | iOS Safari 6+ (prefijado) | 54 | Evita el inflado de texto en iOS. |
+| Animaciones y transiciones CSS | Entrada de página y modal, hover, botones | Safari 9 / iOS 9 | 43 | Desactivadas con `prefers-reduced-motion: reduce`. |
+| Módulos ES (`type="module"`) | Salida de Vite | Safari 10.1 / iOS 10.3 | 61 | — |
+| `fetch`, `Promise`, `async/await` | Cliente Supabase y API | Safari 10.1 / iOS 10.3 | 55 | — |
+| `matchMedia().addEventListener('change')` | `useTheme` sigue el tema del sistema | Safari 14 / iOS 14 | 84 | — |
+| `crypto.randomUUID()` | Ruta de adjuntos en Storage | Safari 15.4 / iOS 15.4 | 92 | Requiere contexto seguro (HTTPS o localhost). |
+| `Intl.DateTimeFormat('es-ES', …)` | Fechas legibles en `dates.ts` | Safari 10 / iOS 10 | 24 | — |
+| `localStorage` / `sessionStorage` | Sesión Supabase, tema, tamaño y borradores | Safari 4 / iOS 3.2 | 5 | Accesos protegidos con `try/catch`. |
+| Cache Storage (`caches`) | Limpieza al cerrar sesión | Safari 11.1 / iOS 11.3 | 40 | Comprobado con `'caches' in window`. |
+| `Blob` + `URL.createObjectURL` + `<a download>` | Exportación Markdown/JSON; vista previa de imagen | Safari 10.1 / iOS 13 | 14 | En iOS la descarga abre el diálogo de compartir/descargar. |
+| `canvas.toBlob('image/jpeg', calidad)` | Compresión de fotos | Safari 11 / iOS 11 | 50 | — |
+| `<input type="file">` con `accept` y `multiple`; `type="date"` | Fotos y fecha de entrada | Safari 10.1 / iOS 10.3 (fecha: iOS nativo) | 26 / 20 | Selector nativo en iOS. |
+
+- **Dispositivos de prueba reales:**
+  - **Disponible:** PC Windows con Chromium de Playwright (pruebas automatizadas de 320×568 a 1280×900, temas claro/oscuro y movimiento reducido). No equivale a WebKit/Safari real.
+  - **Pendiente de confirmar (manual):** iPhone real de ella; anotar modelo y versión de iOS (requisito: iOS 16.4 o superior). Si tuviera una versión anterior, hay que decidir entre actualizar iOS o bajar la línea base (las funciones usadas llegan hasta Safari 15.4 salvo el push opcional de 16.4). Es el dispositivo clave para los Pasos 21–26 y los criterios de aceptación de la Fase 6.
+  - **Pendiente de concretar (manual):** iPad real (iPadOS 16.4+) y Android real con Chrome 111+, si se dispone de ellos, para las pruebas secundarias.
+- **Verificación (16 dic 2026):** `npm run build` y `npm run lint` sin errores con el objetivo fijado (solo queda el aviso ya conocido del chunk >500 kB); prueba de humo en Chromium contra el build de producción en 390×844: login «Tu rincón para escribir.» carga con 16 px de letra, sin desbordes horizontales ni errores de consola.
 
 ## Pulido y accesibilidad (Paso 19)
 

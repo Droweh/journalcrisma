@@ -1,7 +1,7 @@
 # PLAN.md — Journal online privado
 
 Proyecto de Alberto · Diciembre 2026
-Estado: Fase 5 completada (Paso 19 hecho). Siguiente: Paso 20 (Fase 6).
+Estado: Fase 6 en curso (Paso 20 hecho). Siguiente: Paso 21 (Fase 6).
 
 ## Cómo usar este documento
 
@@ -302,16 +302,18 @@ Estado: ☑ hecho (16 dic 2026)
 
 Objetivo: que al usar «Agregar a pantalla de inicio» funcione como una app sin instalación, sin pasar por ninguna tienda. Es una PWA, y en iOS tiene reglas propias que se diseñan desde el principio.
 
-### Paso 20: Línea base de compatibilidad
+### ~~Paso 20: Línea base de compatibilidad~~ — ✅ hecho (16 dic 2026)
 
 - Definir la versión mínima de iOS y confirmar la del iPhone de ella.
 - Soportar también Android (Chrome) e iPad como secundarios.
 - Configurar el build para transpilar a lo que Safari entiende y revisar cada función moderna contra tablas de compatibilidad.
 - Lista de dispositivos de prueba reales; el iPhone real es lo ideal.
 
+- Resultado: matriz de compatibilidad documentada en `ARCHITECTURE.md` («Compatibilidad (Paso 20)»). Objetivo principal iOS 16.4+ / Safari 16.4+ para el iPhone (PWA instalada), secundarios iPadOS 16.4+ y Android Chrome 111+, y Chromium actual en escritorio para desarrollo; iOS 16.4 coincide con la línea base amplia de Vite 8, cubre con margen todas las funciones modernas usadas (la más reciente exige Safari 15.4) y habilita el push opcional en apps instaladas (Paso 27). `vite.config.ts` fija `build.target` a `['chrome111', 'edge111', 'firefox114', 'safari16.4']` para que el transpilado de sintaxis (Oxc, sin polyfills) no dependa del valor por defecto de Vite. Auditoría de funciones modernas frente a tablas de compatibilidad: variables CSS, `env(safe-area-inset-*)`, `100dvh`, `clamp()`/`min()`/`max()`, `gap` en flexbox, Grid, `aspect-ratio`, `inset`, `overflow-wrap: anywhere`, `:focus-visible`, medios de preferencia, `color-scheme`, `text-size-adjust`, módulos ES, `fetch`/`async`, `matchMedia.addEventListener`, `crypto.randomUUID`, `Intl`, `localStorage`/Cache Storage, `Blob`/`download` y `canvas.toBlob`, todas compatibles con el objetivo. Dispositivos de prueba: PC Windows + Chromium (Playwright) disponibles para desarrollo; pendiente manual confirmar modelo y versión de iOS del iPhone real de ella (si fuera anterior a 16.4, revisar la línea base) y concretar equipos reales iPad/Android. Build, lint y prueba de humo en Chromium contra el build de producción (login 390×844 sin errores ni desbordes) correctos.
+
 Entregable: matriz de compatibilidad documentada.
 
-Estado: ☐ pendiente
+Estado: ☑ hecho (16 dic 2026)
 
 ### Paso 21: Responsive total con las particularidades de Safari
 
@@ -466,6 +468,7 @@ Estado: ☐ pendiente
 
 ## Registro de cambios del plan
 
+- **16 dic 2026:** Paso 20 completado: línea base de compatibilidad documentada (iOS/iPadOS 16.4+, Android Chrome 111+), `build.target` fijado para Safari 16.4/Chrome 111, auditoría de funciones modernas y lista de dispositivos con el iPhone real pendiente de confirmar. Fase 6 en curso.
 - **16 dic 2026:** Paso 19 completado: transiciones suaves con respeto a `prefers-reduced-motion`, estados vacíos con personalidad, mensajes de error amables, bienvenida cálida en login, enlace de salto al contenido, foco visible por teclado y tamaño de letra ajustable persistente; contraste AA revalidado y verificación en escritorio y móvil de 320 px. Fase 5 cerrada.
 - **16 dic 2026:** Paso 18 completado: interfaz responsive móvil primero verificada de 320 px a escritorio, con zonas táctiles cómodas, navegación inferior fija, modales en hoja inferior, rejillas y filtros adaptables y sin desbordes horizontales en todas las pantallas. Fase 5 en curso.
 - **16 dic 2026:** Paso 17 completado: sistema de diseño con tokens claro/oscuro, tema system/light/dark persistente, tipografía Fraunces/Inter y componentes base Button, Field, Card y Modal; todas las pantallas migradas, confirmaciones en Modal y selector de tema en Ajustes. Fase 5 en curso.
