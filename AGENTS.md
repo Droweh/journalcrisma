@@ -42,7 +42,7 @@
 - Fase 0 completada (documentación).
 - Fase 1 completada (Pasos 1–3): alcance MVP, journal de una sola cuenta y dirección visual «cálido de cuaderno».
 - Fase 2 completada (Pasos 4–6): React + Vite + TypeScript, repo/Actions/Pages y proyecto Supabase `ejljkeqdevczmpabedlp` conectado a la página de prueba.
-- Fase 3 en curso: Pasos 7–8 completados (login por correo + contraseña larga, sin enlace mágico/Google/OTP en el MVP y 2FA aplazada; esquema de base de datos documentado en `ARCHITECTURE.md`).
-- Siguiente paso: Paso 9 — crear las tablas con RLS activo y superar la prueba de aislamiento con una segunda cuenta de prueba.
+- Fase 3 en curso: Pasos 7–9 completados (login por correo + contraseña larga, sin enlace mágico/Google/OTP en el MVP y 2FA aplazada; esquema de base de datos documentado; tablas `entries`, `tags` y `entry_tags` creadas con RLS activo, bucket privado `attachments` y prueba de aislamiento superada).
+- Siguiente paso: Paso 10 — sesiones y rutas protegidas.
 - Pendiente manual de panel Supabase antes del lanzamiento: configurar SMTP propio (registro público desactivado y Site URL/redirect ya configurados; ver `ARCHITECTURE.md`, Paso 6).
 - Código: esqueleto Vite con cliente Supabase y página de prueba; sin funcionalidad todavía.

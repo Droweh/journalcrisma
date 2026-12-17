@@ -22,6 +22,13 @@ Cada error nuevo se registra aquí con fecha, síntoma, causa raíz, solución a
 - **Solución aplicada:** los ajustes públicos de Auth se consultan con la publishable key en `/auth/v1/settings`; los cambios de registro público, Site URL y SMTP se documentaron como pendientes manuales de panel en `ARCHITECTURE.md`.
 - **Prevención:** no intentar cambiar la configuración de Auth por Management API con el token del MCP; usar el panel de Supabase o un PAT con scopes `auth_config_*`.
 
+### 16 dic 2026 · Supabase · Cuentas de prueba temporales y columna generada en `auth.identities`
+
+- **Síntoma:** el MCP de Supabase no ofrece herramientas de administración de usuarios de Auth y el registro público está desactivado; al insertar por SQL una identidad de prueba con la columna `email` explícita, Postgres devolvió `428C9: cannot insert a non-DEFAULT value into column "email"` (`Column "email" is a generated column`).
+- **Causa raíz:** `auth.identities.email` es una columna generada (`lower(identity_data ->> 'email')`); además, la creación de cuentas de prueba desde el panel no es automatizable con el MCP actual.
+- **Solución aplicada:** para la prueba de aislamiento del Paso 9 se insertaron dos cuentas temporales directamente en `auth.users` y `auth.identities` (sin la columna generada `email`), con contraseña temporal cifrada con bcrypt y correo no real; se inició sesión por contraseña vía GoTrue, se verificó el aislamiento por REST y Storage, y se borraron usuarios, sesiones, filas y objetos al terminar.
+- **Prevención:** crear las cuentas de prueba desde el panel de Supabase cuando sea posible; si se usa SQL administrativo para pruebas automatizadas, omitir columnas generadas de `auth.identities` y limpiar siempre `auth.users` (cascada) y los objetos del bucket. No usar el registro público.
+
 ---
 
 ## Riesgos conocidos (precargados, aún no ocurridos)

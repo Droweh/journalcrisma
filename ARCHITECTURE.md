@@ -2,7 +2,7 @@
 
 Mapa general del proyecto. Se actualiza cada vez que se agrega o cambia un módulo.
 
-Estado: Fase 3 en curso (Paso 8 hecho). Proyecto Supabase conectado; login por contraseña y esquema de base de datos diseñados; sin funcionalidad todavía.
+Estado: Fase 3 en curso (Paso 9 hecho). Proyecto Supabase con auth por contraseña, tablas creadas con RLS activo, bucket privado de adjuntos y prueba de aislamiento superada; sin funcionalidad todavía.
 
 ## Servicios externos (Paso 6)
 
@@ -74,6 +74,7 @@ El contenido de las entradas nunca se escribe en logs.
 | 16 dic 2026 | Dirección visual «cálido de cuaderno» | Papel crema, tinta marrón y acento terracota; Fraunces para títulos e Inter para cuerpo; sensación íntima y tranquila. Detalle en «Dirección visual». |
 | 16 dic 2026 | Repo público `Droweh/journalcrisma` con GitHub Actions | Pages gratuito exige repo público; el repo solo contiene código y configuración, nunca claves ni datos reales. Ruta base `/journalcrisma/`. |
 | 16 dic 2026 | Proyecto Supabase `ejljkeqdevczmpabedlp` con clave pública `publishable` | Auth por correo/contraseña, PostgreSQL y Storage con RLS sin backend propio. La clave pública se inyecta en build; las secretas (`service_role`/`sb_secret_…`) nunca entran al repo. |
+| 16 dic 2026 | RLS por dueño y bucket privado `attachments` (Paso 9) | Solo `authenticated` con `(select auth.uid()) = owner_id` accede a filas y archivos propios; sin acceso anónimo ni URLs públicas. |
 
 ## Autenticación (Paso 7)
 
@@ -84,9 +85,9 @@ El contenido de las entradas nunca se escribe en logs.
 - **Cuenta:** registro público desactivado; la cuenta se crea a mano desde el panel (Paso 31). El restablecimiento por correo funcionará cuando el SMTP propio esté configurado.
 - **Implementación:** pantalla de login en el Paso 12; sesión persistente, expiración y rutas protegidas en el Paso 10.
 
-## Base de datos (Paso 8)
+## Base de datos (Pasos 8–9)
 
-Diseño para PostgreSQL de Supabase, tablas en `public`. RLS se activa al crear las tablas en el Paso 9: toda fila lleva `owner_id` y las políticas lo comparan con `auth.uid()`. Sin cifrado extremo a extremo: `content` se guarda como texto (Markdown recomendado, se confirma en el Paso 13) para permitir búsqueda y export directos. El cliente no usa `owner_id` como fuente de permisos; por defecto toma `auth.uid()`.
+Diseño para PostgreSQL de Supabase, tablas en `public`. RLS está activo desde el Paso 9: toda fila lleva `owner_id` y las políticas lo comparan con `auth.uid()`. Sin cifrado extremo a extremo: `content` se guarda como texto (Markdown recomendado, se confirma en el Paso 13) para permitir búsqueda y export directos. El cliente no usa `owner_id` como fuente de permisos; por defecto toma `auth.uid()`.
 
 ### `entries`
 
@@ -130,7 +131,7 @@ Diseño para PostgreSQL de Supabase, tablas en `public`. RLS se activa al crear 
 - FK `(tag_id, owner_id)` → `tags(id, owner_id)` `on delete cascade`.
 - Compartir `owner_id` impide enlazar entradas o etiquetas de otro dueño.
 
-### `attachments` (se crea en el Paso 15 si se implementan fotos)
+### `attachments` (tabla aplazada al Paso 15 si se implementan fotos; el bucket privado ya existe desde el Paso 9)
 
 | Columna | Tipo | Restricciones / uso |
 |---|---|---|
@@ -152,6 +153,16 @@ Diseño para PostgreSQL de Supabase, tablas en `public`. RLS se activa al crear 
 - Búsqueda del MVP: `title ilike` / `content ilike` sobre filas propias; con poco volumen no necesita índice. Si se vuelve lenta, añadir GIN `pg_trgm` o full-text en español sin cambiar columnas.
 - Exportación: lee filas propias (`owner_id = auth.uid()`); sin descifrado ni transformación de contenido.
 - Migración futura a cifrado: reescribir `content`/`title` cifrados y mover la búsqueda al cliente; el resto del esquema no cambia.
+
+## Seguridad de datos (Paso 9)
+
+- **Migración aplicada:** `20261217002516 · create_journal_schema_and_rls` (Supabase MCP). Crea `entries`, `tags`, `entry_tags`, el trigger `entries_set_updated_at`, los índices del Paso 8, activa RLS y crea el bucket privado `attachments`.
+- **Tablas y RLS:** RLS activo en `entries`, `tags` y `entry_tags`. Una política `for all` por tabla (`entries_owner_all`, `tags_owner_all`, `entry_tags_owner_all`), solo para `authenticated`, con `using ((select auth.uid()) = owner_id)` y `with check ((select auth.uid()) = owner_id)`. `owner_id` toma `auth.uid()` por defecto y no puede cambiarse a otro dueño.
+- **Permisos Data API:** `public`, `anon` y `authenticated` sin privilegios por defecto; solo `authenticated` recibe `select, insert, update, delete` sobre las tres tablas; `service_role` conserva acceso total. Sin JWT, PostgREST responde 401/42501. Las FK compuestas `(entry_id, owner_id)` y `(tag_id, owner_id)` impiden enlazar filas de otro dueño.
+- **Trigger `updated_at`:** `entries_set_updated_at` llama a `public.set_updated_at()` (`security invoker`, `search_path = ''`, `EXECUTE` revocado de `public`, `anon` y `authenticated`) y fija `new.updated_at = pg_catalog.now()` en cada `UPDATE`.
+- **Storage:** bucket privado `attachments` (`public = false`, límite 5 MiB, MIME `image/jpeg`, `image/png`, `image/webp`). Políticas en `storage.objects` (`attachments_select_own`, `attachments_insert_own`, `attachments_update_own`, `attachments_delete_own`), solo `authenticated`, que exigen `bucket_id = 'attachments'` y `(storage.foldername(name))[1] = (select auth.uid())::text`; las de `UPDATE` llevan `USING` y `WITH CHECK`. La ruta convenida es `<owner_id>/<entry_id>/<uuid>.<ext>`. Las URLs públicas no funcionan; la app usará URLs firmadas temporales (Paso 15).
+- **Prueba de aislamiento superada (16 dic 2026):** con dos cuentas temporales creadas en `auth.users`/`auth.identities` por SQL administrativo (el MCP no expone Auth Admin y el registro público está desactivado) y sesiones reales de GoTrue, la cuenta A creó entrada, etiqueta, enlace y una imagen; la cuenta B no vio, editó, borró, enlazó, subió, descargó, firmó ni borró nada de A; tampoco pudo suplantar `owner_id`; A y B no se vieron entre sí; anon y la URL pública fueron rechazados; A y B pudieron borrar solo lo propio. Las cuentas, filas y objetos de prueba se eliminaron por completo (0 usuarios, 0 filas, 0 objetos) y el bucket `attachments` quedó vacío.
+- **Advisors:** seguridad y salud sin hallazgos; rendimiento solo con avisos INFO de FK sin índice en `entry_tags` (volumen personal, no bloquea).
 
 ## Dirección visual (Paso 3)
 

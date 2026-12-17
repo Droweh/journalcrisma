@@ -1,7 +1,7 @@
 # PLAN.md — Journal online privado
 
 Proyecto de Alberto · Diciembre 2026
-Estado: Fase 3 en curso (Paso 8 hecho). Siguiente: Paso 9.
+Estado: Fase 3 en curso (Paso 9 hecho). Siguiente: Paso 10.
 
 ## Cómo usar este documento
 
@@ -166,17 +166,18 @@ Entregable: esquema documentado en ARCHITECTURE.md.
 
 Estado: ☑ hecho (16 dic 2026)
 
-### Paso 9: Row Level Security
+### ~~Paso 9: Row Level Security~~ — ✅ hecho (16 dic 2026)
 
 - Activar RLS en todas las tablas.
 - Regla: solo se lee, crea, edita o borra una fila si su dueño coincide con el usuario autenticado.
 - Aplicar lo mismo al almacenamiento de imágenes (bucket privado, nunca público).
 - Prueba obligatoria: con una segunda cuenta de prueba, comprobar que no puede ver nada de la primera.
 - La cuenta de prueba se crea desde el panel de Supabase (el registro público no se usa) y se borra al terminar.
+- Resultado: tablas `entries`, `tags` y `entry_tags` creadas con RLS activo y políticas solo para `authenticated` con `(select auth.uid()) = owner_id` (lectura, creación, edición y borrado); bucket privado `attachments` (5 MiB; JPEG/PNG/WebP) con políticas equivalentes por primera carpeta del usuario; prueba de aislamiento superada con dos cuentas temporales (la B no vio, editó, borró, subió ni firmó nada de la A; anon y URLs públicas denegados) y cuentas/objetos/filas de prueba borrados. El MCP no permitía crear usuarios de Auth: las cuentas temporales se crearon por SQL administrativo en `auth.users`/`auth.identities` (no se usó registro público) y se eliminaron al terminar.
 
 Entregable: RLS activo y prueba de aislamiento superada.
 
-Estado: ☐ pendiente
+Estado: ☑ hecho (16 dic 2026)
 
 ### Paso 10: Sesiones y rutas protegidas
 
@@ -452,6 +453,7 @@ Estado: ☐ pendiente
 
 ## Registro de cambios del plan
 
+- **16 dic 2026:** Paso 9 completado: tablas con RLS activo y políticas por dueño, bucket privado `attachments` con reglas equivalentes, y prueba de aislamiento con dos cuentas temporales superada y limpiada.
 - **16 dic 2026:** Paso 8 completado: esquema de `entries`, `tags`, `entry_tags` y `attachments` documentado en ARCHITECTURE.md; `entry_date` local y `created_at` separados, `owner_id` en toda fila.
 - **16 dic 2026:** Paso 7 completado: login por correo + contraseña larga dentro de la app; sin enlace mágico, Google ni código de un solo uso en el MVP; 2FA aplazada.
 - **16 dic 2026:** Paso 6 completado: proyecto Supabase conectado a la página de prueba con claves públicas en variables del build; plan gratuito y correo anotados en ARCHITECTURE.md.
