@@ -36,6 +36,13 @@ Cada error nuevo se registra aquí con fecha, síntoma, causa raíz, solución a
 - **Solución aplicada:** `useAuth` limpia `localStorage`, `sessionStorage` y Cache Storage con prefijo `journalcrisma` antes de llamar a `signOut({ scope: 'local' })`, y reinicia estado y sesión en `finally`.
 - **Prevención:** ejecutar la limpieza de datos locales antes de disparar eventos que cambian de pantalla; probar el logout con datos locales y caché presentes y con la UI ya en el login.
 
+### 16 dic 2026 · Pruebas E2E · Esperas prematuras con `HashRouter` y selectores compartidos
+
+- **Síntoma:** en la verificación del Paso 14 varias comprobaciones fallaron aunque la funcionalidad era correcta: la navegación inferior parecía seguir visible en la vista, la lista renderizada incluía las etiquetas y un filtro parecía no responder. Además, una comprobación de error sin conexión pulsó el botón «Reintentar» del editor antes de que terminara la navegación al inicio.
+- **Causa raíz:** `waitForFunction(() => location.hash === ...)` se resolvió antes de que React Router confirmara la nueva pantalla; los selectores de encabezado o listas coincidían también con la pantalla anterior o con las etiquetas de la vista; y algunas esperas fijas de 600 ms eran menores que el debounce más la latencia de red.
+- **Solución aplicada:** esperar elementos propios de la pantalla destino (`.entry-view-page .entry-article`), acotar selectores a `.markdown-body` o al contenedor del filtro, esperar los estados «Buscando…»/resultados y ubicar los avisos por su texto antes de pulsar su botón.
+- **Prevención:** en pruebas E2E con `HashRouter`, esperar por un elemento exclusivo de la ruta destino y no solo por el cambio de hash; acotar selectores que puedan repetirse entre pantallas; evitar esperas fijas para operaciones con debounce.
+
 ---
 
 ## Riesgos conocidos (precargados, aún no ocurridos)

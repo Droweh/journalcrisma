@@ -1,4 +1,5 @@
 import type { EntryFields } from './entriesApi'
+import { normalizeMood } from './moods'
 
 const DRAFT_PREFIX = 'journalcrisma:draft:'
 
@@ -12,11 +13,19 @@ export function readEntryDraft(entryId: string | null): EntryFields | null {
     if (!raw) return null
     const parsed: unknown = JSON.parse(raw)
     if (!parsed || typeof parsed !== 'object') return null
-    const { entryDate, title, content } = parsed as Record<string, unknown>
+    const { entryDate, title, content, mood, tags } = parsed as Record<string, unknown>
     if (typeof entryDate !== 'string' || typeof title !== 'string' || typeof content !== 'string') {
       return null
     }
-    return { entryDate, title, content }
+    return {
+      entryDate,
+      title,
+      content,
+      mood: normalizeMood(mood),
+      tags: Array.isArray(tags)
+        ? tags.filter((tag): tag is string => typeof tag === 'string')
+        : [],
+    }
   } catch {
     return null
   }

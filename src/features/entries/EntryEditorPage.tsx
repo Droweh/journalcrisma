@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { isValidEntryDate, todayLocalDate } from '../../lib/dates'
-import { createEntry, getEntry, updateEntry } from './entriesApi'
-import type { ApiResult, EntryFields, EntryRecord } from './entriesApi'
+import { getEntry, saveEntry } from './entriesApi'
+import type { EntryFields, SaveResult } from './entriesApi'
 import { readEntryDraft, removeEntryDraft, writeEntryDraft } from './drafts'
 import { MarkdownContent } from './MarkdownContent'
+import { MOODS, normalizeMood } from './moods'
 
 type EntryEditorPageProps = {
   entryId: string | null
@@ -22,8 +23,21 @@ function hasMeaningfulContent(fields: EntryFields) {
   return fields.title.trim() !== '' || fields.content.trim() !== ''
 }
 
+function tagsKey(tags: string[]) {
+  return tags
+    .map((tag) => tag.toLocaleLowerCase('es'))
+    .sort()
+    .join('\u0000')
+}
+
 function sameFields(a: EntryFields, b: EntryFields) {
-  return a.entryDate === b.entryDate && a.title === b.title && a.content === b.content
+  return (
+    a.entryDate === b.entryDate &&
+    a.title === b.title &&
+    a.content === b.content &&
+    a.mood === b.mood &&
+    tagsKey(a.tags) === tagsKey(b.tags)
+  )
 }
 
 export function EntryEditorPage({ entryId }: EntryEditorPageProps) {
@@ -38,6 +52,8 @@ export function EntryEditorPage({ entryId }: EntryEditorPageProps) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [preview, setPreview] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
+  const [tagInput, setTagInput] = useState('')
+  const [tagError, setTagError] = useState<string | null>(null)
 
   const fieldsRef = useRef<EntryFields | null>(null)
   const entryIdRef = useRef<string | null>(entryId)
@@ -90,17 +106,24 @@ export function EntryEditorPage({ entryId }: EntryEditorPageProps) {
       setErrorMessage(null)
     }
 
-    let result: ApiResult<EntryRecord>
+    let result: SaveResult
     try {
-      result = currentId
-        ? await updateEntry(currentId, currentFields)
-        : await createEntry(currentFields)
+      result = await saveEntry(currentId, currentFields)
     } catch {
       result = { ok: false }
     }
     savingRef.current = false
 
     if (!result.ok) {
+      if (!currentId && result.partialId) {
+        // La fila ya existe aunque fallaran sus etiquetas: seguir editando esa misma entrada.
+        const partialId = result.partialId
+        entryIdRef.current = partialId
+        removeEntryDraft(null)
+        if (fieldsRef.current) writeEntryDraft(partialId, fieldsRef.current)
+        if (mountedRef.current) navigate(`/entrada/${partialId}/editar`, { replace: true })
+        return
+      }
       if (mountedRef.current) {
         setSaveStatus('error')
         setErrorMessage(SAVE_ERROR_MESSAGE)
@@ -163,6 +186,31 @@ export function EntryEditorPage({ entryId }: EntryEditorPageProps) {
     scheduleSave()
   }
 
+  function handleAddTag() {
+    const current = fieldsRef.current
+    if (!current) return
+    const name = tagInput.trim().replace(/\s+/g, ' ')
+    if (!name) return
+    if (name.length > 40) {
+      setTagError('Cada etiqueta puede tener hasta 40 caracteres.')
+      return
+    }
+    if (current.tags.some((tag) => tag.toLocaleLowerCase('es') === name.toLocaleLowerCase('es'))) {
+      setTagInput('')
+      setTagError(null)
+      return
+    }
+    handleFieldsChange({ ...current, tags: [...current.tags, name] })
+    setTagInput('')
+    setTagError(null)
+  }
+
+  function handleRemoveTag(tag: string) {
+    const current = fieldsRef.current
+    if (!current) return
+    handleFieldsChange({ ...current, tags: current.tags.filter((item) => item !== tag) })
+  }
+
   useEffect(() => {
     mountedRef.current = true
     return () => {
@@ -186,11 +234,15 @@ export function EntryEditorPage({ entryId }: EntryEditorPageProps) {
           entryDate: initialDate,
           title: '',
           content: '',
+          mood: null,
+          tags: [],
         }
         if (cancelled) return
         entryIdRef.current = null
         fieldsRef.current = initial
         setFields(initial)
+        setTagInput('')
+        setTagError(null)
         revisionRef.current = 0
         setLoadState('ready')
         if (draft && hasMeaningfulContent(initial)) {
@@ -223,9 +275,13 @@ export function EntryEditorPage({ entryId }: EntryEditorPageProps) {
         entryDate: result.data.entry_date,
         title: result.data.title,
         content: result.data.content,
+        mood: result.data.mood,
+        tags: result.data.tags,
       }
       const draft = readEntryDraft(entryId)
       entryIdRef.current = entryId
+      setTagInput('')
+      setTagError(null)
       setLoadState('ready')
 
       if (draft && !sameFields(draft, serverFields)) {
@@ -422,6 +478,79 @@ export function EntryEditorPage({ entryId }: EntryEditorPageProps) {
             autoComplete="off"
             onChange={(event) => handleFieldsChange({ ...fields, title: event.target.value })}
           />
+        </div>
+
+        <div className="field field-mood">
+          <label htmlFor="entry-mood">Ánimo</label>
+          <select
+            id="entry-mood"
+            value={fields.mood ?? ''}
+            onChange={(event) =>
+              handleFieldsChange({ ...fields, mood: normalizeMood(event.target.value) })
+            }
+          >
+            <option value="">Sin ánimo</option>
+            {MOODS.map((mood) => (
+              <option key={mood.key} value={mood.key}>
+                {mood.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="field">
+          <label htmlFor="entry-tag">Etiquetas</label>
+          <div className="tag-editor">
+            {fields.tags.length > 0 && (
+              <ul className="tag-list" aria-label="Etiquetas añadidas">
+                {fields.tags.map((tag) => (
+                  <li key={tag} className="tag-chip">
+                    <span>{tag}</span>
+                    <button
+                      type="button"
+                      className="tag-remove"
+                      aria-label={`Quitar etiqueta ${tag}`}
+                      onClick={() => handleRemoveTag(tag)}
+                    >
+                      ×
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="tag-input-row">
+              <input
+                id="entry-tag"
+                type="text"
+                value={tagInput}
+                placeholder="Añade una etiqueta"
+                autoComplete="off"
+                maxLength={40}
+                onChange={(event) => {
+                  setTagInput(event.target.value)
+                  if (tagError) setTagError(null)
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault()
+                    handleAddTag()
+                  }
+                }}
+              />
+              <button
+                type="button"
+                className="button-secondary button-compact"
+                onClick={handleAddTag}
+              >
+                Añadir
+              </button>
+            </div>
+            {tagError && (
+              <p className="field-error" role="alert">
+                {tagError}
+              </p>
+            )}
+          </div>
         </div>
 
         <div className="field">

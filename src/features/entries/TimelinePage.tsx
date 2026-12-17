@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { formatEntryDate } from '../../lib/dates'
 import { listEntries } from './entriesApi'
 import type { EntryListItem } from './entriesApi'
+import { EntryCard } from './EntryCard'
 
 type TimelineState =
   | { status: 'loading' }
@@ -65,25 +65,9 @@ export function TimelinePage() {
 
       {state.status === 'ready' && state.entries.length > 0 && (
         <ul className="entry-list">
-          {state.entries.map((entry) => {
-            const text = entry.content.trim()
-            return (
-              <li key={entry.id} className="entry-card">
-                <Link to={`/entrada/${entry.id}/editar`} className="entry-card-link">
-                  <time dateTime={entry.entry_date} className="entry-date">
-                    {formatEntryDate(entry.entry_date)}
-                  </time>
-                  <h2>{entry.title.trim() || 'Sin título'}</h2>
-                  {text && (
-                    <p className="entry-excerpt">
-                      {text.slice(0, 140)}
-                      {text.length > 140 ? '…' : ''}
-                    </p>
-                  )}
-                </Link>
-              </li>
-            )
-          })}
+          {state.entries.map((entry) => (
+            <EntryCard key={entry.id} entry={entry} />
+          ))}
         </ul>
       )}
     </main>

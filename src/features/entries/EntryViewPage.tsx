@@ -1,0 +1,196 @@
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { formatLongDateWithWeekday } from '../../lib/dates'
+import { removeEntryDraft } from './drafts'
+import { deleteEntry, getEntry } from './entriesApi'
+import type { EntryWithTags } from './entriesApi'
+import { MarkdownContent } from './MarkdownContent'
+import { moodLabel } from './moods'
+
+type ViewState =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'not-found' }
+  | { status: 'ready'; entry: EntryWithTags }
+
+export function EntryViewPage({ entryId }: { entryId: string }) {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [state, setState] = useState<ViewState>({ status: 'loading' })
+  const [reloadKey, setReloadKey] = useState(0)
+  const [confirmingDelete, setConfirmingDelete] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    void getEntry(entryId).then((result) => {
+      if (cancelled) return
+      if (!result.ok) {
+        setState({ status: 'error' })
+        return
+      }
+      if (!result.data) {
+        setState({ status: 'not-found' })
+        return
+      }
+      setState({ status: 'ready', entry: result.data })
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [entryId, reloadKey])
+
+  function handleBack() {
+    if (location.key !== 'default') navigate(-1)
+    else navigate('/')
+  }
+
+  function handleReload() {
+    setState({ status: 'loading' })
+    setReloadKey((key) => key + 1)
+  }
+
+  async function handleConfirmDelete() {
+    if (deleting) return
+    setDeleting(true)
+    setDeleteError(false)
+    const result = await deleteEntry(entryId)
+    if (!result.ok) {
+      setDeleting(false)
+      setDeleteError(true)
+      return
+    }
+    removeEntryDraft(entryId)
+    navigate('/', { replace: true })
+  }
+
+  if (state.status === 'loading') {
+    return (
+      <main className="page page-top">
+        <button type="button" className="button-quiet" onClick={handleBack}>
+          Volver
+        </button>
+        <p className="lead" role="status">
+          Cargando entrada…
+        </p>
+      </main>
+    )
+  }
+
+  if (state.status === 'not-found') {
+    return (
+      <main className="page page-top">
+        <h1>Entrada no encontrada.</h1>
+        <p className="lead">Puede que ya no exista o que no pertenezca a esta cuenta.</p>
+        <Link className="button-primary button-link" to="/">
+          Volver al inicio
+        </Link>
+      </main>
+    )
+  }
+
+  if (state.status === 'error') {
+    return (
+      <main className="page page-top">
+        <h1>No se pudo cargar la entrada.</h1>
+        <div className="form-error editor-error" role="alert">
+          <span>Revisa la conexión e inténtalo de nuevo.</span>
+          <button type="button" className="button-secondary button-compact" onClick={handleReload}>
+            Reintentar
+          </button>
+        </div>
+      </main>
+    )
+  }
+
+  const { entry } = state
+  const mood = moodLabel(entry.mood)
+
+  return (
+    <main className="page page-top entry-view-page">
+      <div className="editor-topbar">
+        <button type="button" className="button-quiet" onClick={handleBack}>
+          Volver
+        </button>
+        <div className="view-actions">
+          <Link
+            className="button-secondary button-compact button-link"
+            to={`/entrada/${entry.id}/editar`}
+          >
+            Editar
+          </Link>
+          <button
+            type="button"
+            className="button-danger button-compact"
+            onClick={() => {
+              setConfirmingDelete(true)
+              setDeleteError(false)
+            }}
+          >
+            Borrar
+          </button>
+        </div>
+      </div>
+
+      {confirmingDelete && (
+        <section className="confirm-panel" aria-labelledby="delete-title">
+          <h2 id="delete-title">¿Borrar esta entrada?</h2>
+          <p>Se eliminará para siempre. Esta acción no se puede deshacer.</p>
+          {deleteError && (
+            <p className="form-error" role="alert">
+              No se pudo borrar. Revisa la conexión e inténtalo de nuevo.
+            </p>
+          )}
+          <div className="confirm-actions">
+            <button
+              type="button"
+              className="button-secondary button-compact"
+              disabled={deleting}
+              onClick={() => {
+                setConfirmingDelete(false)
+                setDeleteError(false)
+              }}
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              className="button-danger button-compact"
+              disabled={deleting}
+              onClick={() => void handleConfirmDelete()}
+            >
+              {deleting ? 'Borrando…' : 'Borrar entrada'}
+            </button>
+          </div>
+        </section>
+      )}
+
+      <article className="entry-article">
+        <time dateTime={entry.entry_date} className="entry-view-date">
+          {formatLongDateWithWeekday(entry.entry_date)}
+        </time>
+        <h1>{entry.title.trim() || 'Sin título'}</h1>
+        {(mood || entry.tags.length > 0) && (
+          <div className="entry-meta">
+            {mood && <span className="mood-badge">{mood}</span>}
+            {entry.tags.length > 0 && (
+              <ul className="tag-list" aria-label="Etiquetas">
+                {entry.tags.map((tag) => (
+                  <li key={tag} className="tag-chip">
+                    {tag}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+        {entry.content.trim() ? (
+          <MarkdownContent content={entry.content} />
+        ) : (
+          <p className="empty-hint">Esta entrada no tiene texto.</p>
+        )}
+      </article>
+    </main>
+  )
+}

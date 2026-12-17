@@ -1,8 +1,13 @@
-import { Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import type { AuthState } from '../features/auth/useAuth'
 import { LoginPage } from '../features/auth/LoginPage'
+import { CalendarPage } from '../features/calendar/CalendarPage'
 import { EntryEditorPage } from '../features/entries/EntryEditorPage'
+import { EntryViewPage } from '../features/entries/EntryViewPage'
 import { TimelinePage } from '../features/entries/TimelinePage'
+import { SearchPage } from '../features/search/SearchPage'
+import { SettingsPage } from '../features/settings/SettingsPage'
+import type { SettingsOutletContext } from '../features/settings/SettingsPage'
 
 function LoadingScreen() {
   return (
@@ -27,6 +32,10 @@ function LoginRoute({ auth }: { auth: AuthState }) {
   return <LoginPage onSignIn={auth.signIn} expired={auth.notice === 'expired'} />
 }
 
+function navLinkClass({ isActive }: { isActive: boolean }) {
+  return isActive ? 'app-nav-link app-nav-link-active' : 'app-nav-link'
+}
+
 function ProtectedLayout({ auth }: { auth: AuthState }) {
   const location = useLocation()
   const navigate = useNavigate()
@@ -41,8 +50,14 @@ function ProtectedLayout({ auth }: { auth: AuthState }) {
     navigate('/login', { replace: true, state: null })
   }
 
+  const hideNav = location.pathname === '/nueva' || location.pathname.startsWith('/entrada/')
+  const outletContext: SettingsOutletContext = {
+    email: auth.session.user.email ?? '',
+    onSignOut: handleSignOut,
+  }
+
   return (
-    <div className="app-shell">
+    <div className={hideNav ? 'app-shell app-shell-focus' : 'app-shell'}>
       <header className="app-header">
         <Link to="/" className="app-brand">
           Journal privado
@@ -51,18 +66,29 @@ function ProtectedLayout({ auth }: { auth: AuthState }) {
           <Link className="button-primary button-compact button-link" to="/nueva">
             Nueva entrada
           </Link>
-          <button
-            type="button"
-            className="button-secondary button-compact"
-            onClick={() => void handleSignOut()}
-          >
-            Cerrar sesión
-          </button>
         </nav>
       </header>
       <div className="app-content">
-        <Outlet />
+        <Outlet context={outletContext} />
       </div>
+      {!hideNav && (
+        <nav className="app-nav" aria-label="Navegación principal">
+          <div className="app-nav-inner">
+            <NavLink to="/" end className={navLinkClass}>
+              Inicio
+            </NavLink>
+            <NavLink to="/calendario" className={navLinkClass}>
+              Calendario
+            </NavLink>
+            <NavLink to="/buscar" className={navLinkClass}>
+              Buscar
+            </NavLink>
+            <NavLink to="/ajustes" className={navLinkClass}>
+              Ajustes
+            </NavLink>
+          </div>
+        </nav>
+      )}
     </div>
   )
 }
@@ -72,6 +98,11 @@ function EntryEditorRoute() {
   return <EntryEditorPage key={id} entryId={id ?? null} />
 }
 
+function EntryViewRoute() {
+  const { id } = useParams()
+  return <EntryViewPage key={id} entryId={id ?? ''} />
+}
+
 export function AppRoutes({ auth }: { auth: AuthState }) {
   return (
     <Routes>
@@ -79,7 +110,11 @@ export function AppRoutes({ auth }: { auth: AuthState }) {
       <Route element={<ProtectedLayout auth={auth} />}>
         <Route index element={<TimelinePage />} />
         <Route path="nueva" element={<EntryEditorPage key="new" entryId={null} />} />
+        <Route path="entrada/:id" element={<EntryViewRoute />} />
         <Route path="entrada/:id/editar" element={<EntryEditorRoute />} />
+        <Route path="calendario" element={<CalendarPage />} />
+        <Route path="buscar" element={<SearchPage />} />
+        <Route path="ajustes" element={<SettingsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

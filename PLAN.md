@@ -1,7 +1,7 @@
 # PLAN.md — Journal online privado
 
 Proyecto de Alberto · Diciembre 2026
-Estado: Fase 4 en curso (Paso 13 hecho). Siguiente: Paso 14.
+Estado: Fase 4 en curso (Paso 14 hecho). Siguiente: Paso 15.
 
 ## Cómo usar este documento
 
@@ -230,13 +230,14 @@ Entregable: crear y editar entradas sin perder texto.
 
 Estado: ☑ hecho (16 dic 2026)
 
-### Paso 14: Lectura y navegación
+### ~~Paso 14: Lectura y navegación~~ — ✅ hecho (16 dic 2026)
 
 - Línea de tiempo, calendario con días marcados, filtro por etiqueta o ánimo y búsqueda de texto.
+- Resultado: inicio con tarjetas de fecha, título, extracto, ánimo y etiquetas que abren la vista `#/entrada/:id`; vista con fecha larga, Markdown seguro, ánimo, etiquetas, editar y borrar con confirmación; editor ampliado con ánimo (catálogo de seis) y etiquetas (reutiliza existentes, sin duplicados por mayúsculas); calendario mensual con navegación, días marcados y panel del día con «Escribir este día»; búsqueda de texto en título y contenido (`ilike` saneado) con filtros por etiqueta y ánimo persistidos en la URL; navegación inferior (Inicio, Calendario, Buscar, Ajustes) oculta en editor y vista; Ajustes provisional con correo y cierre de sesión; estados de carga, vacío, error y reintento en todas las pantallas. Verificado en Chromium móvil contra Supabase real (98/98 comprobaciones); cuenta temporal eliminada y base limpia.
 
 Entregable: poder encontrar cualquier entrada.
 
-Estado: ☐ pendiente
+Estado: ☑ hecho (16 dic 2026)
 
 ### Paso 15: Adjuntos (opcional)
 
@@ -457,6 +458,7 @@ Estado: ☐ pendiente
 
 ## Registro de cambios del plan
 
+- **16 dic 2026:** Paso 14 completado: línea de tiempo con ánimo y etiquetas, vista de entrada con borrado confirmado, editor con ánimo y etiquetas, calendario mensual con días marcados, búsqueda con filtros en URL y navegación inferior; verificado contra Supabase real en móvil.
 - **16 dic 2026:** Paso 13 completado: Markdown confirmado como formato; editor con formato básico, vista previa, autoguardado con estados claros, borradores locales recuperables y rutas protegidas con HashRouter; verificado contra Supabase real en móvil.
 - **16 dic 2026:** Paso 12 completado: mapa de pantallas, rutas hash, flujo de navegación, layout, estados y estructura de carpetas documentados en ARCHITECTURE.md; Fase 4 iniciada.
 - **16 dic 2026:** Paso 11 completado: decisión de no cifrado extremo a extremo en el MVP, motivo, riesgo aceptado y ruta de migración futura documentados en ARCHITECTURE.md; Fase 3 cerrada.
