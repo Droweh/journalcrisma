@@ -1,7 +1,7 @@
 # PLAN.md — Journal online privado
 
 Proyecto de Alberto · Diciembre 2026
-Estado: Fase 6 en curso (Paso 24 hecho). Siguiente: Paso 25 (Fase 6).
+Estado: Fase 6 en curso (Paso 25 hecho). Siguiente: Paso 26 (Fase 6).
 
 ## Cómo usar este documento
 
@@ -370,7 +370,7 @@ Entregable: la sesión persiste al cerrar y reabrir la app instalada.
 
 Estado: ☑ hecho (17 dic 2026)
 
-### Paso 25: Service worker y funcionamiento sin conexión
+### ~~Paso 25: Service worker y funcionamiento sin conexión~~ — ✅ hecho (17 dic 2026)
 
 - Guardar en caché la cáscara de la app para que cargue rápido y abra sin señal.
 - Estrategia de actualización: versionado y aviso de «hay una versión nueva», para evitar el caché viejo.
@@ -378,9 +378,11 @@ Estado: ☑ hecho (17 dic 2026)
 - Pedir almacenamiento persistente; la fuente de verdad es siempre la base de datos.
 - Las apps de la pantalla de inicio están exentas de la limpieza automática de datos de Safari por inactividad.
 
+- Resultado: service worker propio generado en el build por un plugin de `vite.config.ts` a partir de la plantilla `public/sw.js`: la versión es el hash SHA-256 (12 hex) del contenido del build y la precarga incluye `index.html`, JS/CSS con hash, manifiesto, íconos, favicon y Apple touch icon bajo `/journalcrisma/`; no cachea `sw.js` ni peticiones de Supabase o Google Fonts. Se registra solo en producción con scope `/journalcrisma/` y `updateViaCache: 'none'`; la caché versionada `journalcrisma-shell-<versión>` se llena al instalar con `cache: 'reload'` y se limpia la de versiones anteriores al activar. Las navegaciones van a red primero con la copia de `index.html` actualizada y respaldo sin conexión; los recursos propios van a caché primero con respaldo de red, sin interceptar peticiones externas ni métodos distintos de GET (`ignoreVary` en las búsquedas para servir la caché aunque el servidor añada `Vary: Origin`). Actualizaciones: si hay un service worker nuevo en espera aparece el aviso «Hay una versión nueva de Journal.» con botón «Actualizar» (≥44 px, `role=status`, `aria-live=polite`) que envía `SKIP_WAITING`, activa la versión nueva y recarga; si no se pulsa, al cerrar y reabrir la app se activa sola sin intervención; las comprobaciones se repiten al cargar, al volver la conexión y al pasar la app a primer plano. Sin conexión: `useAuth` restaura la sesión guardada al instante (`navigator.onLine === false`, con respaldo a los 5 s o si falla la red) aunque el access token haya vencido, porque auth-js reintenta la renovación unos 30 s; al recuperar conexión se renueva el token, se emite `SESSION_REFRESHED_EVENT` y las pantallas reintentan. El editor guarda borradores `journalcrisma:draft:new` y `journalcrisma:draft:<id>` con fecha, título, texto, ánimo y etiquetas; al fallar la carga de una entrada existente restaura su borrador local y al fallar el guardado avisa; el inicio muestra «Borradores guardados en este dispositivo» (también sin conexión) con enlaces al editor. `syncPendingDrafts` se ejecuta al abrir la app autenticada, al recuperar conexión y al volver a primer plano (nunca mientras se está en el editor; el editor espera la sincronización en curso para no duplicar), guarda en secuencia con `saveEntry`, mueve el borrador parcial a la entrada creada y solo borra el borrador si no cambió mientras tanto; inicio, calendario y búsqueda se recargan solos con `online`, `SESSION_REFRESHED_EVENT` y `DRAFTS_SYNCED_EVENT`. Se pide almacenamiento persistente con `navigator.storage.persist()` al iniciar sesión; la base de datos sigue siendo la fuente de verdad y no hay sincronización en segundo plano (Safari no la soporta). Las apps en pantalla de inicio de iOS están exentas de la limpieza de datos de Safari por inactividad (7 días); aun así el respaldo real son la base de datos y la exportación. Cerrar sesión limpia al instante token, claves `journalcrisma:` y cachés incluso sin conexión y sin permitir que eventos tardíos reautentiquen. Verificación en Chromium con perfil persistente contra el build de producción y Supabase real (88/88 comprobaciones principales + 5/5 extra): service worker activo y controlando con scope y precarga correctos, sin URLs externas en caché; almacenamiento persistente solicitado y contraseña fuera de `localStorage`/consola; apertura sin conexión de la cáscara con estilos, recarga y arranque en frío; borrador nuevo y edición de entrada existente sin conexión, restauración al recargar, aviso de error y lista de borradores con enlace táctil ≥44 px; sincronización al volver la conexión y al reabrir la app (sin duplicados al abrir en `#/nueva`), etiquetas incluidas; arranque en frío sin conexión con token vencido, renovación automática al volver y sincronización; dos actualizaciones versionadas: aviso accesible, activación al pulsar con recarga y limpieza de caché vieja, y activación automática al reabrir sin tocar nada; cierre de sesión sin conexión rápido y sin reautenticación al reconectar; sin desbordes a 320 px, sin errores de página y sin contenido ni contraseña en consola. Cuenta temporal eliminada; solo queda la cuenta real con su entrada; bucket vacío. Pendiente manual: comprobar en el iPhone real la apertura sin conexión y la recepción de una actualización publicada.
+
 Entregable: abre sin conexión y recibe actualizaciones sin intervención de ella.
 
-Estado: ☐ pendiente
+Estado: ☑ hecho (17 dic 2026)
 
 ### Paso 26: Guía de instalación dentro de la app
 
@@ -476,6 +478,7 @@ Estado: ☐ pendiente
 
 ## Registro de cambios del plan
 
+- **17 dic 2026:** Paso 25 completado: service worker generado en el build con versión por hash y precaché de la cáscara, estrategia red-primero para navegación y caché-primero para recursos propios sin tocar Supabase, aviso «Hay una versión nueva de Journal.» con «Actualizar» y activación automática al reabrir, borradores locales sincronizados al abrir/volver conexión/visibilidad sin duplicados, restauración de sesión sin conexión con token vencido, solicitud de almacenamiento persistente y limpieza de sesión/cachés al cerrar; verificado en Chromium con perfil persistente y Supabase real (88/88 + 5/5). Fase 6 en curso.
 - **17 dic 2026:** Paso 24 completado: autenticación dentro de la app instalada con correo + contraseña (sin enlace mágico, OTP ni Google), almacenamiento propio de la app instalada, sesión persistente con access token de 1 h y refresh automático, expiración con aviso y retorno a la ruta pedida, y orden recomendado instalar primero y luego iniciar sesión; verificado en Chromium con perfil persistente y Supabase real (54/54). Fase 6 en curso.
 - **17 dic 2026:** Paso 23 completado: comportamiento como app standalone con navegación propia (inferior + «Volver» con retorno seguro), enlaces internos por hash sin recargas, `overscroll-behavior: none` contra rebote y recarga gestual, y barra de estado/tema dinámica clara u oscura antes de pintar y al cambiar de tema; verificado en móvil táctil con Supabase real. Fase 6 en curso.
 - **17 dic 2026:** Paso 22 completado: identidad de app con manifiesto (nombre «Journal privado», nombre corto «Journal», colores de tema y fondo, `standalone`, `start_url`/`scope` `/journalcrisma/`), íconos PNG 192/512 y maskable, Apple touch icon 180, pantalla de arranque sin destello blanco en claro/oscuro y verificación del manifiesto e íconos en Chromium. Fase 6 en curso.

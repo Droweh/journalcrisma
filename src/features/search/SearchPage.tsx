@@ -4,6 +4,7 @@ import { Button, ButtonLink } from '../../components/Button'
 import { EmptyState } from '../../components/EmptyState'
 import { Field } from '../../components/Field'
 import { EntryCard } from '../entries/EntryCard'
+import { DRAFTS_SYNCED_EVENT, SESSION_REFRESHED_EVENT } from '../../lib/events'
 import { listTags, searchEntries } from '../entries/entriesApi'
 import type { EntryListItem, TagOption } from '../entries/entriesApi'
 import { MOODS, normalizeMood } from '../entries/moods'
@@ -67,6 +68,21 @@ export function SearchPage() {
       window.clearTimeout(timer)
     }
   }, [q, tagParam, mood, reloadKey])
+
+  useEffect(() => {
+    function handleReload() {
+      setTagsReloadKey((key) => key + 1)
+      setReloadKey((key) => key + 1)
+    }
+    window.addEventListener('online', handleReload)
+    window.addEventListener(SESSION_REFRESHED_EVENT, handleReload)
+    window.addEventListener(DRAFTS_SYNCED_EVENT, handleReload)
+    return () => {
+      window.removeEventListener('online', handleReload)
+      window.removeEventListener(SESSION_REFRESHED_EVENT, handleReload)
+      window.removeEventListener(DRAFTS_SYNCED_EVENT, handleReload)
+    }
+  }, [])
 
   const tags = tagsState.status === 'ready' ? tagsState.tags : []
   const selectedTagValue = tags.some((tag) => tag.id === tagParam) ? tagParam : ''

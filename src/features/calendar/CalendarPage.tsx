@@ -12,6 +12,7 @@ import {
   shiftMonth,
   todayLocalDate,
 } from '../../lib/dates'
+import { DRAFTS_SYNCED_EVENT, SESSION_REFRESHED_EVENT } from '../../lib/events'
 import { listEntriesForMonth } from '../entries/entriesApi'
 import type { CalendarEntry } from '../entries/entriesApi'
 
@@ -55,6 +56,20 @@ export function CalendarPage() {
       cancelled = true
     }
   }, [monthKey, reloadKey])
+
+  useEffect(() => {
+    function handleReload() {
+      setReloadKey((key) => key + 1)
+    }
+    window.addEventListener('online', handleReload)
+    window.addEventListener(SESSION_REFRESHED_EVENT, handleReload)
+    window.addEventListener(DRAFTS_SYNCED_EVENT, handleReload)
+    return () => {
+      window.removeEventListener('online', handleReload)
+      window.removeEventListener(SESSION_REFRESHED_EVENT, handleReload)
+      window.removeEventListener(DRAFTS_SYNCED_EVENT, handleReload)
+    }
+  }, [])
 
   const viewStatus =
     state.status === 'ready' && state.monthKey === monthKey

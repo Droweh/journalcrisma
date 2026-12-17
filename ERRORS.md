@@ -64,6 +64,20 @@ Cada error nuevo se registra aquí con fecha, síntoma, causa raíz, solución a
 - **Solución aplicada:** el centrado vertical usa `margin-top: auto` en el primer hijo y `margin-bottom: auto` en el último; el textarea usa `clamp(8rem, 40dvh, 17rem)` y `clamp(7.5rem, 32dvh, 10rem)` con poca altura; `useKeepActiveFieldVisible` desplaza la página tras `focusin`/`resize`/`visualViewport.resize` para dejar el campo activo dentro del viewport visual con 16 px de margen.
 - **Prevención:** no usar `justify-content: center` en contenedores desplazables con contenido de altura variable; limitar alturas de campos grandes con `dvh` y probar con el viewport encogido (teclado simulado) en vertical y horizontal.
 
+### 17 dic 2026 · PWA / Service worker · Recursos precargados no servidos sin conexión por `Vary: Origin`
+
+- **Síntoma:** en la verificación del Paso 25, con el service worker activo y la caché de precarga completa, al recargar sin conexión el `index.html` abría pero los CSS y JS propios fallaban con `net::ERR_FAILED` y la app quedaba sin estilos ni montar.
+- **Causa raíz:** el servidor de vista previa responde con `Vary: Origin`; las respuestas guardadas en la caché de precarga quedaban asociadas a esa cabecera y `caches.match(request)` no las encontraba cuando la petición de la página difería en cabeceras/modo, así que el service worker intentaba ir a red y fallaba sin conexión.
+- **Solución aplicada:** las búsquedas en caché del service worker (respaldo de navegación y recursos estáticos) usan `{ ignoreVary: true }`, de modo que sirven la copia cacheada de recursos propios del mismo origen aunque el servidor añada `Vary`.
+- **Prevención:** al cachear recursos estáticos propios con nombres versionados, no depender de cabeceras variables del servidor al recuperarlos; probar la recarga sin conexión contra un servidor que envíe `Vary: Origin` (no solo contra Pages) y comprobar que CSS y JS salen de la caché.
+
+### 17 dic 2026 · Auth / Offline · Arranque sin conexión retenido con access token vencido y cierre de sesión bloqueado
+
+- **Síntoma:** en la verificación del Paso 25, al arrancar en frío sin conexión con el access token vencido la app se quedaba en «Comprobando sesión…», no aparecía la cáscara autenticada ni la lista de borradores; además, cerrar sesión sin conexión con el token vencido podía tardar hasta ~30 s en volver al login.
+- **Causa raíz:** `supabase.auth.getSession()` de auth-js ejecuta `_recoverAndRefresh` y, si el token venció y la red falla, `_refreshAccessToken` reintenta con espera exponencial hasta agotar la ventana de refresco (~30 s) antes de rechazar; mientras tanto `getSession()` queda pendiente, las consultas de datos de supabase-js esperan esa sesión y `listEntries()` retenía la pantalla de inicio. El respaldo de `useAuth` solo se activaba cuando `getSession()` se resolvía o rechazaba y `TimelinePage` solo pintaba los borradores en estado de error. `signOut()` esperaba a `initializePromise` antes de limpiar la sesión.
+- **Solución aplicada:** con `navigator.onLine === false` y sesión guardada en `sb-…-auth-token`, `useAuth` entra al instante en la cáscara autenticada y emite `SESSION_REFRESHED_EVENT` cuando auth-js renueva el token al volver la red; además hay un respaldo de 5 s si `getSession()` sigue pendiente y se usa la sesión guardada si falla por red. `TimelinePage` muestra los borradores pendientes también sin conexión mientras carga. `signOut` limpia token, claves y cachés locales y pasa la UI al login de inmediato aunque la red o auth-js sigan pendientes, ignorando eventos tardíos para no reautenticar.
+- **Prevención:** no bloquear la apertura sin conexión esperando la inicialización/renovación de auth-js si hay una sesión persistida; mostrar borradores locales sin depender de peticiones de red; el cierre de sesión local debe completarse sin red y sin esperar la inicialización de auth; probar arranque en frío sin conexión con access token vencido y cierre de sesión en ese estado.
+
 ---
 
 ## Riesgos conocidos (precargados, aún no ocurridos)
@@ -86,11 +100,11 @@ Cada error nuevo se registra aquí con fecha, síntoma, causa raíz, solución a
 
 ### R-03 · PWA · Caché obsoleto del service worker
 
-- **Fecha:** —
+- **Fecha:** — (mitigado en el Paso 25, 17 dic 2026)
 - **Síntoma esperado:** ella sigue viendo una versión vieja después de publicar una actualización.
 - **Causa raíz:** precache sin versionado ni aviso de actualización; `index.html` cacheado indefinidamente.
-- **Solución aplicada:** — (prevención)
-- **Prevención:** versionar la caché, mostrar aviso de «hay una versión nueva», no cachear `index.html` de forma permanente y limpiar cachés viejas al activar.
+- **Solución aplicada:** mitigado en el Paso 25: caché versionada con hash del build, navegación red-primero con actualización de `index.html`, aviso «Hay una versión nueva de Journal.» / «Actualizar», activación automática al reabrir y limpieza de cachés viejas al activar (ver «Service worker y funcionamiento sin conexión (Paso 25)»).
+- **Prevención:** mantener el versionado por contenido del build, no cachear `index.html` de forma permanente y verificar la limpieza de cachés viejas al activar.
 
 ### R-04 · iOS · Sesión separada en modo standalone
 

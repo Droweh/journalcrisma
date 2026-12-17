@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Button, ButtonLink } from '../../components/Button'
 import { EmptyState } from '../../components/EmptyState'
+import { formatEntryDate } from '../../lib/dates'
+import { DRAFTS_SYNCED_EVENT, SESSION_REFRESHED_EVENT } from '../../lib/events'
 import { listEntries } from './entriesApi'
 import type { EntryListItem } from './entriesApi'
+import { listPendingDrafts } from './drafts'
+import type { PendingDraft } from './drafts'
 import { EntryCard } from './EntryCard'
 
 type TimelineState =
@@ -12,6 +17,7 @@ type TimelineState =
 
 export function TimelinePage() {
   const [state, setState] = useState<TimelineState>({ status: 'loading' })
+  const [pendingDrafts, setPendingDrafts] = useState<PendingDraft[]>(() => listPendingDrafts())
   const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
@@ -19,6 +25,7 @@ export function TimelinePage() {
     void listEntries().then((result) => {
       if (cancelled) return
       if (!result.ok) {
+        setPendingDrafts(listPendingDrafts())
         setState({ status: 'error' })
         return
       }
@@ -28,6 +35,21 @@ export function TimelinePage() {
       cancelled = true
     }
   }, [reloadKey])
+
+  useEffect(() => {
+    function handleReload() {
+      setPendingDrafts(listPendingDrafts())
+      setReloadKey((key) => key + 1)
+    }
+    window.addEventListener('online', handleReload)
+    window.addEventListener(SESSION_REFRESHED_EVENT, handleReload)
+    window.addEventListener(DRAFTS_SYNCED_EVENT, handleReload)
+    return () => {
+      window.removeEventListener('online', handleReload)
+      window.removeEventListener(SESSION_REFRESHED_EVENT, handleReload)
+      window.removeEventListener(DRAFTS_SYNCED_EVENT, handleReload)
+    }
+  }, [])
 
   function handleRetry() {
     setState({ status: 'loading' })
@@ -46,6 +68,28 @@ export function TimelinePage() {
             Reintentar
           </Button>
         </div>
+      )}
+
+      {(state.status === 'error' || navigator.onLine === false) && pendingDrafts.length > 0 && (
+        <section className="card offline-drafts" aria-labelledby="offline-drafts-title">
+          <h2 id="offline-drafts-title">Borradores guardados en este dispositivo</h2>
+          <p className="field-hint">Se guardarán en tu journal cuando vuelva la conexión.</p>
+          <ul className="offline-draft-list">
+            {pendingDrafts.map((draft) => (
+              <li key={draft.key}>
+                <Link
+                  className="offline-draft-link"
+                  to={draft.entryId ? `/entrada/${draft.entryId}/editar` : '/nueva'}
+                >
+                  <span>{draft.fields.title.trim() || 'Sin título'}</span>
+                  <span className="offline-draft-date">
+                    {formatEntryDate(draft.fields.entryDate)}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {state.status === 'loading' && (

@@ -4,9 +4,15 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { Button, ButtonLink } from '../../components/Button'
 import { Field } from '../../components/Field'
 import { isValidEntryDate, todayLocalDate } from '../../lib/dates'
+import { SESSION_REFRESHED_EVENT } from '../../lib/events'
 import { getEntry, saveEntry } from './entriesApi'
 import type { EntryFields, SaveResult } from './entriesApi'
-import { readEntryDraft, removeEntryDraft, writeEntryDraft } from './drafts'
+import {
+  readEntryDraft,
+  removeEntryDraft,
+  waitForPendingDraftSync,
+  writeEntryDraft,
+} from './drafts'
 import { MarkdownContent } from './MarkdownContent'
 import { MOODS, normalizeMood } from './moods'
 import { AttachmentManager } from '../attachments/AttachmentManager'
@@ -227,9 +233,37 @@ export function EntryEditorPage({ entryId }: EntryEditorPageProps) {
   }, [])
 
   useEffect(() => {
+    if (saveStatus !== 'error') return
+    function handleOnline() {
+      void attemptSaveRef.current()
+    }
+    window.addEventListener('online', handleOnline)
+    window.addEventListener(SESSION_REFRESHED_EVENT, handleOnline)
+    return () => {
+      window.removeEventListener('online', handleOnline)
+      window.removeEventListener(SESSION_REFRESHED_EVENT, handleOnline)
+    }
+  }, [saveStatus])
+
+  useEffect(() => {
+    if (loadState !== 'error') return
+    function handleOnline() {
+      handleReload()
+    }
+    window.addEventListener('online', handleOnline)
+    window.addEventListener(SESSION_REFRESHED_EVENT, handleOnline)
+    return () => {
+      window.removeEventListener('online', handleOnline)
+      window.removeEventListener(SESSION_REFRESHED_EVENT, handleOnline)
+    }
+  }, [loadState])
+
+  useEffect(() => {
     let cancelled = false
 
     async function load() {
+      await waitForPendingDraftSync()
+      if (cancelled) return
       if (!entryId) {
         const initialDate =
           requestedDate && isValidEntryDate(requestedDate) ? requestedDate : todayLocalDate()
@@ -267,7 +301,22 @@ export function EntryEditorPage({ entryId }: EntryEditorPageProps) {
       const result = await getEntry(entryId)
       if (cancelled) return
       if (!result.ok) {
-        setLoadState('error')
+        const offlineDraft = readEntryDraft(entryId)
+        if (!offlineDraft) {
+          setLoadState('error')
+          return
+        }
+        entryIdRef.current = entryId
+        fieldsRef.current = offlineDraft
+        setFields(offlineDraft)
+        setTagInput('')
+        setTagError(null)
+        revisionRef.current = 0
+        setSaveStatus('error')
+        setErrorMessage(
+          isValidEntryDate(offlineDraft.entryDate) ? SAVE_ERROR_MESSAGE : DATE_ERROR_MESSAGE,
+        )
+        setLoadState('ready')
         return
       }
       if (!result.data) {
