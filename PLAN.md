@@ -1,7 +1,7 @@
 # PLAN.md — Journal online privado
 
 Proyecto de Alberto · Diciembre 2026
-Estado: Fase 3 en curso (Paso 10 hecho). Siguiente: Paso 11.
+Estado: Fase 3 completada (Pasos 7–11 hechos). Siguiente: Paso 12 (Fase 4).
 
 ## Cómo usar este documento
 
@@ -190,17 +190,18 @@ Entregable: flujo de acceso completo funcionando.
 
 Estado: ☑ hecho (16 dic 2026)
 
-### Paso 11: Cifrado extremo a extremo
+### ~~Paso 11: Cifrado extremo a extremo~~ — ✅ hecho (16 dic 2026)
 
 - Con RLS, otros usuarios no ven los datos, pero el administrador y Supabase técnicamente sí. Con cifrado en el navegador usando una frase secreta propia de ella, nadie más puede leerlos.
 - Ventaja: privacidad total.
 - Costo: si ella olvida la frase, los datos se pierden para siempre; no hay búsqueda del lado del servidor; mayor complejidad.
 - Debe decidirse antes de construir el editor: agregarlo después obliga a migrar todo.
 - Decisión resuelta: no. Al llegar aquí solo se registra el motivo y la ruta de migración en ARCHITECTURE.md.
+- Resultado: decisión de no implementar cifrado extremo a extremo en el MVP registrada en `ARCHITECTURE.md` (sección «Cifrado extremo a extremo (Paso 11)»): motivo, riesgo aceptado (Supabase puede leer el contenido), alcance actual (HTTPS, RLS y bucket privado) y ruta de migración futura (frase secreta en el navegador, AES-GCM, búsqueda y filtros en cliente, adjuntos cifrados, exportación y reescritura única de filas). Sin cambios de código ni de esquema.
 
 Entregable: decisión tomada y, si es sí, diseño del manejo de la frase y de la recuperación.
 
-Estado: ☐ pendiente
+Estado: ☑ hecho (16 dic 2026)
 
 ---
 
@@ -454,6 +455,7 @@ Estado: ☐ pendiente
 
 ## Registro de cambios del plan
 
+- **16 dic 2026:** Paso 11 completado: decisión de no cifrado extremo a extremo en el MVP, motivo, riesgo aceptado y ruta de migración futura documentados en ARCHITECTURE.md; Fase 3 cerrada.
 - **16 dic 2026:** Paso 10 completado: sesión persistente con `useAuth`, login por contraseña, ruta protegida provisional, aviso de sesión expirada y cierre de sesión con limpieza total de estado y datos locales/cachés; flujo verificado en navegador móvil.
 - **16 dic 2026:** Paso 9 completado: tablas con RLS activo y políticas por dueño, bucket privado `attachments` con reglas equivalentes, y prueba de aislamiento con dos cuentas temporales superada y limpiada.
 - **16 dic 2026:** Paso 8 completado: esquema de `entries`, `tags`, `entry_tags` y `attachments` documentado en ARCHITECTURE.md; `entry_date` local y `created_at` separados, `owner_id` en toda fila.

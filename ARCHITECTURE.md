@@ -2,7 +2,7 @@
 
 Mapa general del proyecto. Se actualiza cada vez que se agrega o cambia un módulo.
 
-Estado: Fase 3 en curso (Paso 10 hecho). Proyecto Supabase con auth por contraseña, login y sesión persistente funcionando, tablas con RLS activo, bucket privado de adjuntos y prueba de aislamiento superada; sin funcionalidad de journal todavía.
+Estado: Fase 3 completada (Paso 11 hecho). Proyecto Supabase con auth por contraseña, login y sesión persistente funcionando, tablas con RLS activo, bucket privado de adjuntos, prueba de aislamiento superada y decisión de cifrado documentada; sin funcionalidad de journal todavía.
 
 ## Servicios externos (Paso 6)
 
@@ -66,7 +66,7 @@ El contenido de las entradas nunca se escribe en logs.
 | 16 dic 2026 | React + Vite + TypeScript | Ecosistema de componentes, editores y PWA; build estático simple de publicar. |
 | 16 dic 2026 | HashRouter | Pages no reescribe rutas al recargar; el hash evita el 404. |
 | 16 dic 2026 | Login por contraseña larga (Paso 7) | Funciona dentro de la app instalada, sin depender del correo ni saltar a Safari. Sin enlace mágico, Google ni OTP en el MVP; 2FA aplazada. El reset por correo sigue disponible cuando el SMTP esté configurado. |
-| 16 dic 2026 | Sin cifrado extremo a extremo por ahora | RLS impide el acceso de otros usuarios; se prioriza búsqueda en servidor, reset y export simple. Riesgo aceptado: Supabase técnicamente puede leer el contenido. Migración futura: cifrar el contenido en el navegador, mover la búsqueda al cliente y reescribir las filas una vez; el esquema no cambia. |
+| 16 dic 2026 | Sin cifrado extremo a extremo por ahora (Paso 11) | RLS impide el acceso de otros usuarios; se prioriza búsqueda en servidor, reset y export simple. Riesgo aceptado: Supabase técnicamente puede leer el contenido. Motivo, alcance y ruta de migración en «Cifrado extremo a extremo (Paso 11)». |
 | 16 dic 2026 | Fechas `entry_date` + `created_at` | `entry_date` es el día local elegido (una entrada de las 23:30 no cae al día siguiente); `created_at` es auditoría. |
 | 16 dic 2026 | Búsqueda con `ilike` en el MVP | Volumen de un journal personal; full-text en español solo si se vuelve lento. |
 | 16 dic 2026 | Markdown como formato recomendado (confirmar en Paso 13) | Exporta limpio y no encierra el texto en HTML propietario. |
@@ -159,7 +159,36 @@ Diseño para PostgreSQL de Supabase, tablas en `public`. RLS está activo desde 
 - Escritura: el editor crea/edita `entries` y gestiona `entry_tags`; borrar una entrada arrastra etiquetas y adjuntos por FK.
 - Búsqueda del MVP: `title ilike` / `content ilike` sobre filas propias; con poco volumen no necesita índice. Si se vuelve lenta, añadir GIN `pg_trgm` o full-text en español sin cambiar columnas.
 - Exportación: lee filas propias (`owner_id = auth.uid()`); sin descifrado ni transformación de contenido.
-- Migración futura a cifrado: reescribir `content`/`title` cifrados y mover la búsqueda al cliente; el resto del esquema no cambia.
+- Migración futura a cifrado: ver «Cifrado extremo a extremo (Paso 11)».
+
+## Cifrado extremo a extremo (Paso 11)
+
+**Decisión (16 dic 2026): no implementar cifrado extremo a extremo en el MVP.** Se registra aquí el motivo, el alcance real de la protección actual y la ruta de migración futura; este paso no cambia código ni esquema.
+
+### Motivo y riesgo aceptado
+
+- RLS, cuenta única, bucket privado, URLs firmadas y HTTPS protegen frente a otros usuarios de internet. En cambio, el administrador del proyecto Supabase y quien tenga acceso técnico a la base de datos o al bucket pueden leer las entradas y ver los archivos: **no hay cifrado extremo a extremo**.
+- Se acepta ese riesgo para el MVP a cambio de simplicidad, búsqueda con `ilike` en el servidor, restablecimiento de contraseña por correo y exportación directa.
+- El cifrado en el navegador exigiría una frase secreta distinta de la contraseña de acceso. Si ella la olvida, los datos son irrecuperables: ni el restablecimiento de contraseña ni el soporte pueden recuperarlos. También obligaría a búsqueda, filtros y exportación en el cliente, con más complejidad y riesgo de pérdida de texto.
+- La decisión se toma antes de construir el editor porque añadir cifrado después obliga a migrar todos los datos existentes.
+
+### Alcance actual
+
+- En tránsito: HTTPS hacia GitHub Pages y Supabase.
+- En reposo: `entries.title`, `entries.content`, `entries.mood`, `tags.name` y los archivos del bucket `attachments` se guardan legibles para Supabase. La contraseña y los tokens de Auth los gestiona Supabase Auth; no son una clave de cifrado de contenido.
+- Controles compensatorios: RLS por `owner_id` en todas las tablas, bucket privado con reglas por carpeta del usuario, registro público desactivado, claves secretas fuera del repositorio y contenido nunca escrito en logs.
+
+### Ruta de migración futura (solo si se decide cambiar)
+
+1. **Frase y clave:** pedir una frase secreta en el navegador y derivar una clave con Web Crypto (`PBKDF2-SHA-256` con sal aleatoria y muchas iteraciones, o Argon2id si se justifica una dependencia). La frase y la clave viven solo en memoria mientras la sesión esté desbloqueada; no se envían al servidor, no se guardan en el repo, logs ni `localStorage`. Se puede guardar en Supabase la sal, parámetros y un verificador no reversible. La contraseña de Supabase Auth no deriva la clave, para que un restablecimiento de contraseña no rompa el acceso.
+2. **Cifrado de filas:** cifrar `title` y `content` con AES-GCM y un nonce único por escritura, guardando el sobre (versión, nonce y ciphertext en base64/JSON) en las columnas `text` existentes o en columnas nuevas de metadatos si se prefiere. Decidir si también se cifran `mood` y `tags.name`; `entry_date` puede seguir legible para ordenar el calendario o cifrarse con índice local. `created_at` y `updated_at` siguen siendo auditoría.
+3. **Búsqueda y filtros:** sin `ilike` ni full-text en servidor; leer solo las filas propias, descifrar en el cliente y filtrar por texto, etiqueta o ánimo en memoria. El volumen de un journal personal lo permite.
+4. **Adjuntos (Paso 15):** cifrar el archivo en el navegador antes de subirlo al bucket privado (AES-GCM) y descifrarlo en memoria tras la URL firmada; los metadatos sensibles de `attachments` también deben cifrarse o minimizarse. La ruta seguirá usando identificadores, no texto de la entrada.
+5. **Exportación y respaldo:** generar la exportación descifrada en memoria; cualquier copia de respaldo debe guardarse cifrada o en un destino seguro, nunca en el repo. Un respaldo sin la clave es inútil.
+6. **Migración única de datos:** hacer respaldo previo, bloquear escrituras o publicar una versión de mantenimiento, leer las filas legibles del dueño, cifrarlas en el navegador, reescribirlas con RLS y verificar conteo y descifrado antes de activar el cliente que exige la frase. No hay vuelta atrás sin descifrar.
+7. **Recuperación:** si se olvida la frase, los datos se pierden para siempre; la app debe advertirlo antes de activar la función y ofrecer una frase de recuperación o respaldo guardado fuera del navegador. El correo de restablecimiento de Supabase no recupera la clave.
+
+Si en el futuro cambia el modelo de riesgo, esta sección se actualiza con el diseño concreto antes de escribir código.
 
 ## Seguridad de datos (Paso 9)
 

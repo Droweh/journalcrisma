@@ -42,7 +42,7 @@
 - Fase 0 completada (documentación).
 - Fase 1 completada (Pasos 1–3): alcance MVP, journal de una sola cuenta y dirección visual «cálido de cuaderno».
 - Fase 2 completada (Pasos 4–6): React + Vite + TypeScript, repo/Actions/Pages y proyecto Supabase `ejljkeqdevczmpabedlp` conectado a la página de prueba.
-- Fase 3 en curso: Pasos 7–10 completados (login por correo + contraseña larga, sin enlace mágico/Google/OTP en el MVP y 2FA aplazada; esquema de base de datos documentado; tablas `entries`, `tags` y `entry_tags` creadas con RLS activo, bucket privado `attachments` y prueba de aislamiento superada; login, sesión persistente, expiración y cierre con limpieza local funcionando).
-- Siguiente paso: Paso 11 — registrar la decisión de no cifrado extremo a extremo y la ruta de migración en `ARCHITECTURE.md`.
+- Fase 3 completada (Pasos 7–11): login por correo + contraseña larga, sin enlace mágico/Google/OTP en el MVP y 2FA aplazada; esquema de base de datos; tablas `entries`, `tags` y `entry_tags` con RLS activo, bucket privado `attachments` y prueba de aislamiento superada; login, sesión persistente, expiración y cierre con limpieza local funcionando; decisión de no cifrado extremo a extremo y ruta de migración documentadas en `ARCHITECTURE.md`.
+- Siguiente paso: Paso 12 — definir la estructura de la aplicación y el mapa de pantallas en `ARCHITECTURE.md`.
 - Pendiente manual de panel Supabase antes del lanzamiento: configurar SMTP propio (registro público desactivado y Site URL/redirect ya configurados; ver `ARCHITECTURE.md`, Paso 6).
 - Código: esqueleto Vite con login por contraseña, guardia de sesión y vista protegida provisional; sin funcionalidad de journal todavía.
