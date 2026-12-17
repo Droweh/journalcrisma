@@ -1,7 +1,7 @@
 # PLAN.md — Journal online privado
 
 Proyecto de Alberto · Diciembre 2026
-Estado: Fase 6 en curso (Paso 20 hecho). Siguiente: Paso 21 (Fase 6).
+Estado: Fase 6 en curso (Paso 21 hecho). Siguiente: Paso 22 (Fase 6).
 
 ## Cómo usar este documento
 
@@ -315,7 +315,7 @@ Entregable: matriz de compatibilidad documentada.
 
 Estado: ☑ hecho (16 dic 2026)
 
-### Paso 21: Responsive total con las particularidades de Safari
+### ~~Paso 21: Responsive total con las particularidades de Safari~~ — ✅ hecho (17 dic 2026)
 
 - Altura de pantalla: usar unidades de viewport dinámico por la barra dinámica de Safari.
 - Zonas seguras: respetar el notch y la barra inferior.
@@ -324,9 +324,11 @@ Estado: ☑ hecho (16 dic 2026)
 - Táctil: objetivos de al menos 44 px, nada dependiente de hover, gestos que no choquen con los del sistema.
 - Probar vertical y horizontal, desde iPhone SE hasta iPad, y modo claro y oscuro.
 
+- Resultado: `index.html` añade `viewport-fit=cover` e `interactive-widget=resizes-content` al viewport sin desactivar el zoom; `.page-centered` y `.app-shell` usan `100dvh` para la altura dinámica de Safari. Zonas seguras con `env(safe-area-inset-*)` en `.page`, `.page-centered` (arriba), `.app-header` (arriba y lados), `.app-nav` (abajo), `.app-nav-inner` (lados), `.modal-backdrop` (los cuatro lados), `.skip-link` y márgenes de página; login y carga se centran con márgenes automáticos (`:first-child`/`:last-child`) en vez de `justify-content: center` para que en horizontal el contenido no se recorte arriba y siga siendo desplazable. Teclado virtual: hook global `useKeepActiveFieldVisible` (`src/lib/useKeepActiveFieldVisible.ts`) escucha `focusin` y `resize`/`visualViewport.resize` y desplaza la página para dejar visible el campo activo por encima del teclado; el textarea del editor limita su altura con `clamp(8rem, 40dvh, 17rem)` y `@media (max-height: 480px)` `clamp(7.5rem, 32dvh, 10rem)` para que quepa con el teclado abierto. Zoom involuntario: campos con `font-size: max(16px, var(--text-base))` y textarea `max(16px, 1.0625rem)`. Táctil: `touch-action: manipulation` en botones, enlaces, campos y selector de archivos; las reglas `:hover` quedan solo dentro de `(hover: hover)` (incluida la elevación de `.entry-card`); `.tag-remove` mantiene 44 px efectivos con `::after`; en el calendario las celdas miden ≥44 px desde 375 px de ancho (en 320 px quedan en ~38×46 px por la rejilla de 7 columnas, única excepción documentada); no hay gestos táctiles propios que choquen con los del sistema. Verificación en Chromium contra el build de producción y Supabase real (863/863 comprobaciones): login en 8 viewports × claro/oscuro; las 7 pantallas en 375×667, 667×375, 393×852, 852×393, 768×1024, 1024×768, 320×568 y 1280×900 × claro/oscuro (sin desbordes horizontales, controles dentro del viewport y ≥44 px, campos ≥16 px, última tarjeta visible por encima de la navegación fija, modales dentro del viewport, tap real de navegación, `tag-remove` con área efectiva de 44 px, «Muy grande» a 375 y 320 px sin desbordes); zonas seguras simuladas reescribiendo `env()` con notch y barra inferior (vertical 47/34 px, horizontal 44/21 px, iPad 24/20 px) comprobando login, cabecera, página, navegación y modal; teclado simulado encogiendo el viewport con el textarea del editor y el campo de login enfocados (ambos quedan visibles); sin reglas `:hover` fuera de `(hover: hover)` y `touch-action: manipulation` activo en táctil. Cuenta temporal y datos de prueba eliminados; bucket vacío. Pendiente manual: repetir las pruebas en el iPhone real (Safari/WebKit) cuando se confirme modelo y versión.
+
 Entregable: sin elementos tapados, cortados ni zooms involuntarios.
 
-Estado: ☐ pendiente
+Estado: ☑ hecho (17 dic 2026)
 
 ### Paso 22: Identidad de app (manifiesto e íconos)
 
@@ -468,6 +470,7 @@ Estado: ☐ pendiente
 
 ## Registro de cambios del plan
 
+- **17 dic 2026:** Paso 21 completado: viewport dinámico `100dvh`, zonas seguras `env(safe-area-inset-*)` con `viewport-fit=cover`, teclado virtual con `visualViewport` y textarea acotada en `dvh`, campos ≥16 px sin zoom involuntario, `touch-action: manipulation`, hover solo en `(hover: hover)`, login horizontal sin recortes y verificación en 8 viewports × claro/oscuro con zonas seguras y teclado simulados. Pendiente validación en iPhone real.
 - **16 dic 2026:** Paso 20 completado: línea base de compatibilidad documentada (iOS/iPadOS 16.4+, Android Chrome 111+), `build.target` fijado para Safari 16.4/Chrome 111, auditoría de funciones modernas y lista de dispositivos con el iPhone real pendiente de confirmar. Fase 6 en curso.
 - **16 dic 2026:** Paso 19 completado: transiciones suaves con respeto a `prefers-reduced-motion`, estados vacíos con personalidad, mensajes de error amables, bienvenida cálida en login, enlace de salto al contenido, foco visible por teclado y tamaño de letra ajustable persistente; contraste AA revalidado y verificación en escritorio y móvil de 320 px. Fase 5 cerrada.
 - **16 dic 2026:** Paso 18 completado: interfaz responsive móvil primero verificada de 320 px a escritorio, con zonas táctiles cómodas, navegación inferior fija, modales en hoja inferior, rejillas y filtros adaptables y sin desbordes horizontales en todas las pantallas. Fase 5 en curso.

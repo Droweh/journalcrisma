@@ -57,6 +57,13 @@ Cada error nuevo se registra aquí con fecha, síntoma, causa raíz, solución a
 - **Solución aplicada:** el objeto de prueba se borró con la API de Storage (`DELETE /storage/v1/object/attachments` con `prefixes` y la sesión temporal) y después se eliminó la cuenta temporal; base y bucket quedaron vacíos.
 - **Prevención:** en limpiezas de pruebas, borrar objetos con la API de Storage o desde la app y usar SQL solo para filas públicas y `auth.users`; comprobar `storage.objects` al terminar.
 
+### 17 dic 2026 · Responsive Safari · Login recortado en horizontal y textarea tapado por el teclado
+
+- **Síntoma:** en la verificación del Paso 21, el login en horizontal con poca altura podía quedar recortado arriba (el título no se alcanzaba al desplazarse) y, al encoger el viewport con el teclado simulado, el textarea del editor seguía más alto que el espacio visible y el cursor quedaba fuera de pantalla.
+- **Causa raíz:** `.page-centered` centraba con `justify-content: center`, que desborda hacia arriba cuando el contenido es más alto que el contenedor; además el textarea tenía una altura mínima fija (`14rem`) sin límite ligado al viewport dinámico y el hook de teclado no podía dejar visible un campo más alto que el área visible.
+- **Solución aplicada:** el centrado vertical usa `margin-top: auto` en el primer hijo y `margin-bottom: auto` en el último; el textarea usa `clamp(8rem, 40dvh, 17rem)` y `clamp(7.5rem, 32dvh, 10rem)` con poca altura; `useKeepActiveFieldVisible` desplaza la página tras `focusin`/`resize`/`visualViewport.resize` para dejar el campo activo dentro del viewport visual con 16 px de margen.
+- **Prevención:** no usar `justify-content: center` en contenedores desplazables con contenido de altura variable; limitar alturas de campos grandes con `dvh` y probar con el viewport encogido (teclado simulado) en vertical y horizontal.
+
 ---
 
 ## Riesgos conocidos (precargados, aún no ocurridos)
