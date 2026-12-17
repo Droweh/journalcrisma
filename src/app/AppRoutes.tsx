@@ -7,6 +7,7 @@ import { CalendarPage } from '../features/calendar/CalendarPage'
 import { EntryEditorPage } from '../features/entries/EntryEditorPage'
 import { EntryViewPage } from '../features/entries/EntryViewPage'
 import { TimelinePage } from '../features/entries/TimelinePage'
+import { InstallGuidePage } from '../features/install/InstallGuidePage'
 import { SearchPage } from '../features/search/SearchPage'
 import { SettingsPage } from '../features/settings/SettingsPage'
 import type { SettingsOutletContext } from '../features/settings/SettingsPage'
@@ -117,6 +118,10 @@ export function AppRoutes({ auth }: { auth: AuthState }) {
   return (
     <Routes>
       <Route path="/login" element={<LoginRoute auth={auth} />} />
+      <Route
+        path="instalar"
+        element={<InstallGuidePage authenticated={auth.status === 'authenticated'} />}
+      />
       <Route element={<ProtectedLayout auth={auth} />}>
         <Route index element={<TimelinePage />} />
         <Route path="nueva" element={<EntryEditorPage key="new" entryId={null} />} />

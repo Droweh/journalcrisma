@@ -90,6 +90,97 @@ h1 {
   line-height: var(--leading-normal);
 }
 
+.login-install {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 26rem;
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
+}
+
+.login-install-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: var(--weight-semibold);
+  color: var(--ink);
+}
+
+.install-page {
+  max-width: 36rem;
+}
+
+.install-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.install-card h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  color: var(--ink);
+}
+
+.install-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding-left: 1.35rem;
+  color: var(--ink);
+  line-height: var(--leading-normal);
+  overflow-wrap: anywhere;
+}
+
+.install-steps li {
+  padding-left: 0.25rem;
+}
+
+.install-steps li::marker {
+  font-weight: var(--weight-semibold);
+  color: var(--accent);
+}
+
+.install-share-glyph {
+  display: inline-block;
+  margin: 0 0.1em;
+  vertical-align: -0.2em;
+  color: var(--accent);
+}
+
+.install-share-glyph path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.install-direct {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.install-link {
+  display: block;
+  margin-top: 0.4rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
 .login-form {
   display: flex;
   flex-direction: column;
@@ -1305,6 +1396,10 @@ textarea,
   }
 
   .settings-section {
+    padding: var(--space-5);
+  }
+
+  .install-card {
     padding: var(--space-5);
   }
 }

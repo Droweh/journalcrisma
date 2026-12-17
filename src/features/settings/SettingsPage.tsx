@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
-import { Button } from '../../components/Button'
+import { Button, ButtonLink } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { Field } from '../../components/Field'
 import { isFontSizePreference } from '../../lib/fontSize'
+import { usePwaInstall } from '../../lib/install'
 import { isThemePreference } from '../../lib/theme'
 import { fetchJournalExport } from '../export/exportApi'
 import {
@@ -29,6 +30,7 @@ export function SettingsPage() {
   const { email, onSignOut } = useOutletContext<SettingsOutletContext>()
   const { preference: themePreference, setPreference: setThemePreference } = useTheme()
   const { preference: fontSizePreference, setPreference: setFontSizePreference } = useFontSize()
+  const { installed } = usePwaInstall()
   const [signingOut, setSigningOut] = useState(false)
   const [exporting, setExporting] = useState<ExportFormat | null>(null)
   const [exportNotice, setExportNotice] = useState<string | null>(null)
@@ -151,6 +153,18 @@ export function SettingsPage() {
           </p>
         )}
       </Card>
+
+      {!installed && (
+        <Card as="section" className="settings-section" aria-labelledby="install-title">
+          <h2 id="install-title">Instalar en tu teléfono</h2>
+          <p className="field-hint">
+            Agrega Journal a tu pantalla de inicio para abrirlo como una app, también sin conexión.
+          </p>
+          <ButtonLink to="/instalar" variant="secondary">
+            Ver cómo instalarlo
+          </ButtonLink>
+        </Card>
+      )}
 
       <Button
         variant="secondary"

@@ -1,7 +1,7 @@
 # PLAN.md — Journal online privado
 
 Proyecto de Alberto · Diciembre 2026
-Estado: Fase 6 en curso (Paso 25 hecho). Siguiente: Paso 26 (Fase 6).
+Estado: Fase 6 en curso (Paso 26 hecho). Siguiente decisión: Paso 27 (opcional) o Fase 7 (Paso 28).
 
 ## Cómo usar este documento
 
@@ -384,16 +384,18 @@ Entregable: abre sin conexión y recibe actualizaciones sin intervención de ell
 
 Estado: ☑ hecho (17 dic 2026)
 
-### Paso 26: Guía de instalación dentro de la app
+### ~~Paso 26: Guía de instalación dentro de la app~~ — ✅ hecho (17 dic 2026)
 
 - iOS no muestra aviso de instalación: hay que enseñarlo con una pantalla amigable (Compartir, luego «Agregar a pantalla de inicio»).
 - Detectar si ya está instalada para no mostrarla de nuevo.
 - Versión para Android, que sí ofrece instalación directa.
 - En iPhone, la vía más confiable es hacerlo desde Safari.
 
+- Resultado: `src/lib/install.ts` detecta si la app ya está instalada (`display-mode: standalone`, `navigator.standalone` en iOS y marca local `journalcrisma:installed` al recibir `appinstalled`), la plataforma (iOS Safari, iOS en otro navegador —incluye CriOS/FxiOS/EdgiOS/OPiOS/GSA y navegadores integrados—, Android o escritorio, con iPadOS por UA de Mac y pantalla táctil) y captura `beforeinstallprompt` con `preventDefault` desde la carga del módulo; expone `usePwaInstall()` y `requestInstall()`, que usa el aviso una sola vez y, si se descarta o falla, deja los pasos manuales como respaldo. La ruta pública `#/instalar` (`src/features/install/InstallGuidePage.tsx`) funciona con o sin sesión y muestra una pantalla amigable según el caso: en iPhone/iPad Safari, tres pasos con ícono de Compartir (Compartir → «Agregar a pantalla de inicio» → «Agregar») y aviso de instalar primero e iniciar sesión dentro de la app (sesión propia, separada de Safari; requiere iOS/iPadOS 16.4+); en otros navegadores de iOS, la recomendación de abrir en Safari con el enlace visible, botón «Copiar enlace» (con aviso de copiado o de error para copiarlo a mano) y los pasos; en Android, botón «Instalar Journal» cuando hay `beforeinstallprompt` (con estado tras aceptar o descartar) o los pasos manuales del menú (⋮ → «Instalar app»/«Agregar a pantalla de inicio»); en escritorio, Chrome/Edge con botón directo si está disponible o pasos; y si ya está instalada, «Journal ya está instalado.» con «Abrir Journal» y sin pasos. El botón «Volver» regresa por el historial o cae al inicio/login. En el login, en móvil y si no está instalada, aparece la tarjeta «¿Lo estrenas en tu teléfono?» con «Cómo instalarlo» que recomienda instalarla antes de iniciar sesión; en Ajustes, la sección «Instalar en tu teléfono» con «Ver cómo instalarlo» se oculta cuando la app ya está instalada. Verificación en Chromium contra el build de producción y Supabase real (75/75 comprobaciones): iPhone/iPad Safari con aviso y tres pasos, iPhone Chrome remitido a Safari con copia correcta del enlace y error de copiado controlado, Android con y sin `beforeinstallprompt` (descarte y aceptación), `appinstalled`, recarga y ocultado de avisos, detección por `display-mode: standalone` y `navigator.standalone`, escritorio, sin desbordes a 320 px, guía disponible sin conexión desde la cáscara cacheada, flujo autenticado Ajustes ↔ guía y vuelta al inicio, contraseña fuera de `localStorage` y consola, sin errores de página ni de consola. Cuenta temporal eliminada; base con la cuenta real y su entrada; bucket vacío. Pendiente manual: instalar realmente desde Safari en el iPhone y probar el aviso directo en un Android real.
+
 Entregable: ella puede instalarla sin ayuda.
 
-Estado: ☐ pendiente
+Estado: ☑ hecho (17 dic 2026)
 
 ### Paso 27: Recordatorios (opcional, posterior al MVP)
 
@@ -478,6 +480,7 @@ Estado: ☐ pendiente
 
 ## Registro de cambios del plan
 
+- **17 dic 2026:** Paso 26 completado: guía de instalación en `#/instalar` con pasos de iOS Safari (Compartir → «Agregar a pantalla de inicio» → «Agregar»), recomendación de abrir en Safari desde otros navegadores iOS con enlace copiable, instalación directa en Android con `beforeinstallprompt` y pasos de respaldo, detección de app instalada (`display-mode: standalone`, `navigator.standalone`, `appinstalled`) que oculta avisos/tarjeta, aviso en login para instalar antes de iniciar sesión y tarjeta en Ajustes; verificado en Chromium con build de producción y Supabase real (75/75). Fase 6 en curso; pendiente validación manual en iPhone/Android reales.
 - **17 dic 2026:** Paso 25 completado: service worker generado en el build con versión por hash y precaché de la cáscara, estrategia red-primero para navegación y caché-primero para recursos propios sin tocar Supabase, aviso «Hay una versión nueva de Journal.» con «Actualizar» y activación automática al reabrir, borradores locales sincronizados al abrir/volver conexión/visibilidad sin duplicados, restauración de sesión sin conexión con token vencido, solicitud de almacenamiento persistente y limpieza de sesión/cachés al cerrar; verificado en Chromium con perfil persistente y Supabase real (88/88 + 5/5). Fase 6 en curso.
 - **17 dic 2026:** Paso 24 completado: autenticación dentro de la app instalada con correo + contraseña (sin enlace mágico, OTP ni Google), almacenamiento propio de la app instalada, sesión persistente con access token de 1 h y refresh automático, expiración con aviso y retorno a la ruta pedida, y orden recomendado instalar primero y luego iniciar sesión; verificado en Chromium con perfil persistente y Supabase real (54/54). Fase 6 en curso.
 - **17 dic 2026:** Paso 23 completado: comportamiento como app standalone con navegación propia (inferior + «Volver» con retorno seguro), enlaces internos por hash sin recargas, `overscroll-behavior: none` contra rebote y recarga gestual, y barra de estado/tema dinámica clara u oscura antes de pintar y al cambiar de tema; verificado en móvil táctil con Supabase real. Fase 6 en curso.
