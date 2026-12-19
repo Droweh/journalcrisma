@@ -4,6 +4,7 @@ Journal personal privado, de un solo usuario. React + Vite + TypeScript publicad
 
 - Página publicada: https://droweh.github.io/journalcrisma/
 - Documentación: [PLAN.md](PLAN.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [ERRORS.md](ERRORS.md) · [AGENTS.md](AGENTS.md)
+- Mantenimiento (respaldos, dependencias y pausa del plan gratuito): [ARCHITECTURE.md](ARCHITECTURE.md#mantenimiento-paso-32)
 
 ## Desarrollo
 

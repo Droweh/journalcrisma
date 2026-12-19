@@ -1,7 +1,7 @@
 # PLAN.md — Journal online privado
 
 Proyecto de Alberto · Diciembre 2026
-Estado: Fase 6 completada (Pasos 20-26 hechos; Paso 27 opcional aplazado). Fase 7 completada (Pasos 28-30 hechos). Siguiente: Paso 31.
+Estado: Fase 6 completada (Pasos 20-26 hechos; Paso 27 opcional aplazado). Fase 7 completada (Pasos 28-30 hechos). Fase 8: Paso 32 hecho (19 dic 2026); Paso 31 (lanzamiento) pendiente por el usuario.
 
 ## Cómo usar este documento
 
@@ -471,21 +471,24 @@ Entregable: ella usa el journal desde su pantalla de inicio.
 
 Estado: ☐ pendiente
 
-### Paso 32: Mantenimiento
+### ~~Paso 32: Mantenimiento~~ — ✅ hecho (19 dic 2026)
 
 - Respaldos periódicos de la base de datos.
 - Actualización de dependencias.
 - Evitar la pausa del proyecto gratuito de Supabase por inactividad.
 - Seguir alimentando ARCHITECTURE.md, ERRORS.md y PLAN.md.
 
+- Resultado: rutina documentada en `ARCHITECTURE.md` («Mantenimiento (Paso 32)») con responsable (Alberto), calendario (uso normal, semanal, mensual, trimestral/anual y antes de cambios) y límites de seguridad (respaldos fuera del repositorio en carpeta privada). Respaldos mensuales con `supabase db dump` (roles, esquema `public` y datos con `--use-copy`), verificación de archivos, retención de 3 copias mensuales, copia aparte de las fotos del bucket y restauración de prueba en un proyecto temporal; actualización trimestral/mensual de dependencias con Node 24 (`npm audit`/`npm outdated`, `npm update` o versión concreta, `npm run lint`, `npm run build`, prueba de humo y verificación del workflow de Pages); prevención de la pausa gratuita por inactividad (uso frecuente, aviso por correo, visita al panel si pasan 4 días sin actividad, reanudar con «Resume project» hasta 1 año, sin pings anónimos ni debilitar RLS); y disciplina para alimentar `ARCHITECTURE.md`, `ERRORS.md`, `PLAN.md`, `AGENTS.md` y `README.md` sin datos reales. Línea base al documentar: Node 24.22.1, `npm audit` con 0 vulnerabilidades, `npm outdated` solo con TypeScript 7.1.2, CLI 3.7.0 verificada con `db dump --help`/`--dry-run`; el primer dump real y la prueba de restauración quedan para la ventana mensual tras el lanzamiento (este equipo no tiene Docker, CLI instalada ni contraseña de base). Sin cambios de código; Paso 31 (lanzamiento) queda a cargo del usuario.
+
 Entregable: rutina de mantenimiento documentada.
 
-Estado: ☐ pendiente
+Estado: ☑ hecho (19 dic 2026)
 
 ---
 
 ## Registro de cambios del plan
 
+- **19 dic 2026:** Paso 32 completado (Paso 31 de lanzamiento sigue a cargo del usuario): rutina de mantenimiento documentada en `ARCHITECTURE.md` («Mantenimiento (Paso 32)») con calendario y responsable; respaldos con `supabase db dump` en carpeta privada fuera del repo (verificación, retención y fotos aparte), restauración de prueba en proyecto temporal; actualización de dependencias con Node 24 (lint, build, prueba de humo y verificación de Pages); prevención de la pausa gratuita por inactividad (uso frecuente, aviso por correo, visita al panel y «Resume project»), sin pings anónimos ni debilitar RLS; y actualización continua de `ARCHITECTURE.md`, `ERRORS.md`, `PLAN.md`, `AGENTS.md` y `README.md` sin datos reales. Línea base: `npm audit` 0 vulnerabilidades, `npm outdated` solo TypeScript 7.1.2; sin cambios de código; primer dump real tras el lanzamiento.
 - **19 dic 2026:** Paso 30 completado: revisión de seguridad final sin cambios de código; claves secretas fuera del repo y del historial, registro público y anónimos desactivados, RLS activo en las 4 tablas y `storage.objects`, bucket privado, logs/errores sin contenido de entradas y repo sin datos reales (68 archivos); advisor con 1 WARN de protección de contraseñas filtradas desactivada y 3 INFO de FK sin índice; activar Leaked Password Protection queda pendiente manual en el panel antes del lanzamiento. Fase 7 completada; siguiente Paso 31.
 - **19 dic 2026:** Paso 29 completado: pruebas en Chromium, WebKit 27.2 y Edge 159 contra el build de producción y Supabase real; aislamiento REST/Storage entre cuentas (25/25), flujo completo (52/52) y matriz de dispositivos (88/88); corregidos el aviso de actualización en la primera instalación de WebKit y la pérdida de la caché pública de la cáscara al cerrar sesión; pendiente manual en iPhone/iPad/Android reales. Fase 7 en curso; siguiente Paso 30.
 - **19 dic 2026:** Paso 28 completado: manejo de errores y estados en toda la app con aviso global sin conexión (`useOnlineStatus`), aviso y error de login sin red, borradores pendientes siempre visibles en inicio, errores de carga con reintento y recuperación automática, editor con borrador local y aviso si el almacenamiento falla, reintento solo cuando aplica, sesión caducada con aviso tras token guardado rechazado y retorno a la ruta, y `ErrorBoundary` con «Recargar»; verificado en Chromium contra build de producción y Supabase real (44/44). Paso 27 (recordatorios) aplazado por decisión del 19 dic 2026: opcional y no bloquea el lanzamiento. Fase 7 en curso.
