@@ -31,12 +31,15 @@ export function useServiceWorkerUpdate() {
       })
       .then((registration) => {
         if (cancelled) return
-        if (registration.waiting && navigator.serviceWorker.controller) {
+        if (registration.waiting && registration.active && navigator.serviceWorker.controller) {
           trackWaiting(registration.waiting)
         }
         registration.addEventListener('updatefound', () => {
           const installing = registration.installing
           if (!installing) return
+          // Solo es una actualización si ya había un worker activo: la primera instalación no debe avisar.
+          const isUpdate = Boolean(registration.active)
+          if (!isUpdate) return
           installing.addEventListener('statechange', () => {
             if (installing.state === 'installed' && navigator.serviceWorker.controller) {
               trackWaiting(installing)

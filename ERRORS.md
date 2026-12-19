@@ -85,6 +85,27 @@ Cada error nuevo se registra aquí con fecha, síntoma, causa raíz, solución a
 - **Solución aplicada:** al montar el hook, si `readStoredSession()` encuentra un token guardado se marca `hadSessionRef.current = true`; el `SIGNED_OUT` posterior por expiración o revocación muestra el aviso. El cierre de sesión manual lo sigue suprimiendo con `signingOutRef`.
 - **Prevención:** cubrir la expiración tanto con refresco fallido en uso como en arranque en frío con token guardado rechazado, y comprobar el texto exacto del aviso; no depender de que `getSession()` resuelva antes del evento `SIGNED_OUT`.
 
+### 19 dic 2026 · Service worker / WebKit · Aviso de versión nueva en la primera instalación
+
+- **Síntoma:** en la verificación del Paso 29 con WebKit, la primera instalación del service worker mostraba el aviso «Hay una versión nueva de Journal.» / «Actualizar» sin existir una versión anterior; el banner tapaba «Nueva entrada» e impedía pulsarla.
+- **Causa raíz:** `updatefound` puede emitirse mientras el primer worker aún no está activo y `clients.claim()` hace que `navigator.serviceWorker.controller` pase a existir antes de que termine la instalación; `useServiceWorkerUpdate` solo comprobaba `controller` al recibir `statechange: installed` y trataba esa primera instalación como actualización.
+- **Solución aplicada:** en `src/lib/pwa.ts`, al recibir `updatefound` se exige que exista un worker previo (`registration.active`) antes de escuchar `statechange`; la comprobación inicial de `registration.waiting` también exige `registration.active`. Así solo se avisa cuando de verdad hay una versión nueva esperando.
+- **Prevención:** distinguir instalación inicial de actualización por la presencia de un worker activo previo (`registration.active`), no por `navigator.serviceWorker.controller`, y probar la primera instalación en WebKit además de Chromium, donde el orden de eventos difiere.
+
+### 19 dic 2026 · Auth / Offline · Cerrar sesión borraba la caché de la cáscara y rompía abrir sin conexión tras volver a entrar
+
+- **Síntoma:** en la verificación del Paso 29 en Chromium, tras iniciar sesión, cerrar sesión y volver a entrar en línea, la recarga sin conexión fallaba con `net::ERR_FAILED`: en Cache Storage solo quedaba el favicon y la app no abría sin red hasta navegar de nuevo en línea.
+- **Causa raíz:** `clearLocalJournalData` de `useAuth` borraba todas las cachés con prefijo `journalcrisma`, incluida la precarga versionada de la cáscara pública que el service worker necesita para responder la navegación sin conexión; las claves de sesión y borradores ya se limpiaban por separado.
+- **Solución aplicada:** `clearLocalJournalData` deja de borrar Cache Storage; conserva `journalcrisma-shell-*` (solo recursos públicos del build, sin entradas ni sesión) para poder abrir sin conexión después de volver a iniciar sesión. El token, las claves `journalcrisma:` (tema, tamaño, borradores e instalación) y el estado de React se siguen borrando al cerrar sesión; el service worker elimina cachés viejas al activar una versión nueva.
+- **Prevención:** separar datos privados locales (tokens, borradores, preferencias) de la caché pública de la cáscara; limpiar solo lo primero al cerrar sesión y probar login → logout → login → recarga sin conexión.
+
+### 19 dic 2026 · Pruebas WebKit · Aviso de consola por `interactive-widget` en el viewport
+
+- **Síntoma:** WebKit (Playwright 27.2) emite en la consola `error Viewport argument key "interactive-widget" not recognized and ignored.` al cargar la app.
+- **Causa raíz:** `interactive-widget=resizes-content` en `<meta name="viewport">` es una extensión de Chromium para el teclado virtual; Safari/WebKit la ignora y avisa. En Chromium y Edge no aparece.
+- **Solución aplicada:** sin cambio de código; el teclado en Safari se cubre con `dvh` y `useKeepActiveFieldVisible` (Paso 21). Las pruebas de WebKit filtran exactamente ese aviso del recuento de errores de consola; no se registra contenido ni contraseñas.
+- **Prevención:** esperar ese aviso benigno al probar en WebKit y no confundirlo con un error de la app; si una versión futura de Safari cambia el aviso, revisar el filtro de las pruebas.
+
 ---
 
 ## Riesgos conocidos (precargados, aún no ocurridos)
@@ -110,7 +131,7 @@ Cada error nuevo se registra aquí con fecha, síntoma, causa raíz, solución a
 - **Fecha:** — (mitigado en el Paso 25, 17 dic 2026)
 - **Síntoma esperado:** ella sigue viendo una versión vieja después de publicar una actualización.
 - **Causa raíz:** precache sin versionado ni aviso de actualización; `index.html` cacheado indefinidamente.
-- **Solución aplicada:** mitigado en el Paso 25: caché versionada con hash del build, navegación red-primero con actualización de `index.html`, aviso «Hay una versión nueva de Journal.» / «Actualizar», activación automática al reabrir y limpieza de cachés viejas al activar (ver «Service worker y funcionamiento sin conexión (Paso 25)»).
+- **Solución aplicada:** mitigado en el Paso 25: caché versionada con hash del build, navegación red-primero con actualización de `index.html`, aviso «Hay una versión nueva de Journal.» / «Actualizar», activación automática al reabrir y limpieza de cachés viejas al activar (ver «Service worker y funcionamiento sin conexión (Paso 25)»). En el Paso 29 (19 dic 2026) se corrigió que la primera instalación mostrara el aviso en WebKit y se conservó la caché pública de la cáscara al cerrar sesión para poder abrir sin conexión tras volver a entrar.
 - **Prevención:** mantener el versionado por contenido del build, no cachear `index.html` de forma permanente y verificar la limpieza de cachés viejas al activar.
 
 ### R-04 · iOS · Sesión separada en modo standalone

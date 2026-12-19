@@ -6,7 +6,6 @@ import { supabase } from '../../lib/supabase'
 import { applyTheme } from '../../lib/theme'
 
 const APP_STORAGE_PREFIX = 'journalcrisma:'
-const APP_CACHE_PREFIX = 'journalcrisma'
 const AUTH_TOKEN_KEY_PATTERN = /^sb-.+-auth-token$/
 const STORED_SESSION_FALLBACK_MS = 5000
 
@@ -29,19 +28,7 @@ async function clearLocalJournalData() {
     }
   }
 
-  if ('caches' in window) {
-    try {
-      const names = await window.caches.keys()
-      await Promise.all(
-        names
-          .filter((name) => name.startsWith(APP_CACHE_PREFIX))
-          .map((name) => window.caches.delete(name)),
-      )
-    } catch {
-      // Cache Storage puede no estar disponible; no impide cerrar sesión.
-    }
-  }
-
+  // La caché versionada del service worker solo contiene la cáscara pública: se conserva para poder abrir sin conexión tras volver a entrar.
   applyTheme()
   applyFontSize()
 }
