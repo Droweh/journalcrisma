@@ -29,6 +29,7 @@ export function TimelinePage() {
         setState({ status: 'error' })
         return
       }
+      setPendingDrafts(listPendingDrafts())
       setState({ status: 'ready', entries: result.data })
     })
     return () => {
@@ -52,6 +53,7 @@ export function TimelinePage() {
   }, [])
 
   function handleRetry() {
+    setPendingDrafts(listPendingDrafts())
     setState({ status: 'loading' })
     setReloadKey((key) => key + 1)
   }
@@ -70,10 +72,13 @@ export function TimelinePage() {
         </div>
       )}
 
-      {(state.status === 'error' || navigator.onLine === false) && pendingDrafts.length > 0 && (
+      {pendingDrafts.length > 0 && (
         <section className="card offline-drafts" aria-labelledby="offline-drafts-title">
           <h2 id="offline-drafts-title">Borradores guardados en este dispositivo</h2>
-          <p className="field-hint">Se guardarán en tu journal cuando vuelva la conexión.</p>
+          <p className="field-hint">
+            Se sincronizarán con tu journal en cuanto sea posible. Ábrelos para revisarlos o seguir
+            escribiendo.
+          </p>
           <ul className="offline-draft-list">
             {pendingDrafts.map((draft) => (
               <li key={draft.key}>

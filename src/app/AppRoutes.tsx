@@ -1,6 +1,7 @@
 import type { MouseEvent } from 'react'
 import { Link, Navigate, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { ButtonLink } from '../components/Button'
+import { useOnlineStatus } from '../lib/useOnlineStatus'
 import type { AuthState } from '../features/auth/useAuth'
 import { LoginPage } from '../features/auth/LoginPage'
 import { CalendarPage } from '../features/calendar/CalendarPage'
@@ -42,6 +43,7 @@ function navLinkClass({ isActive }: { isActive: boolean }) {
 function ProtectedLayout({ auth }: { auth: AuthState }) {
   const location = useLocation()
   const navigate = useNavigate()
+  const online = useOnlineStatus()
 
   if (auth.status === 'checking') return <LoadingScreen />
   if (auth.status !== 'authenticated' || !auth.session) {
@@ -79,6 +81,12 @@ function ProtectedLayout({ auth }: { auth: AuthState }) {
           </ButtonLink>
         </nav>
       </header>
+      {!online && (
+        <p className="offline-banner" role="status">
+          Sin conexión. Puedes seguir escribiendo: tus borradores se guardan en este dispositivo y
+          se sincronizan al volver.
+        </p>
+      )}
       <div id="main-content" className="app-content" tabIndex={-1}>
         <Outlet context={outletContext} />
       </div>

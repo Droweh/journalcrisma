@@ -78,6 +78,13 @@ Cada error nuevo se registra aquí con fecha, síntoma, causa raíz, solución a
 - **Solución aplicada:** con `navigator.onLine === false` y sesión guardada en `sb-…-auth-token`, `useAuth` entra al instante en la cáscara autenticada y emite `SESSION_REFRESHED_EVENT` cuando auth-js renueva el token al volver la red; además hay un respaldo de 5 s si `getSession()` sigue pendiente y se usa la sesión guardada si falla por red. `TimelinePage` muestra los borradores pendientes también sin conexión mientras carga. `signOut` limpia token, claves y cachés locales y pasa la UI al login de inmediato aunque la red o auth-js sigan pendientes, ignorando eventos tardíos para no reautenticar.
 - **Prevención:** no bloquear la apertura sin conexión esperando la inicialización/renovación de auth-js si hay una sesión persistida; mostrar borradores locales sin depender de peticiones de red; el cierre de sesión local debe completarse sin red y sin esperar la inicialización de auth; probar arranque en frío sin conexión con access token vencido y cierre de sesión en ese estado.
 
+### 19 dic 2026 · Auth · Sesión vencida sin aviso al arrancar con refresh token rechazado
+
+- **Síntoma:** en la verificación del Paso 28, tras sustituir a propósito el token guardado por uno vencido con refresh token inválido y recargar, la app redirigía al login pero no mostraba «Tu sesión venció. Vuelve a iniciar sesión.».
+- **Causa raíz:** `useAuth` solo marcaba `hadSessionRef` al recibir una sesión desde `getSession()` o `onAuthStateChange`; cuando auth-js rechazaba el refresh token en el arranque emitía `SIGNED_OUT` antes de marcar la sesión como existente, y la condición del aviso (`hadSessionRef.current`) era falsa.
+- **Solución aplicada:** al montar el hook, si `readStoredSession()` encuentra un token guardado se marca `hadSessionRef.current = true`; el `SIGNED_OUT` posterior por expiración o revocación muestra el aviso. El cierre de sesión manual lo sigue suprimiendo con `signingOutRef`.
+- **Prevención:** cubrir la expiración tanto con refresco fallido en uso como en arranque en frío con token guardado rechazado, y comprobar el texto exacto del aviso; no depender de que `getSession()` resuelva antes del evento `SIGNED_OUT`.
+
 ---
 
 ## Riesgos conocidos (precargados, aún no ocurridos)

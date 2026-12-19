@@ -1,7 +1,7 @@
 # PLAN.md — Journal online privado
 
 Proyecto de Alberto · Diciembre 2026
-Estado: Fase 6 en curso (Paso 26 hecho). Siguiente decisión: Paso 27 (opcional) o Fase 7 (Paso 28).
+Estado: Fase 6 completada (Pasos 20–26 hechos; Paso 27 opcional aplazado). Fase 7 en curso (Paso 28 hecho). Siguiente: Paso 29.
 
 ## Cómo usar este documento
 
@@ -405,7 +405,7 @@ Estado: ☑ hecho (17 dic 2026)
 
 Entregable: recordatorio suave de escribir, si se decide hacerlo.
 
-Estado: ☐ pendiente
+Estado: ☐ pendiente (opcional; aplazado el 19 dic 2026: no bloquea el lanzamiento y se retoma después si se decide)
 
 ### Criterios de aceptación de la Fase 6
 
@@ -423,14 +423,16 @@ En un iPhone real:
 
 ## Fase 7: Pulido y robustez
 
-### Paso 28: Manejo de errores y estados
+### ~~Paso 28: Manejo de errores y estados~~ — ✅ hecho (19 dic 2026)
 
 - Qué ve ella si no hay internet, si falla el guardado o si caduca la sesión.
 - Nada debe perderse silenciosamente.
 
+- Resultado: `useOnlineStatus` (eventos `online`/`offline`) alimenta un aviso global «Sin conexión. Puedes seguir escribiendo: tus borradores se guardan en este dispositivo y se sincronizan al volver.» en la cáscara autenticada; en el login, sin red, se muestra «Sin conexión. Necesitas internet para iniciar sesión.» y el intento de entrar devuelve ese mismo mensaje. El inicio muestra siempre los borradores pendientes («Borradores guardados en este dispositivo», «Se sincronizarán con tu journal en cuanto sea posible.») aunque no haya error, y refresca la lista al cargar o reintentar; las pantallas conservan sus errores de carga con «Reintentar» y recuperación automática al volver la red donde aplica. En el editor, si falla el guardado el texto sigue en pantalla y en el borrador local, con «Reintentar» (solo cuando el fallo es reintentable; una fecha inválida pide corregirla) y reintento automático al volver `online` o renovar la sesión; si `localStorage` está bloqueado o lleno, `writeEntryDraft` devuelve `false`, se avisa mientras autoguarda («Este dispositivo no pudo guardar una copia local del borrador. No cierres esta pantalla hasta que aparezca «Guardado».») y el error sin red cambia a «No pudimos guardar y este dispositivo no pudo conservar una copia local. Tu texto sigue en esta pantalla: no la cierres…». Sesión caducada: si al arrancar hay un token guardado que auth-js rechaza, `useAuth` lo marca como sesión existente y muestra «Tu sesión venció. Vuelve a iniciar sesión.» en el login, conservando el destino pedido y el texto guardado al reautenticar. `ErrorBoundary` en `App.tsx` atrapa errores inesperados de render con «Algo salió mal al mostrar esta pantalla.», explicación de que lo guardado y el borrador siguen en el dispositivo y botón «Recargar», sin registrar contenido de entradas. Verificación en Chromium contra el build de producción y Supabase real (44/44): login sin conexión, banner global y recuperación automática de calendario y búsqueda, vista y exportación y borrado sin red con reintento, borradores nuevos y de edición sincronizados al volver y limpiados, inicio siempre mostrando pendientes, almacenamiento local bloqueado (aviso y error específico), sesión caducada con aviso y retorno a la ruta con el texto intacto, `ErrorBoundary` con recarga, y contraseña y contenido fuera de almacenamiento y consola. Cuenta temporal eliminada; base con la cuenta real y su entrada; bucket vacío.
+
 Entregable: todos los fallos tienen un mensaje claro y una vía de recuperación.
 
-Estado: ☐ pendiente
+Estado: ☑ hecho (19 dic 2026)
 
 ### Paso 29: Pruebas
 
@@ -480,6 +482,7 @@ Estado: ☐ pendiente
 
 ## Registro de cambios del plan
 
+- **19 dic 2026:** Paso 28 completado: manejo de errores y estados en toda la app con aviso global sin conexión (`useOnlineStatus`), aviso y error de login sin red, borradores pendientes siempre visibles en inicio, errores de carga con reintento y recuperación automática, editor con borrador local y aviso si el almacenamiento falla, reintento solo cuando aplica, sesión caducada con aviso tras token guardado rechazado y retorno a la ruta, y `ErrorBoundary` con «Recargar»; verificado en Chromium contra build de producción y Supabase real (44/44). Paso 27 (recordatorios) aplazado por decisión del 19 dic 2026: opcional y no bloquea el lanzamiento. Fase 7 en curso.
 - **17 dic 2026:** Paso 26 completado: guía de instalación en `#/instalar` con pasos de iOS Safari (Compartir → «Agregar a pantalla de inicio» → «Agregar»), recomendación de abrir en Safari desde otros navegadores iOS con enlace copiable, instalación directa en Android con `beforeinstallprompt` y pasos de respaldo, detección de app instalada (`display-mode: standalone`, `navigator.standalone`, `appinstalled`) que oculta avisos/tarjeta, aviso en login para instalar antes de iniciar sesión y tarjeta en Ajustes; verificado en Chromium con build de producción y Supabase real (75/75). Fase 6 en curso; pendiente validación manual en iPhone/Android reales.
 - **17 dic 2026:** Paso 25 completado: service worker generado en el build con versión por hash y precaché de la cáscara, estrategia red-primero para navegación y caché-primero para recursos propios sin tocar Supabase, aviso «Hay una versión nueva de Journal.» con «Actualizar» y activación automática al reabrir, borradores locales sincronizados al abrir/volver conexión/visibilidad sin duplicados, restauración de sesión sin conexión con token vencido, solicitud de almacenamiento persistente y limpieza de sesión/cachés al cerrar; verificado en Chromium con perfil persistente y Supabase real (88/88 + 5/5). Fase 6 en curso.
 - **17 dic 2026:** Paso 24 completado: autenticación dentro de la app instalada con correo + contraseña (sin enlace mágico, OTP ni Google), almacenamiento propio de la app instalada, sesión persistente con access token de 1 h y refresh automático, expiración con aviso y retorno a la ruta pedida, y orden recomendado instalar primero y luego iniciar sesión; verificado en Chromium con perfil persistente y Supabase real (54/54). Fase 6 en curso.

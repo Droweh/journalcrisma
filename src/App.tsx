@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { HashRouter } from 'react-router-dom'
 import { AppRoutes } from './app/AppRoutes'
+import { ErrorBoundary } from './components/ErrorBoundary'
 import { UpdateNotice } from './components/UpdateNotice'
 import { useAuth } from './features/auth/useAuth'
 import { syncPendingDrafts } from './features/entries/drafts'
@@ -48,12 +49,12 @@ function App() {
   }, [authenticated, accessToken])
 
   return (
-    <>
+    <ErrorBoundary>
       <HashRouter>
         <AppRoutes auth={auth} />
       </HashRouter>
       <UpdateNotice open={updateReady} onUpdate={applyUpdate} />
-    </>
+    </ErrorBoundary>
   )
 }
 

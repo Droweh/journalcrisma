@@ -27,6 +27,10 @@ type SaveStatus = 'local' | 'saving' | 'saved' | 'error'
 const AUTOSAVE_DELAY_MS = 700
 const SAVE_ERROR_MESSAGE =
   'No pudimos guardar. Tu texto sigue aquí y en el borrador local; revisa la conexión e inténtalo de nuevo.'
+const SAVE_ERROR_NO_LOCAL_MESSAGE =
+  'No pudimos guardar y este dispositivo no pudo conservar una copia local. Tu texto sigue en esta pantalla: no la cierres; revisa la conexión e inténtalo de nuevo.'
+const LOCAL_BACKUP_WARNING =
+  'Este dispositivo no pudo guardar una copia local del borrador. No cierres esta pantalla hasta que aparezca «Guardado».'
 const DATE_ERROR_MESSAGE = 'Elige una fecha válida para guardar.'
 
 function hasMeaningfulContent(fields: EntryFields) {
@@ -60,6 +64,7 @@ export function EntryEditorPage({ entryId }: EntryEditorPageProps) {
   const [loadState, setLoadState] = useState<LoadState>('loading')
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('local')
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [localDraftSaved, setLocalDraftSaved] = useState(true)
   const [preview, setPreview] = useState(false)
   const [reloadKey, setReloadKey] = useState(0)
   const [tagInput, setTagInput] = useState('')
@@ -67,6 +72,7 @@ export function EntryEditorPage({ entryId }: EntryEditorPageProps) {
 
   const fieldsRef = useRef<EntryFields | null>(null)
   const entryIdRef = useRef<string | null>(entryId)
+  const localDraftSavedRef = useRef(true)
   const revisionRef = useRef(0)
   const savingRef = useRef(false)
   const timerRef = useRef<number | null>(null)
@@ -74,6 +80,13 @@ export function EntryEditorPage({ entryId }: EntryEditorPageProps) {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
   const attemptSaveRef = useRef<() => Promise<void>>(async () => {})
   const scheduleSaveRef = useRef<(delay?: number) => void>(() => {})
+
+  function saveLocalDraft(id: string | null, next: EntryFields) {
+    const saved = writeEntryDraft(id, next)
+    localDraftSavedRef.current = saved
+    if (mountedRef.current) setLocalDraftSaved(saved)
+    return saved
+  }
 
   function clearTimer() {
     if (timerRef.current !== null) {
@@ -130,13 +143,13 @@ export function EntryEditorPage({ entryId }: EntryEditorPageProps) {
         const partialId = result.partialId
         entryIdRef.current = partialId
         removeEntryDraft(null)
-        if (fieldsRef.current) writeEntryDraft(partialId, fieldsRef.current)
+        if (fieldsRef.current) saveLocalDraft(partialId, fieldsRef.current)
         if (mountedRef.current) navigate(`/entrada/${partialId}/editar`, { replace: true })
         return
       }
       if (mountedRef.current) {
         setSaveStatus('error')
-        setErrorMessage(SAVE_ERROR_MESSAGE)
+        setErrorMessage(localDraftSavedRef.current ? SAVE_ERROR_MESSAGE : SAVE_ERROR_NO_LOCAL_MESSAGE)
       }
       return
     }
@@ -146,7 +159,7 @@ export function EntryEditorPage({ entryId }: EntryEditorPageProps) {
       entryIdRef.current = createdId
       removeEntryDraft(null)
       if (revisionRef.current > sentRevision && fieldsRef.current) {
-        writeEntryDraft(createdId, fieldsRef.current)
+        saveLocalDraft(createdId, fieldsRef.current)
       } else {
         removeEntryDraft(createdId)
       }
@@ -177,7 +190,7 @@ export function EntryEditorPage({ entryId }: EntryEditorPageProps) {
     fieldsRef.current = next
     setFields(next)
     revisionRef.current += 1
-    writeEntryDraft(entryIdRef.current, next)
+    saveLocalDraft(entryIdRef.current, next)
 
     if (!isValidEntryDate(next.entryDate)) {
       clearTimer()
@@ -493,10 +506,18 @@ export function EntryEditorPage({ entryId }: EntryEditorPageProps) {
       {saveStatus === 'error' && errorMessage && (
         <div className="form-error editor-error" role="alert">
           <span>{errorMessage}</span>
-          <Button variant="secondary" size="compact" onClick={handleRetry}>
-            Reintentar
-          </Button>
+          {errorMessage !== DATE_ERROR_MESSAGE && (
+            <Button variant="secondary" size="compact" onClick={handleRetry}>
+              Reintentar
+            </Button>
+          )}
         </div>
+      )}
+
+      {!localDraftSaved && saveStatus !== 'error' && saveStatus !== 'saved' && (
+        <p className="form-error" role="alert">
+          {LOCAL_BACKUP_WARNING}
+        </p>
       )}
 
       <form className="entry-form" onSubmit={(event) => event.preventDefault()}>

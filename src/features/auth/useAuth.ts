@@ -47,6 +47,9 @@ async function clearLocalJournalData() {
 }
 
 async function signInWithPassword(email: string, password: string): Promise<SignInResult> {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return { ok: false, message: 'Sin conexión. Necesitas internet para iniciar sesión.' }
+  }
   try {
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
     if (!error) return { ok: true }
@@ -107,6 +110,9 @@ export function useAuth() {
   useEffect(() => {
     let active = true
     let fallbackTimer: number | null = null
+
+    // Un token guardado que ya no se puede renovar también es una sesión vencida: avisar al volver al login.
+    if (readStoredSession()) hadSessionRef.current = true
 
     function clearFallback() {
       if (fallbackTimer !== null) {

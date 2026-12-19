@@ -54,11 +54,13 @@ export function readEntryDraft(entryId: string | null): EntryFields | null {
   }
 }
 
-export function writeEntryDraft(entryId: string | null, fields: EntryFields) {
+export function writeEntryDraft(entryId: string | null, fields: EntryFields): boolean {
   try {
     window.localStorage.setItem(draftKey(entryId), JSON.stringify(fields))
+    return true
   } catch {
-    // Si el navegador bloquea el almacenamiento, el autoguardado en servidor sigue funcionando.
+    // Sin copia local el autoguardado en servidor sigue; el editor avisa para no perder texto.
+    return false
   }
 }
 
