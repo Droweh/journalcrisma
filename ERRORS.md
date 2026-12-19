@@ -157,3 +157,11 @@ Cada error nuevo se registra aquí con fecha, síntoma, causa raíz, solución a
 - **Causa raíz:** campos con `font-size` menor a 16 px.
 - **Solución aplicada:** — (prevención)
 - **Prevención:** tamaño mínimo de 16 px en todos los campos; no desactivar el zoom del usuario (accesibilidad).
+
+### R-07 · Auth · Protección de contraseñas filtradas desactivada
+
+- **Fecha:** 19 dic 2026
+- **Síntoma esperado:** una contraseña reutilizada que aparezca en una filtración ajena podría aceptarse si coincide, sin que Supabase la contraste con HaveIBeenPwned; con el registro público cerrado el riesgo se limita a la cuenta existente.
+- **Causa raíz:** el advisor de seguridad de Supabase marca `auth_leaked_password_protection` (WARN) y el MCP actual no tiene permisos para cambiar la configuración de Auth.
+- **Solución aplicada:** — (pendiente manual del Paso 30; sin cambios de código). Mitigaciones actuales: registro público y usuarios anónimos desactivados, una sola cuenta, contraseña larga recomendada y mensajes de login genéricos.
+- **Prevención:** activar «Leaked Password Protection» en la configuración de Auth del panel de Supabase antes del lanzamiento; usar una contraseña única guardada en un gestor y considerar 2FA más adelante.

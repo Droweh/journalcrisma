@@ -1,7 +1,7 @@
 # PLAN.md — Journal online privado
 
 Proyecto de Alberto · Diciembre 2026
-Estado: Fase 6 completada (Pasos 20–26 hechos; Paso 27 opcional aplazado). Fase 7 en curso (Pasos 28–29 hechos). Siguiente: Paso 30.
+Estado: Fase 6 completada (Pasos 20-26 hechos; Paso 27 opcional aplazado). Fase 7 completada (Pasos 28-30 hechos). Siguiente: Paso 31.
 
 ## Cómo usar este documento
 
@@ -446,16 +446,18 @@ Entregable: lista de pruebas superadas, con los fallos registrados en ERRORS.md.
 
 Estado: ☑ hecho (19 dic 2026)
 
-### Paso 30: Revisión de seguridad final
+### ~~Paso 30: Revisión de seguridad final~~ — ✅ hecho (19 dic 2026)
 
 - Confirmar que ninguna clave secreta está en el repositorio ni en el historial de Git.
 - Confirmar que el registro público está desactivado y que RLS está activo en todo.
 - Revisar que logs y errores no expongan contenido de entradas.
 - Confirmar que el repositorio no contiene datos reales.
 
+- Resultado: lista de verificación completa en `ARCHITECTURE.md` («Revisión de seguridad final (Paso 30)»). 0 claves secretas en árbol e historial de Git (`.env.local` ignorado y solo con URL y clave pública; Actions solo con variables públicas y sin secretos; remoto sin credenciales). Registro público desactivado (`disable_signup: true`, intento de alta 422 `signup_disabled`), usuarios anónimos y proveedores externos desactivados. RLS activo en `entries`, `tags`, `entry_tags`, `attachments` y `storage.objects`, políticas solo para `authenticated` por `auth.uid()`, sin privilegios para `anon`/`public`; bucket privado (5 MiB; JPEG/PNG/WebP); anónimo sin acceso a REST ni Storage (el dueño firma, descarga y borra; el anónimo no). Logs unificados sin títulos, contenido, etiquetas, borradores ni contraseñas de prueba (solo metadatos esperados de Auth/Storage de cuentas temporales eliminadas); errores y consola genéricos, `ErrorBoundary` solo registra nombre y pila, Markdown como nodos React sin HTML crudo. 68 archivos rastreados, solo código/docs/config/íconos, sin `.env`, logs, volcados, respaldos ni imágenes de usuario; correo real fuera del historial. Limpieza final: 1 usuario real, 1 entrada, 0 etiquetas, 0 enlaces, 0 adjuntos y 0 objetos. Hallazgo: advisor de seguridad con 1 WARN (`auth_leaked_password_protection` desactivada) y rendimiento con 3 INFO de FK sin índice; activar «Leaked Password Protection» queda pendiente manual en el panel de Supabase antes del lanzamiento (el MCP no configura Auth). Sin cambios de código.
+
 Entregable: lista de verificación de seguridad completa.
 
-Estado: ☐ pendiente
+Estado: ☑ hecho (19 dic 2026)
 
 ---
 
@@ -484,6 +486,7 @@ Estado: ☐ pendiente
 
 ## Registro de cambios del plan
 
+- **19 dic 2026:** Paso 30 completado: revisión de seguridad final sin cambios de código; claves secretas fuera del repo y del historial, registro público y anónimos desactivados, RLS activo en las 4 tablas y `storage.objects`, bucket privado, logs/errores sin contenido de entradas y repo sin datos reales (68 archivos); advisor con 1 WARN de protección de contraseñas filtradas desactivada y 3 INFO de FK sin índice; activar Leaked Password Protection queda pendiente manual en el panel antes del lanzamiento. Fase 7 completada; siguiente Paso 31.
 - **19 dic 2026:** Paso 29 completado: pruebas en Chromium, WebKit 27.2 y Edge 159 contra el build de producción y Supabase real; aislamiento REST/Storage entre cuentas (25/25), flujo completo (52/52) y matriz de dispositivos (88/88); corregidos el aviso de actualización en la primera instalación de WebKit y la pérdida de la caché pública de la cáscara al cerrar sesión; pendiente manual en iPhone/iPad/Android reales. Fase 7 en curso; siguiente Paso 30.
 - **19 dic 2026:** Paso 28 completado: manejo de errores y estados en toda la app con aviso global sin conexión (`useOnlineStatus`), aviso y error de login sin red, borradores pendientes siempre visibles en inicio, errores de carga con reintento y recuperación automática, editor con borrador local y aviso si el almacenamiento falla, reintento solo cuando aplica, sesión caducada con aviso tras token guardado rechazado y retorno a la ruta, y `ErrorBoundary` con «Recargar»; verificado en Chromium contra build de producción y Supabase real (44/44). Paso 27 (recordatorios) aplazado por decisión del 19 dic 2026: opcional y no bloquea el lanzamiento. Fase 7 en curso.
 - **17 dic 2026:** Paso 26 completado: guía de instalación en `#/instalar` con pasos de iOS Safari (Compartir → «Agregar a pantalla de inicio» → «Agregar»), recomendación de abrir en Safari desde otros navegadores iOS con enlace copiable, instalación directa en Android con `beforeinstallprompt` y pasos de respaldo, detección de app instalada (`display-mode: standalone`, `navigator.standalone`, `appinstalled`) que oculta avisos/tarjeta, aviso en login para instalar antes de iniciar sesión y tarjeta en Ajustes; verificado en Chromium con build de producción y Supabase real (75/75). Fase 6 en curso; pendiente validación manual en iPhone/Android reales.
